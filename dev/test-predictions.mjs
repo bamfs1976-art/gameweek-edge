@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { computePredictions, seasonLabel } = require(join(ROOT, 'netlify', 'functions', 'log-predictions.js'));
+const { computePredictions, seasonLabel, upcomingEvent } = require(join(ROOT, 'netlify', 'functions', 'log-predictions.js'));
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 let failures = 0, passes = 0;
@@ -150,6 +150,7 @@ const resGap = computePredictions(html, { ...boot, events: eventsGap }, fixtures
 ok(resGap.gw === 3, 'GW2 played out but not flagged finished: projects GW3, the next deadline');
 ok(resGap.rows.length === elements.length && resGap.rows.every((r) => r.gw === 3), 'every row is for GW3');
 ok(resGap.deadline === '2999-01-01T11:00:00Z', 'and carries GW3\'s deadline');
+ok(upcomingEvent(html, { ...boot, events: eventsGap }, fixturesGap).id === 3, 'upcomingEvent (used by the suspension tool) gives GW3 in the same gap');
 /* While GW2 still has a match to come, it stays the anchor, as in the app. */
 ok(computePredictions(html, boot, fixtures).gw === 2, 'a gameweek with a match still to come keeps the anchor');
 
