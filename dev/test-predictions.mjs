@@ -132,6 +132,27 @@ ok(dblRow.haul_prob === null && dblRow.blank_prob === null,
 ok(sglRow.haul_prob != null, 'a single gameweek still carries haul/blank');
 ok(xpOf(resDbl.rows, 7) === xpOf(res.rows, 7), 'a single gameweek is unchanged by the double-aware path');
 
+/* The weekend gap. GW2's football is all played but FPL has not set its
+   finished flag yet (it waits for bonus, often a day or more), and GW3's
+   deadline is ahead. The logger and every connector tool must project GW3,
+   as the app does, not the week just played. */
+const eventsGap = [
+  events[0],
+  { id: 2, deadline_time: '2026-08-22T10:00:00Z', finished: false, is_current: true, is_next: false, data_checked: false },
+  { id: 3, deadline_time: '2999-01-01T11:00:00Z', finished: false, is_current: false, is_next: true, data_checked: false },
+];
+const fixturesGap = fixtures.map((f) => (f.event === 2 ? { ...f, team_h_score: 1, team_a_score: 1, finished: true, finished_provisional: true, started: true } : f))
+  .concat([
+    { event: 3, team_h: 2, team_a: 3, finished: false, team_h_difficulty: 3, team_a_difficulty: 3 },
+    { event: 3, team_h: 4, team_a: 1, finished: false, team_h_difficulty: 3, team_a_difficulty: 3 },
+  ]);
+const resGap = computePredictions(html, { ...boot, events: eventsGap }, fixturesGap);
+ok(resGap.gw === 3, 'GW2 played out but not flagged finished: projects GW3, the next deadline');
+ok(resGap.rows.length === elements.length && resGap.rows.every((r) => r.gw === 3), 'every row is for GW3');
+ok(resGap.deadline === '2999-01-01T11:00:00Z', 'and carries GW3\'s deadline');
+/* While GW2 still has a match to come, it stays the anchor, as in the app. */
+ok(computePredictions(html, boot, fixtures).gw === 2, 'a gameweek with a match still to come keeps the anchor');
+
 /* No upcoming gameweek → no rows, no throw. */
 const bootDone = { ...boot, events: [{ id: 38, deadline_time: '2026-05-20T14:00:00Z', finished: true, is_current: true }] };
 const res2 = computePredictions(html, bootDone, fixtures);

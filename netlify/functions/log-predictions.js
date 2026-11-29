@@ -69,7 +69,7 @@ function buildModel(html) {
     grabFn(html, 'euroIndex'), grabFn(html, 'congestionLoad'), grabFn(html, 'congestionFactor'),
     /* The shared "still to be played" rule both fixture builders filter
        through — a match at full time waiting on bonus is not upcoming. */
-    grabFn(html, 'fixtureOver'), grabFn(html, 'fixtureToCome'),
+    grabFn(html, 'fixtureOver'), grabFn(html, 'fixtureToCome'), grabFn(html, 'gwAnchor'),
     grabFn(html, 'buildNextFix'), grabFn(html, 'buildGwFixtures'),
     /* The learned minutes model's weights, measured override rates, feature
        builder, fallback and override expiry. The logger never sees a
@@ -96,7 +96,7 @@ function buildModel(html) {
     + [...['SCORING_FALLBACK'].map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
        'let SCORING = SCORING_FALLBACK;'].join('\n') + '\n'
     + pieces.join('\n')
-    + '\nreturn {buildNextFix,buildGwFixtures,euroIndex,xP,fixtureXP,pointsDist,minutesModel,recentMinutes};')();
+    + '\nreturn {buildNextFix,buildGwFixtures,gwAnchor,euroIndex,xP,fixtureXP,pointsDist,minutesModel,recentMinutes};')();
 }
 
 /* Index the bootstrap the way boot() does, minimally. `elo` and `euroFeed`
@@ -143,6 +143,11 @@ function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
   const M = buildModel(html);
   const euro = euroFeed && euroFeed.rows && euroFeed.rows.length ? M.euroIndex(euroFeed) : null;
   const b = indexBoot(boot, elo, euro, odds);
+  /* The gameweek to project is the app's own: the first with a match still
+     to come (gwAnchor). FPL's finished flag lags the football by a day or
+     more, and reading it here left every tool projecting the week just
+     played while the next deadline approached. */
+  b.upcoming = M.gwAnchor(b.events, fixtures);
   const gw = b.upcoming ? b.upcoming.id : null;
   const deadline = b.upcoming ? b.upcoming.deadline_time : null;
   const season = seasonLabel(boot);
@@ -310,6 +315,7 @@ function computeStartChances(html, boot, fixtures, elo, euroFeed, players) {
   const M = buildModel(html);
   const euro = euroFeed && euroFeed.rows && euroFeed.rows.length ? M.euroIndex(euroFeed) : null;
   const b = indexBoot(boot, elo, euro);
+  b.upcoming = M.gwAnchor(b.events, fixtures);   /* the app's rule; see computePredictions */
   const gw = b.upcoming ? b.upcoming.id : null;
   const nf = M.buildNextFix(b, fixtures);
   return { gw, rows: (players || []).map(({ el, history }) => {
