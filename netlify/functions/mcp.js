@@ -529,8 +529,14 @@ const TOOLS = [
           + 'tool will not guess a threshold. Try again shortly, or see ' + SITE + '/ for the '
           + 'Suspension Watch panel.');
       }
-      const { boot, teams } = await snapshot();
-      const gw = ((boot.events || []).find((e) => !e.finished) || {}).id || 1;
+      const { boot, fixtures, teams } = await snapshot();
+      /* The same gameweek the projection tools answer for (the app's
+         gwAnchor); FPL's finished flag lags the football by a day or more.
+         Falls back to the flag if the model cannot be loaded. */
+      let anchor = null;
+      const html = readIndexHtml();
+      if (html) { try { anchor = require('./log-predictions.js').upcomingEvent(html, boot, fixtures); } catch (_) { /* fall back */ } }
+      const gw = (anchor || (boot.events || []).find((e) => !e.finished) || {}).id || 1;
       const limit = Math.min(Math.max(1, Number(args.limit) || 10), 50);
       const minOwn = Number(args.min_ownership) || 0;
 

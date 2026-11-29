@@ -329,7 +329,15 @@ function computeStartChances(html, boot, fixtures, elo, euroFeed, players) {
   }) };
 }
 
+/* The gameweek every connector tool should answer for: the app's gwAnchor
+   (the first gameweek with a match still to come), not FPL's slower
+   finished flag. */
+function upcomingEvent(html, boot, fixtures) {
+  return buildModel(html).gwAnchor((boot && boot.events) || [], fixtures);
+}
+
 module.exports.computePredictions = computePredictions;
+module.exports.upcomingEvent = upcomingEvent;
 module.exports.computeStartChances = computeStartChances;
 module.exports.buildModel = buildModel;
 module.exports.seasonLabel = seasonLabel;
