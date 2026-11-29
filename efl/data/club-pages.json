@@ -1,12 +1,12 @@
 {
- "built": "2026-11-28T23:41:30.798Z",
+ "built": "2026-11-29T07:29:41.822Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-11-28T23:41:30.798Z",
+  "generatedAt": "2026-11-29T07:29:41.822Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -192,12 +192,6 @@
      "position": "GK",
      "status": "injured",
      "news": "Broken Finger injury, expected back 17 Jan"
-    },
-    {
-     "name": "T. Atcheson",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Head Injury, expected back 29 Nov"
     },
     {
      "name": "A. Forshaw",
@@ -633,7 +627,7 @@
     {
      "name": "M. Munetsi",
      "position": "MID",
-     "rating": 73.4,
+     "rating": 73.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
@@ -648,12 +642,6 @@
     }
    ],
    "unavailable": [
-    {
-     "name": "J. Bellegarde",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 29 Nov"
-    },
     {
      "name": "R. Jiménez",
      "position": "FWD",
@@ -1367,7 +1355,7 @@
     {
      "name": "J. Kabia",
      "position": "MID",
-     "rating": 63.1,
+     "rating": 63,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 6 goals and 3 assists."
@@ -1375,10 +1363,10 @@
     {
      "name": "I. El Mizouni",
      "position": "MID",
-     "rating": 59.8,
+     "rating": 59.7,
      "status": "available",
      "minutesShare": 94,
-     "summary": "Started 15 of 16 (94%), 0 goals and 2 assists."
+     "summary": "Started 15 of 16 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "F. Stevens",
@@ -1873,22 +1861,10 @@
      "news": "Shoulder Injury, expected back 2 Jan"
     },
     {
-     "name": "P. Diallo",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Thigh Injury, expected back 29 Nov"
-    },
-    {
      "name": "A. Ahmed",
      "position": "DEF",
      "status": "injured",
      "news": "ACL Knee Injury, expected back 2 May"
-    },
-    {
-     "name": "G. Forsyth",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury, expected back 29 Nov"
     }
    ],
    "cardRisk": []
@@ -2026,12 +2002,6 @@
     }
    ],
    "unavailable": [
-    {
-     "name": "J. Rothwell",
-     "position": "MID",
-     "status": "doubtful",
-     "news": "Groin Injury, expected back 29 Nov"
-    },
     {
      "name": "F. Seriki",
      "position": "DEF",
@@ -2177,21 +2147,15 @@
      "summary": "Started 16 of 18 (89%), away from home."
     },
     {
-     "name": "H. Vale",
-     "position": "MID",
-     "rating": 68.4,
+     "name": "J. Dunne",
+     "position": "DEF",
+     "rating": 68.5,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), tough fixture (rated 4 of 5)."
+     "minutesShare": 78,
+     "summary": "Started 14 of 18 (78%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
-    {
-     "name": "J. Dunne",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 29 Nov"
-    },
     {
      "name": "A. Mbengue",
      "position": "DEF",
@@ -2331,12 +2295,12 @@
      "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "D. Burgzorg",
-     "position": "FWD",
-     "rating": 67.8,
+     "name": "S. Mills",
+     "position": "MID",
+     "rating": 68.3,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), away from home."
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -2351,18 +2315,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Thigh Injury, expected back 17 Jan"
-    },
-    {
-     "name": "A. McCann",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 29 Nov"
-    },
-    {
-     "name": "T. Carroll",
-     "position": "MID",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 29 Nov"
     }
    ],
    "cardRisk": []
@@ -2453,7 +2405,7 @@
     {
      "name": "C. Brannagan",
      "position": "MID",
-     "rating": 65.3,
+     "rating": 65.1,
      "status": "available",
      "minutesShare": 93,
      "summary": "Started 14 of 15 (93%), 3 goals and 1 assist."
@@ -2461,7 +2413,7 @@
     {
      "name": "J. Currie",
      "position": "DEF",
-     "rating": 62,
+     "rating": 61.8,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 15 of 15 (100%), tough fixture (rated 4 of 5)."
@@ -2493,7 +2445,7 @@
     {
      "name": "K. Andrews",
      "position": "MID",
-     "rating": 57,
+     "rating": 56.9,
      "status": "available",
      "minutesShare": 87,
      "summary": "Started 13 of 15 (87%), tough fixture (rated 4 of 5)."
@@ -2608,7 +2560,7 @@
     {
      "name": "W. Alves",
      "position": "MID",
-     "rating": 75,
+     "rating": 74.9,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 3 goals and 4 assists."
@@ -2624,7 +2576,7 @@
     {
      "name": "S. Braybrooke",
      "position": "MID",
-     "rating": 73.7,
+     "rating": 73.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 1 goal and 5 assists."
@@ -2640,7 +2592,7 @@
     {
      "name": "L. Page",
      "position": "MID",
-     "rating": 71.4,
+     "rating": 71.3,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 1 goal and 4 assists."
@@ -2900,7 +2852,7 @@
     {
      "name": "J. Weir",
      "position": "MID",
-     "rating": 64.4,
+     "rating": 64.2,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 3 goals and 1 assist."
@@ -2940,7 +2892,7 @@
     {
      "name": "R. Walsh",
      "position": "MID",
-     "rating": 56.1,
+     "rating": 56,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 15 of 17 (88%), tough fixture (rated 4 of 5)."
@@ -3252,32 +3204,20 @@
      "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "V. Castellanos",
-     "position": "FWD",
-     "rating": 73.1,
+     "name": "M. Kilman",
+     "position": "DEF",
+     "rating": 73,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), away from home."
+     "minutesShare": 89,
+     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
-    {
-     "name": "A. Areola",
-     "position": "GK",
-     "status": "doubtful",
-     "news": "Calf Injury, expected back 29 Nov"
-    },
     {
      "name": "K. Walker-Peters",
      "position": "DEF",
      "status": "injured",
      "news": "Thigh Injury, expected back 9 Dec"
-    },
-    {
-     "name": "K. Lamadrid",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury, expected back 29 Nov"
     }
    ],
    "cardRisk": []
@@ -3612,12 +3552,6 @@
      "news": "Ankle Injury, expected back 2 Jan"
     },
     {
-     "name": "K. Anderson",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 29 Nov"
-    },
-    {
      "name": "H. Blair",
      "position": "FWD",
      "status": "injured",
@@ -3913,20 +3847,20 @@
      "summary": "Started 17 of 17 (100%), 10 goals and 4 assists."
     },
     {
-     "name": "R. Glover",
-     "position": "MID",
-     "rating": 62.4,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), 2 goals and 0 assists."
-    },
-    {
      "name": "J. Diamond",
      "position": "FWD",
      "rating": 62.3,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 6 goals and 5 assists."
+    },
+    {
+     "name": "R. Glover",
+     "position": "MID",
+     "rating": 62.3,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 17 of 17 (100%), 2 goals and 0 assists."
     },
     {
      "name": "E. O'Connell",
@@ -4040,7 +3974,7 @@
     {
      "name": "S. Seddon",
      "position": "DEF",
-     "rating": 62.4,
+     "rating": 62.2,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), tough fixture (rated 4 of 5)."
@@ -4048,7 +3982,7 @@
     {
      "name": "A. Smith",
      "position": "MID",
-     "rating": 61.5,
+     "rating": 61.4,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 2 goals and 1 assist."
@@ -4365,7 +4299,7 @@
     {
      "name": "L. Kelly",
      "position": "MID",
-     "rating": 69.8,
+     "rating": 69.7,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 15 of 15 (100%), even fixture (rated 3 of 5)."
@@ -4703,7 +4637,7 @@
     {
      "name": "T. Iwata",
      "position": "MID",
-     "rating": 73.2,
+     "rating": 72.9,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
@@ -4998,7 +4932,7 @@
     {
      "name": "C. Connolly",
      "position": "MID",
-     "rating": 71.4,
+     "rating": 71.3,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 0 goals and 3 assists."
@@ -5248,7 +5182,7 @@
     {
      "name": "K. Palmer",
      "position": "MID",
-     "rating": 75.3,
+     "rating": 75.2,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 3 goals and 7 assists."
@@ -5256,7 +5190,7 @@
     {
      "name": "J. Donley",
      "position": "MID",
-     "rating": 74.2,
+     "rating": 74.1,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 14 of 16 (88%), 4 goals and 3 assists."
@@ -5264,7 +5198,7 @@
     {
      "name": "J. Richards",
      "position": "MID",
-     "rating": 72.8,
+     "rating": 72.7,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), even fixture (rated 3 of 5)."
@@ -5427,7 +5361,7 @@
     {
      "name": "D. Phillips",
      "position": "MID",
-     "rating": 70.7,
+     "rating": 70.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 15 of 15 (100%), even fixture (rated 3 of 5)."
@@ -5545,7 +5479,7 @@
     {
      "name": "R. Wintle",
      "position": "MID",
-     "rating": 73.7,
+     "rating": 73.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 0 goals and 3 assists."
@@ -5561,7 +5495,7 @@
     {
      "name": "A. Gilbey",
      "position": "MID",
-     "rating": 69.2,
+     "rating": 69.1,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 14 of 16 (88%), 2 goals and 2 assists."
@@ -5674,7 +5608,7 @@
     {
      "name": "B. Bannan",
      "position": "MID",
-     "rating": 63.3,
+     "rating": 63.2,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 1 goal and 2 assists."
@@ -5682,7 +5616,7 @@
     {
      "name": "C. Slattery",
      "position": "MID",
-     "rating": 61.9,
+     "rating": 61.8,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 16 of 17 (94%), 3 goals and 3 assists."
@@ -5690,7 +5624,7 @@
     {
      "name": "D. Keillor-Dunn",
      "position": "MID",
-     "rating": 59.5,
+     "rating": 59.3,
      "status": "available",
      "minutesShare": 82,
      "summary": "Started 14 of 17 (82%), 4 goals and 1 assist."
@@ -6874,7 +6808,7 @@
     {
      "name": "F. Potter",
      "position": "DEF",
-     "rating": 72,
+     "rating": 71.9,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), even fixture (rated 3 of 5)."
@@ -7003,7 +6937,7 @@
     {
      "name": "M. Pinnock",
      "position": "MID",
-     "rating": 64.7,
+     "rating": 64.6,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 1 goal and 2 assists."
@@ -7011,7 +6945,7 @@
     {
      "name": "M. Ifill",
      "position": "MID",
-     "rating": 63.8,
+     "rating": 63.7,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 0 goals and 1 assist."
@@ -7019,7 +6953,7 @@
     {
      "name": "K. Conteh",
      "position": "MID",
-     "rating": 63.4,
+     "rating": 63.3,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 0 goals and 1 assist."
@@ -7027,7 +6961,7 @@
     {
      "name": "G. Saville",
      "position": "MID",
-     "rating": 59.8,
+     "rating": 59.7,
      "status": "available",
      "minutesShare": 81,
      "summary": "Started 13 of 16 (81%), 1 goal and 1 assist."
@@ -7035,7 +6969,7 @@
     {
      "name": "J. McKiernan",
      "position": "MID",
-     "rating": 57.9,
+     "rating": 57.8,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), tough fixture (rated 4 of 5)."
@@ -7343,7 +7277,7 @@
     {
      "name": "R. Finneran",
      "position": "MID",
-     "rating": 68,
+     "rating": 67.9,
      "status": "available",
      "minutesShare": 86,
      "summary": "Started 12 of 14 (86%), even fixture (rated 3 of 5)."
@@ -8062,7 +7996,7 @@
     {
      "name": "B. Knight",
      "position": "MID",
-     "rating": 66.7,
+     "rating": 66.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 5 goals and 2 assists."
@@ -8078,7 +8012,7 @@
     {
      "name": "P. Mpanzu",
      "position": "MID",
-     "rating": 61.7,
+     "rating": 61.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), tough fixture (rated 4 of 5)."
@@ -8102,7 +8036,7 @@
     {
      "name": "L. Bennett",
      "position": "DEF",
-     "rating": 54.7,
+     "rating": 55.1,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 14 of 16 (88%), tough fixture (rated 4 of 5)."
@@ -8207,7 +8141,7 @@
     {
      "name": "L. Wing",
      "position": "MID",
-     "rating": 67.4,
+     "rating": 67.3,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 1 goal and 4 assists."
@@ -8239,7 +8173,7 @@
     {
      "name": "A. Rinomhota",
      "position": "MID",
-     "rating": 58.3,
+     "rating": 58.2,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 15 of 17 (88%), 1 goal and 0 assists."
@@ -8336,7 +8270,7 @@
     {
      "name": "K. Chauke",
      "position": "MID",
-     "rating": 74.8,
+     "rating": 74.7,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 2 goals and 2 assists."
@@ -8360,7 +8294,7 @@
     {
      "name": "W. Collar",
      "position": "MID",
-     "rating": 68,
+     "rating": 67.9,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 15 of 17 (88%), even fixture (rated 3 of 5)."
@@ -8412,12 +8346,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Knock"
-    },
-    {
-     "name": "J. Lewis",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Concussion injury, expected back 29 Nov"
     },
     {
      "name": "C. Gilligan",
@@ -8717,12 +8645,6 @@
      "news": "Shoulder Injury, expected back 17 Jan"
     },
     {
-     "name": "C. Taylor",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 29 Nov"
-    },
-    {
      "name": "L. Travis",
      "position": "MID",
      "status": "injured",
@@ -8845,7 +8767,7 @@
     {
      "name": "H. Kyprianou",
      "position": "MID",
-     "rating": 74.8,
+     "rating": 75.1,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
@@ -9153,7 +9075,7 @@
     {
      "name": "A. Reach",
      "position": "MID",
-     "rating": 73,
+     "rating": 72.7,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
@@ -9416,7 +9338,7 @@
     {
      "name": "J. Gibson",
      "position": "MID",
-     "rating": 63.5,
+     "rating": 63.7,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 5 goals and 3 assists."
@@ -9454,12 +9376,12 @@
      "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "J. White",
+     "name": "J. Tabiner",
      "position": "MID",
-     "rating": 58,
+     "rating": 58.1,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
+     "minutesShare": 100,
+     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -9565,7 +9487,7 @@
     {
      "name": "N. Moriah-Welsh",
      "position": "MID",
-     "rating": 72.4,
+     "rating": 72.3,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 3 goals and 3 assists."
@@ -9573,7 +9495,7 @@
     {
      "name": "L. Reed",
      "position": "MID",
-     "rating": 71.9,
+     "rating": 71.8,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 2 goals and 0 assists."
@@ -9597,7 +9519,7 @@
     {
      "name": "R. Sweeney",
      "position": "DEF",
-     "rating": 68.5,
+     "rating": 68.6,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), even fixture (rated 3 of 5)."
@@ -9714,7 +9636,7 @@
     {
      "name": "B. Peacock-Farrell",
      "position": "GK",
-     "rating": 67.5,
+     "rating": 67,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 3 clean sheets plus 1 attacking return."
@@ -9730,7 +9652,7 @@
     {
      "name": "A. Morgan",
      "position": "MID",
-     "rating": 62.2,
+     "rating": 62.1,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 1 goal and 1 assist."
@@ -9738,7 +9660,7 @@
     {
      "name": "J. Bowler",
      "position": "MID",
-     "rating": 61.5,
+     "rating": 61.4,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 2 goals and 3 assists."
@@ -9875,7 +9797,7 @@
     {
      "name": "C. Boyd-Munce",
      "position": "MID",
-     "rating": 65.1,
+     "rating": 65,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 16 of 16 (100%), 0 goals and 1 assist."
@@ -10044,8 +9966,8 @@
      "summary": "Started 14 of 17 (82%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "J. Anderson",
-     "position": "DEF",
+     "name": "A. Henderson",
+     "position": "MID",
      "rating": 54.2,
      "status": "available",
      "minutesShare": 82,
@@ -10053,6 +9975,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Anderson",
+     "position": "DEF",
+     "status": "doubtful",
+     "news": "Unknown injury"
+    },
     {
      "name": "J. Woods",
      "position": "FWD",
@@ -10160,7 +10088,7 @@
     {
      "name": "O. Bailey",
      "position": "MID",
-     "rating": 73.4,
+     "rating": 73.3,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 15 of 15 (100%), 4 goals and 1 assist."
@@ -10176,7 +10104,7 @@
     {
      "name": "R. Gotts",
      "position": "MID",
-     "rating": 71,
+     "rating": 70.9,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 15 of 15 (100%), even fixture (rated 3 of 5)."
@@ -10316,7 +10244,7 @@
     {
      "name": "J. Cooper",
      "position": "DEF",
-     "rating": 78,
+     "rating": 78.1,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
@@ -10462,7 +10390,7 @@
     {
      "name": "C. McGeehan",
      "position": "MID",
-     "rating": 62.4,
+     "rating": 62.2,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 4 goals and 1 assist."
@@ -10470,7 +10398,7 @@
     {
      "name": "P. Kelly",
      "position": "MID",
-     "rating": 60.9,
+     "rating": 60.8,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 15 of 16 (94%), 1 goal and 3 assists."
@@ -10502,7 +10430,7 @@
     {
      "name": "S. Gale",
      "position": "MID",
-     "rating": 55.5,
+     "rating": 55.4,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 14 of 16 (88%), tough fixture (rated 4 of 5)."
@@ -10611,7 +10539,7 @@
     {
      "name": "H. White",
      "position": "MID",
-     "rating": 67.1,
+     "rating": 66.9,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), 2 goals and 4 assists."
@@ -10627,7 +10555,7 @@
     {
      "name": "R. Curtis",
      "position": "MID",
-     "rating": 61.2,
+     "rating": 61,
      "status": "available",
      "minutesShare": 88,
      "summary": "Started 15 of 17 (88%), 2 goals and 3 assists."
@@ -10643,7 +10571,7 @@
     {
      "name": "B. Ibrahim",
      "position": "MID",
-     "rating": 56.2,
+     "rating": 56.1,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
@@ -10766,7 +10694,7 @@
     {
      "name": "C. Kavanagh",
      "position": "FWD",
-     "rating": 76.9,
+     "rating": 77.1,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 17 of 17 (100%), playing at home."
