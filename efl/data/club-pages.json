@@ -1,12 +1,12 @@
 {
- "built": "2026-11-30T00:19:00.335Z",
+ "built": "2026-11-30T08:40:13.541Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-11-30T00:19:00.335Z",
+  "generatedAt": "2026-11-30T08:40:13.541Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -3742,10 +3742,10 @@
    ],
    "unavailable": [
     {
-     "name": "M. Yeo",
-     "position": "MID",
+     "name": "A. Idah",
+     "position": "FWD",
      "status": "injured",
-     "news": "Knee Injury, expected back 30 Nov"
+     "news": "Ankle Injury"
     },
     {
      "name": "G. Franco",
@@ -9149,6 +9149,12 @@
    ],
    "unavailable": [
     {
+     "name": "C. Pring",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Calf Injury, expected back 20 Dec"
+    },
+    {
      "name": "L. McNally",
      "position": "DEF",
      "status": "injured",
@@ -10150,7 +10156,7 @@
     {
      "name": "A. Robertson",
      "position": "MID",
-     "rating": 80.4,
+     "rating": 80.1,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 18 of 18 (100%), 1 goal and 2 assists."
@@ -10174,7 +10180,7 @@
     {
      "name": "C. Ashford",
      "position": "FWD",
-     "rating": 73.5,
+     "rating": 73.6,
      "status": "available",
      "minutesShare": 100,
      "summary": "Started 18 of 18 (100%), playing at home."
@@ -10649,21 +10655,15 @@
      "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "W. Evans",
-     "position": "FWD",
-     "rating": 55.2,
+     "name": "A. Mitchell",
+     "position": "DEF",
+     "rating": 55.3,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
+     "minutesShare": 82,
+     "summary": "Started 14 of 17 (82%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
-    {
-     "name": "A. Mitchell",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Muscle Injury, expected back 30 Nov"
-    },
     {
      "name": "M. Sorinola",
      "position": "DEF",
