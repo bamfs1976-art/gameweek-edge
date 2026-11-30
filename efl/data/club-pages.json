@@ -1,12 +1,12 @@
 {
- "built": "2026-11-29T17:53:10.567Z",
+ "built": "2026-11-30T00:19:00.335Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-11-29T17:53:10.567Z",
+  "generatedAt": "2026-11-30T00:19:00.335Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -2009,6 +2009,12 @@
    ],
    "unavailable": [
     {
+     "name": "J. Rothwell",
+     "position": "MID",
+     "status": "doubtful",
+     "news": "Groin Injury, expected back 5 Dec"
+    },
+    {
      "name": "F. Seriki",
      "position": "DEF",
      "status": "injured",
@@ -3170,14 +3176,6 @@
    ],
    "players": [
     {
-     "name": "J. Bowen",
-     "position": "FWD",
-     "rating": 84.2,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 7 goals and 8 assists."
-    },
-    {
      "name": "K. Mavropanos",
      "position": "DEF",
      "rating": 76.9,
@@ -3216,14 +3214,40 @@
      "status": "available",
      "minutesShare": 89,
      "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "V. Castellanos",
+     "position": "FWD",
+     "rating": 72.9,
+     "status": "available",
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), away from home."
     }
    ],
    "unavailable": [
+    {
+     "name": "A. Areola",
+     "position": "GK",
+     "status": "doubtful",
+     "news": "Calf Injury, expected back 5 Dec"
+    },
+    {
+     "name": "J. Bowen",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
     {
      "name": "K. Walker-Peters",
      "position": "DEF",
      "status": "injured",
      "news": "Thigh Injury, expected back 9 Dec"
+    },
+    {
+     "name": "K. Lamadrid",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury, expected back 5 Dec"
     }
    ],
    "cardRisk": []
