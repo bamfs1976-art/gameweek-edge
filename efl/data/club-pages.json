@@ -1,12 +1,12 @@
 {
- "built": "2026-11-30T22:37:29.533Z",
+ "built": "2026-12-01T16:07:32.793Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-11-30T22:37:29.533Z",
+  "generatedAt": "2026-12-01T16:07:32.793Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -2378,6 +2378,12 @@
    ],
    "unavailable": [
     {
+     "name": "L. Lindsay",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Head Injury, expected back 27 Dec"
+    },
+    {
      "name": "J. Kenny",
      "position": "FWD",
      "status": "injured",
@@ -2388,6 +2394,18 @@
      "position": "MID",
      "status": "injured",
      "news": "Thigh Injury, expected back 17 Jan"
+    },
+    {
+     "name": "A. McCann",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 7 Dec"
+    },
+    {
+     "name": "T. Carroll",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 7 Dec"
     }
    ],
    "cardRisk": []
@@ -3145,6 +3163,12 @@
      "news": "Dislocated Shoulder injury, expected back 1 Jan"
     },
     {
+     "name": "R. Harvey",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
+    {
      "name": "K. Lisbie",
      "position": "MID",
      "status": "injured",
@@ -3296,7 +3320,7 @@
      "name": "J. Bowen",
      "position": "FWD",
      "status": "injured",
-     "news": "Ankle Injury"
+     "news": "Ankle Injury, expected back 21 Mar"
     },
     {
      "name": "K. Walker-Peters",
@@ -3979,6 +4003,12 @@
      "position": "FWD",
      "status": "injured",
      "news": "Broken Foot injury, expected back 17 Jan"
+    },
+    {
+     "name": "J. Vardy",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Back Injury"
     },
     {
      "name": "A. Broja",
@@ -5771,18 +5801,6 @@
    ],
    "unavailable": [
     {
-     "name": "M. Burstow",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury, expected back 1 Dec"
-    },
-    {
-     "name": "R. James",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Groin Injury, expected back 1 Dec"
-    },
-    {
      "name": "M. Lowe",
      "position": "DEF",
      "status": "injured",
@@ -6981,10 +6999,10 @@
      "news": "Foot Injury"
     },
     {
-     "name": "K. Thompson-Sommers",
-     "position": "MID",
+     "name": "D. Andrew",
+     "position": "DEF",
      "status": "injured",
-     "news": "Unknown injury, expected back 1 Dec"
+     "news": "Unknown injury"
     }
    ],
    "cardRisk": []
@@ -10938,7 +10956,7 @@
      "name": "O. Norburn",
      "position": "MID",
      "status": "doubtful",
-     "news": "Unknown injury"
+     "news": "Knee Injury"
     },
     {
      "name": "R. Delaney",
@@ -11078,12 +11096,6 @@
    ],
    "unavailable": [
     {
-     "name": "A. Munda",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury"
-    },
-    {
      "name": "O. Clarke",
      "position": "MID",
      "status": "injured",
@@ -11112,12 +11124,6 @@
      "position": "FWD",
      "status": "injured",
      "news": "Knee Injury"
-    },
-    {
-     "name": "G. Kilkenny",
-     "position": "MID",
-     "status": "injured",
-     "news": "Broken Ankle injury, expected back 1 Dec"
     },
     {
      "name": "H. Smith",
