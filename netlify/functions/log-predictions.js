@@ -83,7 +83,7 @@ function buildModel(html) {
        calibration beside it or it throws on the first projection. */
     ...['HAUL_CAL'].map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
     grabFn(html, 'calibrateHaul'),
-    grabFn(html, 'nativeXP'), grabFn(html, 'xP'), grabFn(html, 'fixtureXP'), grabFn(html, 'pointsDist'),
+    grabFn(html, 'nativeXP'), grabFn(html, 'lowMinutesScale'), grabFn(html, 'xP'), grabFn(html, 'fixtureXP'), grabFn(html, 'pointsDist'),
   ];
   // eslint-disable-next-line no-new-func
   return new Function('const MEM={};\n'
