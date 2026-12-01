@@ -3119,5 +3119,121 @@
       ]
     ]
   },
-  "result": null
+  "result": {
+    "gradedAt": "2026-12-01T06:04:18.454Z",
+    "totw": {
+      "players": [
+        {
+          "id": "112",
+          "points": 7
+        },
+        {
+          "id": "60",
+          "points": 4
+        },
+        {
+          "id": "124",
+          "points": 2
+        },
+        {
+          "id": "166",
+          "points": 2
+        },
+        {
+          "id": "366",
+          "points": 7
+        },
+        {
+          "id": "504",
+          "points": 1
+        },
+        {
+          "id": "295",
+          "points": 12
+        },
+        {
+          "id": "115",
+          "points": 2
+        },
+        {
+          "id": "346",
+          "points": 7
+        },
+        {
+          "id": "15",
+          "points": 1
+        },
+        {
+          "id": "385",
+          "points": 7
+        }
+      ],
+      "total": 52,
+      "unresolved": 0,
+      "withCaptain": 54,
+      "average": 46,
+      "highest": 115,
+      "beatAverage": true,
+      "naive": 51,
+      "beatNaive": true
+    },
+    "captain": {
+      "points": 2,
+      "rank": 110,
+      "of": 310,
+      "played": true
+    },
+    "prices": {
+      "rows": [
+        {
+          "id": "336",
+          "dir": "rise",
+          "prob": 95,
+          "costThen": 57,
+          "costNow": 58,
+          "moved": 1,
+          "hit": true
+        },
+        {
+          "id": "366",
+          "dir": "rise",
+          "prob": 95,
+          "costThen": 74,
+          "costNow": 77,
+          "moved": 3,
+          "hit": true
+        },
+        {
+          "id": "601",
+          "dir": "rise",
+          "prob": 95,
+          "costThen": 44,
+          "costNow": 44,
+          "moved": 0,
+          "hit": false
+        },
+        {
+          "id": "369",
+          "dir": "rise",
+          "prob": 84,
+          "costThen": 57,
+          "costNow": 57,
+          "moved": 0,
+          "hit": false
+        },
+        {
+          "id": "60",
+          "dir": "rise",
+          "prob": 75,
+          "costThen": 57,
+          "costNow": 57,
+          "moved": 0,
+          "hit": false
+        }
+      ],
+      "hits": 2,
+      "graded": 5,
+      "rate": 0.4
+    }
+  }
 }
