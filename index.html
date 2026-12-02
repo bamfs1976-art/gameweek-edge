@@ -20808,6 +20808,21 @@ async function hydrateRotation(host){
    clean-sheet probability, midfielders and forwards track expected
    team goals. Falls back to the official-FDR nudge if the model has
    no view of the fixture. */
+/* Low-minutes fallback scale. nativeXP declines players averaging under 20
+   minutes a game, and xP and fixtureXP then fall back to FPL's ep_next. That
+   figure is form-based: it reflects the points he scored in the minutes he
+   got, not how often he gets them, so a substitute with a goal or two in a
+   handful of cameos was projected like a nailed starter (Emegha, GW13 2026/27:
+   111 minutes, a 32% start chance, projected 7.8 and ranked first for the
+   armband). Scale that fallback by the learned minutes model's expected
+   share of the match against a regular starter's (minFrac about 0.85).
+   Applies only to that one case, so every other projection is unchanged. */
+function lowMinutesScale(el,nf){
+  const gp=(nf&&nf.gp)||0;
+  if(gp<5||(el.minutes||0)/gp>=20)return 1;
+  const m=minutesModel(el,gp,nf.congest);
+  return Math.max(0,Math.min(1,m.minFrac/0.85));
+}
 function xP(b,el,nf){
   let base=parseFloat(el.ep_next||'0');
   if(!base)base=parseFloat(el.form||'0')*0.6+parseFloat(el.points_per_game||'0')*0.4;
@@ -20824,6 +20839,7 @@ function xP(b,el,nf){
        weight onto our own native model as games accumulate (0.475 at 5
        games, capped 0.70 by mid-season). */
     if(nat!=null){const w=Math.min(0.7,0.35+0.025*(nf.gp||0));p=(1-w)*p+w*nat;}
+    else p*=lowMinutesScale(el,nf);         /* low-minutes fallback, see above */
     return Math.max(0,Math.round(p*10)/10);
   }else if(nf&&nf.diff!=null)p*=(1+(3-nf.diff)*0.05);  /* easier fixture up to +10%, harder down to -10% */
   /* A partial fixture view (no lam, no diff — e.g. pre-season before a club
@@ -20866,7 +20882,7 @@ function fixtureXP(b,el,fx){
   let base=parseFloat(el.ep_next||'0');
   if(!base)base=parseFloat(el.form||'0')*0.6+parseFloat(el.points_per_game||'0')*0.4;
   const f=el.element_type<=2?0.72+1.0*fx.cs:Math.pow(fx.lam/1.47,0.8);
-  return base*Math.max(0.6,Math.min(1.5,f))*availScale(el);
+  return base*Math.max(0.6,Math.min(1.5,f))*availScale(el)*lowMinutesScale(el,fx);
 }
 /* Cumulative expected points over a player's next-N fixture horizon. */
 function horizonXP(b,el,hz){
