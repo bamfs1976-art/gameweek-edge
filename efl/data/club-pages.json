@@ -1,12 +1,12 @@
 {
- "built": "2026-12-02T15:07:48.361Z",
+ "built": "2026-12-03T17:18:27.185Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-02T15:07:48.361Z",
+  "generatedAt": "2026-12-03T17:18:27.185Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -209,7 +209,7 @@
      "name": "M. Jørgensen",
      "position": "FWD",
      "status": "injured",
-     "news": "Thigh Injury, expected back 6 Dec"
+     "news": "Thigh Injury, expected back 9 Dec"
     },
     {
      "name": "L. Miller",
@@ -2223,6 +2223,12 @@
      "news": "Head Injury, expected back 27 Dec"
     },
     {
+     "name": "J. Erabi",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury, expected back 7 Dec"
+    },
+    {
      "name": "J. Kenny",
      "position": "FWD",
      "status": "injured",
@@ -2549,6 +2555,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "D. Skura",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "C. Clarke",
      "position": "MID",
@@ -4062,7 +4074,7 @@
      "name": "J. Vardy",
      "position": "FWD",
      "status": "injured",
-     "news": "Back Injury"
+     "news": "Back Injury, expected back 7 Dec"
     },
     {
      "name": "A. Broja",
@@ -6732,15 +6744,21 @@
      "summary": "Started 15 of 17 (88%), 2 goals and 2 assists."
     },
     {
-     "name": "O. Thorn",
-     "position": "FWD",
-     "rating": 57.1,
+     "name": "H. Anderson",
+     "position": "MID",
+     "rating": 52,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 76,
+     "summary": "Started 13 of 17 (76%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "O. Thorn",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knee Injury"
+    },
     {
      "name": "R. Hunt",
      "position": "DEF",
@@ -7551,6 +7569,12 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury"
+    },
+    {
+     "name": "L. Richards",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Groin Injury"
     },
     {
      "name": "A. Odimayo",
@@ -10406,6 +10430,18 @@
    ],
    "unavailable": [
     {
+     "name": "C. Lemonheigh-Evans",
+     "position": "MID",
+     "status": "injured",
+     "news": "Back Injury"
+    },
+    {
+     "name": "M. Warhurst",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knee Injury, expected back 14 Feb"
+    },
+    {
      "name": "J. Burroughs",
      "position": "DEF",
      "status": "injured",
@@ -10869,6 +10905,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Snowdon",
+     "position": "MID",
+     "status": "injured",
+     "news": "Shoulder Injury"
+    },
     {
      "name": "O. Clarke",
      "position": "MID",
