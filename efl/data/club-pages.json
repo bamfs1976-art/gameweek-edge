@@ -1,12 +1,12 @@
 {
- "built": "2026-12-03T17:18:27.185Z",
+ "built": "2026-12-04T09:42:09.549Z",
  "round": 17,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-03T17:18:27.185Z",
+  "generatedAt": "2026-12-04T09:42:09.549Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -512,12 +512,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "ACL Knee Injury, expected back 2 May"
-    },
-    {
-     "name": "T. Collyer",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 6 Dec"
     }
    ],
    "cardRisk": []
@@ -655,12 +649,6 @@
     }
    ],
    "unavailable": [
-    {
-     "name": "N. Djiga",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury"
-    },
     {
      "name": "R. Jiménez",
      "position": "FWD",
@@ -825,25 +813,19 @@
      "name": "C. O'Hare",
      "position": "MID",
      "status": "injured",
-     "news": "Ankle Injury, expected back 20 Dec"
+     "news": "Ankle Injury, expected back 28 Feb"
     },
     {
      "name": "B. Sheaf",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury"
+     "news": "Hamstring injury, expected back 12 Dec"
     },
     {
      "name": "J. Windass",
      "position": "MID",
      "status": "injured",
-     "news": "Ankle Injury, expected back 6 Dec"
-    },
-    {
-     "name": "N. Broadhead",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Thigh Injury, expected back 6 Dec"
+     "news": "Ankle Injury, expected back 2 Jan"
     },
     {
      "name": "L. Cacace",
@@ -997,7 +979,7 @@
      "name": "C. Barron",
      "position": "MID",
      "status": "doubtful",
-     "news": "Unknown injury, expected back 6 Dec"
+     "news": "Unknown injury, expected back 9 Dec"
     },
     {
      "name": "A. Jones",
@@ -1906,7 +1888,7 @@
      "name": "J. Rothwell",
      "position": "MID",
      "status": "doubtful",
-     "news": "Groin Injury, expected back 5 Dec"
+     "news": "Groin Injury, expected back 9 Dec"
     },
     {
      "name": "F. Seriki",
@@ -2066,7 +2048,7 @@
      "name": "J. Dunne",
      "position": "DEF",
      "status": "injured",
-     "news": "Ankle Injury, expected back 6 Dec"
+     "news": "Ankle Injury, expected back 5 Dec"
     },
     {
      "name": "A. Mbengue",
@@ -3374,7 +3356,7 @@
      "name": "K. Walker-Peters",
      "position": "DEF",
      "status": "injured",
-     "news": "Thigh Injury, expected back 9 Dec"
+     "news": "Thigh Injury, expected back 27 Dec"
     },
     {
      "name": "K. Lamadrid",
@@ -3517,38 +3499,7 @@
      "summary": "Started 15 of 18 (83%), playing at home."
     }
    ],
-   "unavailable": [
-    {
-     "name": "E. Erhahon",
-     "position": "MID",
-     "status": "doubtful",
-     "news": "Thigh Injury, expected back 6 Dec"
-    },
-    {
-     "name": "E. Toal",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 27 Dec"
-    },
-    {
-     "name": "R. Hardie",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 6 Dec"
-    },
-    {
-     "name": "J. McAtee",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Knee Injury, expected back 30 Dec"
-    },
-    {
-     "name": "J. Nelson",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury, expected back 12 Dec"
-    }
-   ],
+   "unavailable": [],
    "cardRisk": []
   },
   {
@@ -3908,13 +3859,13 @@
      "name": "A. Idah",
      "position": "FWD",
      "status": "injured",
-     "news": "Ankle Injury"
+     "news": "Ankle Injury, expected back 7 Feb"
     },
     {
      "name": "M. Yeo",
      "position": "MID",
      "status": "injured",
-     "news": "Knee Injury, expected back 6 Dec"
+     "news": "Knee Injury, expected back 9 Dec"
     },
     {
      "name": "G. Franco",
@@ -4878,7 +4829,7 @@
      "name": "W. Mannion",
      "position": "GK",
      "status": "injured",
-     "news": "Calf Injury, expected back 9 Dec"
+     "news": "Calf Injury, expected back 2 Jan"
     },
     {
      "name": "C. Sichenje",
@@ -5473,12 +5424,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Unknown injury"
-    },
-    {
-     "name": "D. Costelloe",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury, expected back 4 Dec"
     },
     {
      "name": "L. Harris",
@@ -7877,13 +7822,13 @@
      "name": "C. Taylor",
      "position": "DEF",
      "status": "injured",
-     "news": "Hamstring injury, expected back 6 Dec"
+     "news": "Hamstring injury, expected back 10 Dec"
     },
     {
      "name": "L. Travis",
      "position": "MID",
      "status": "injured",
-     "news": "Ankle Injury, expected back 10 Dec"
+     "news": "Ankle Injury, expected back 20 Dec"
     },
     {
      "name": "C. Forsyth",
@@ -8043,7 +7988,7 @@
      "name": "S. Coulibaly",
      "position": "DEF",
      "status": "injured",
-     "news": "Unknown injury"
+     "news": "Muscle Injury, expected back 6 Dec"
     },
     {
      "name": "E. Bove",
@@ -8369,7 +8314,7 @@
      "name": "R. Atkinson",
      "position": "DEF",
      "status": "injured",
-     "news": "Back Injury"
+     "news": "Back Injury, expected back 6 Dec"
     },
     {
      "name": "L. McNally",
@@ -9533,32 +9478,32 @@
     {
      "name": "J. Osei-Tutu",
      "position": "DEF",
-     "status": "injured",
-     "news": "Knock"
+     "status": "doubtful",
+     "news": "Knock, expected back 6 Dec"
     },
     {
      "name": "F. Marschall",
      "position": "GK",
      "status": "injured",
-     "news": "Ankle Injury, expected back 6 Dec"
+     "news": "Ankle Injury, expected back 9 Dec"
     },
     {
      "name": "T. Crama",
      "position": "DEF",
      "status": "injured",
-     "news": "Ankle Injury, expected back 6 Dec"
+     "news": "Ankle Injury, expected back 9 Dec"
     },
     {
      "name": "R. Leonard",
      "position": "MID",
      "status": "injured",
-     "news": "Knee Injury, expected back 6 Dec"
+     "news": "Knee Injury, expected back 9 Dec"
     },
     {
      "name": "M. Servais",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury"
+     "news": "Hamstring injury, expected back 9 Dec"
     }
    ],
    "cardRisk": []
