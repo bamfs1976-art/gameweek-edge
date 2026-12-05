@@ -1,12 +1,12 @@
 {
- "built": "2026-12-05T02:55:16.948Z",
+ "built": "2026-12-05T11:59:23.431Z",
  "round": 18,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-05T02:55:16.948Z",
+  "generatedAt": "2026-12-05T11:59:23.431Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -2631,7 +2631,7 @@
      "name": "L. Lindsay",
      "position": "DEF",
      "status": "injured",
-     "news": "Head Injury, expected back 27 Dec"
+     "news": "Concussion injury, expected back 13 Dec"
     },
     {
      "name": "J. Kenny",
@@ -2655,13 +2655,7 @@
      "name": "A. McCann",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury, expected back 7 Dec"
-    },
-    {
-     "name": "T. Carroll",
-     "position": "MID",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 7 Dec"
+     "news": "Hamstring injury, expected back 10 Dec"
     }
    ],
    "cardRisk": []
@@ -4470,16 +4464,10 @@
      "news": "Broken Foot injury, expected back 17 Jan"
     },
     {
-     "name": "J. Vardy",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Back Injury, expected back 7 Dec"
-    },
-    {
      "name": "A. Broja",
      "position": "FWD",
      "status": "injured",
-     "news": "Groin Injury, expected back 7 Dec"
+     "news": "Groin Injury, expected back 10 Dec"
     },
     {
      "name": "H. Mejbri",
@@ -9631,7 +9619,7 @@
      "name": "L. McNally",
      "position": "DEF",
      "status": "injured",
-     "news": "Knee Injury"
+     "news": "Knee Injury, expected back 6 Dec"
     }
    ],
    "cardRisk": []
