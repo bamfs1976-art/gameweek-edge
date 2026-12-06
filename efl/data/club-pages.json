@@ -1,12 +1,12 @@
 {
- "built": "2026-12-05T20:31:21.353Z",
+ "built": "2026-12-06T02:21:02.415Z",
  "round": 18,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-05T20:31:21.353Z",
+  "generatedAt": "2026-12-06T02:21:02.415Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -1679,12 +1679,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 15 Dec"
-    },
-    {
-     "name": "L. Maguire",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Calf Injury, expected back 6 Dec"
     },
     {
      "name": "D. Rodney",
@@ -6171,12 +6165,12 @@
      "summary": "Started 18 of 19 (95%), 5 clean sheets plus 3 attacking returns."
     },
     {
-     "name": "A. Morris",
-     "position": "MID",
-     "rating": 58.9,
+     "name": "A. Phillips",
+     "position": "DEF",
+     "rating": 56.7,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 17 of 19 (89%), 2 goals and 0 assists."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -6185,6 +6179,30 @@
      "position": "MID",
      "status": "doubtful",
      "news": "Unknown injury, expected back 9 Dec"
+    },
+    {
+     "name": "A. Morris",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "R. McGree",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "M. Peart-Harris",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
+     "name": "L. Ayling",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "A. Jones",
@@ -10611,6 +10629,12 @@
      "news": "Groin Injury, expected back 29 Dec"
     },
     {
+     "name": "J. Feeney",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
      "name": "D. Ormerod",
      "position": "FWD",
      "status": "injured",
@@ -11601,22 +11625,10 @@
    ],
    "unavailable": [
     {
-     "name": "C. McGrandles",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury, expected back 6 Dec"
-    },
-    {
      "name": "T. Darikwa",
      "position": "DEF",
      "status": "injured",
      "news": "ACL Knee Injury, expected back 2 May"
-    },
-    {
-     "name": "E. Wheatley",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Illness, expected back 6 Dec"
     }
    ],
    "cardRisk": []
@@ -11759,12 +11771,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Calf Injury, expected back 20 Dec"
-    },
-    {
-     "name": "L. McNally",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury, expected back 6 Dec"
     }
    ],
    "cardRisk": []
