@@ -171,6 +171,9 @@ function appCalls() {
       } else {
         let j = i;
         while (j < arg.length && !`'"\``.includes(arg[j])) j++;
+        /* A comma between pieces ends the path: what follows is api()'s
+           options argument ({cache:'no-cache'}), not part of the endpoint. */
+        if (arg.slice(i, j).trim().startsWith(',')) break;
         if (arg.slice(i, j).trim()) out += '{}';
         i = j;
       }
