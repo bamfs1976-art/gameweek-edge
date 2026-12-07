@@ -1,12 +1,12 @@
 {
- "built": "2026-12-06T20:33:08.102Z",
+ "built": "2026-12-07T02:34:05.161Z",
  "round": 18,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-06T20:33:08.102Z",
+  "generatedAt": "2026-12-07T02:34:05.161Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -3275,7 +3275,7 @@
     {
      "name": "O. Offiah",
      "position": "DEF",
-     "rating": 68.1,
+     "rating": 68.3,
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
@@ -3298,12 +3298,6 @@
     }
    ],
    "unavailable": [
-    {
-     "name": "J. Erabi",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury, expected back 7 Dec"
-    },
     {
      "name": "L. Lindsay",
      "position": "DEF",
@@ -3445,14 +3439,6 @@
      "summary": "Started 19 of 19 (100%), 5 goals and 4 assists."
     },
     {
-     "name": "B. Whiteman",
-     "position": "MID",
-     "rating": 58.9,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "J. Ekomié",
      "position": "DEF",
      "rating": 57.7,
@@ -3467,9 +3453,23 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "D. Imray",
+     "position": "DEF",
+     "rating": 54.1,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "B. Whiteman",
+     "position": "MID",
+     "status": "injured",
+     "news": "Foot Injury"
+    },
     {
      "name": "I. Kaboré",
      "position": "DEF",
@@ -6398,7 +6398,7 @@
     {
      "name": "L. Ramazani",
      "position": "FWD",
-     "rating": 55.3,
+     "rating": 55.4,
      "status": "available",
      "minutesShare": 89,
      "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
@@ -6413,12 +6413,6 @@
     }
    ],
    "unavailable": [
-    {
-     "name": "U. Raghouber",
-     "position": "MID",
-     "status": "doubtful",
-     "news": "Illness, expected back 7 Dec"
-    },
     {
      "name": "H. Ekdal",
      "position": "DEF",
