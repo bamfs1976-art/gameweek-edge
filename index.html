@@ -4155,11 +4155,15 @@ function noteData(t){
 }
 /* Full request path for an endpoint, via the active pack's proxy. */
 function apiPathFor(path){return apiBase()+GAME.apiPath+path;}
-async function api(path,{timeout=14000}={}){
+async function api(path,{timeout=14000,cache}={}){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),timeout);
   try{
-    const r=await fetch(apiPathFor(path),{signal:ctrl.signal,headers:{'Accept':'application/json'}});
+    const opt={signal:ctrl.signal,headers:{'Accept':'application/json'}};
+    /* `cache` is the fetch cache mode, passed through only when a caller asks.
+       See fetchBootstrap for why bootstrap and fixtures ask for it. */
+    if(cache)opt.cache=cache;
+    const r=await fetch(apiPathFor(path),opt);
     if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
     const v=await r.json();
     noteData(Date.now());
@@ -4323,9 +4327,61 @@ function bootStale(events,t,now){
   if(!(d<=now))return false;
   return t<d||now-t>=BOOT_RECHECK_MS;
 }
-const loadBootstrap=()=>cached('boot',BOOT_TTL,()=>api('bootstrap-static'),(b,t,now)=>!bootStale(b&&b.events,t,now));
+/* IS A COPY OF BOOTSTRAP BEHIND THE CLOCK, WHENEVER IT WAS FETCHED?
+
+   bootStale judges a copy by WHEN it was saved. That is only safe if what the
+   network hands back is current, and on 7 Dec 2026 it was not: a Chrome on
+   Windows fetched bootstrap at 19:21 and was handed the copy from the night
+   of 2 Dec. cached() stamped it 19:21, bootStale trusted a post-deadline
+   stamp, and the app showed GW13 "result settling" with GW13's matches in
+   play, five days and a whole gameweek late, through Refresh and Ctrl+F5.
+   A fresh browser on the same PC, at the same minute, got GW14.
+
+   So the content is asked as well. FPL moves is_next on within minutes of a
+   deadline; a payload whose is_next deadline is BOOT_BEHIND_GRACE_MS gone
+   is old content whatever the clock said when it arrived. */
+const BOOT_BEHIND_GRACE_MS=30*60e3;
+function bootBehindNow(b,now){
+  const ev=b&&Array.isArray(b.events)?b.events:null;
+  const nx=ev?ev.find(e=>e&&e.is_next):null;
+  const d=nx&&nx.deadline_time?Date.parse(nx.deadline_time):NaN;
+  return d<=now-BOOT_BEHIND_GRACE_MS;
+}
+/* Set when a refetch had to break through a stale cache, so the fixtures
+   fetched alongside it break through too (see buildIdx). */
+let FEED_BUSTED_AT=0;
+const FEED_BUST_MS=15*60e3;
+const feedBusting=now=>now-FEED_BUSTED_AT<FEED_BUST_MS;
+/* A query value that changes once a minute: a different URL to every cache
+   between here and FPL (browser and edge alike) without one request each. */
+const feedBust=now=>'_='+Math.floor(now/60e3);
+/* THE BOOTSTRAP FETCH, WITH A WAY PAST A STALE CACHE.
+
+   'no-cache' makes the browser revalidate instead of serving its own copy,
+   which costs nothing here: cached() already decides how often we ask. If the
+   answer is still behind the clock, ask once more on a URL no cache has seen
+   ('reload' + feedBust), which also gets past a stale edge copy. If even that
+   is behind, FPL itself is late, and the old answer is returned as before. */
+async function fetchBootstrap(){
+  const now=Date.now();
+  if(!feedBusting(now)){
+    const b=await api('bootstrap-static',{cache:'no-cache'});
+    if(!bootBehindNow(b,now))return b;
+    FEED_BUSTED_AT=now;
+    try{
+      const fresh=await api('bootstrap-static?'+feedBust(now),{cache:'reload'});
+      if(fresh&&Array.isArray(fresh.events))return fresh;
+    }catch(_){/* keep the first answer */}
+    return b;
+  }
+  return api('bootstrap-static?'+feedBust(now),{cache:'reload'});
+}
+const loadBootstrap=()=>cached('boot',BOOT_TTL,fetchBootstrap,(b,t,now)=>!bootStale(b&&b.events,t,now)&&!bootBehindNow(b,now));
 const FIXTURES_TTL=10*60e3;
-const loadFixtures =()=>cached('fixtures',FIXTURES_TTL,()=>api('fixtures'));
+const loadFixtures =()=>cached('fixtures',FIXTURES_TTL,()=>{
+  const now=Date.now();
+  return feedBusting(now)?api('fixtures?'+feedBust(now),{cache:'reload'}):api('fixtures',{cache:'no-cache'});
+});
 /* One gameweek's fixtures, fresh. Only fetched while a match on screen is
    live: the full list above can be ten minutes old, which put the live
    minute a quarter of an hour behind the broadcast. Ten fixtures, a minute's
@@ -4632,10 +4688,19 @@ async function buildIdx(){
      before it can render — so chaining the two would put the whole app
      behind the sum of two round trips instead of the slower one. A fixtures
      failure is not fatal here: the anchor falls back to the event flags. */
-  const [b,fixturesForGw]=await Promise.all([
+  const busted0=FEED_BUSTED_AT;
+  let [b,fixturesForGw]=await Promise.all([
     loadBootstrap(),
     loadFixtures().catch(()=>null)
   ]);
+  /* Bootstrap had to break through a stale cache while fixtures were in
+     flight alongside it, so the fixtures that came back are suspect too (the
+     same cache served the old GW13 status board): drop them and fetch past
+     the cache as well. */
+  if(FEED_BUSTED_AT!==busted0){
+    try{const k=ck('fixtures');delete MEM[k];localStorage.removeItem('ge-c-'+k);}catch(_){/* memory only */}
+    fixturesForGw=await loadFixtures().catch(()=>fixturesForGw);
+  }
   const teams={},els={},types={};
   b.teams.forEach(t=>teams[t.id]=t);
   b.elements.forEach(e=>els[e.id]=e);
