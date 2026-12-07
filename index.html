@@ -4216,9 +4216,51 @@ async function cached(key,ttl,loader,valid){
      every read for that tick. */
   const stamp=Math.max(now,CACHE_FLOOR);
   MEM[key]={t:stamp,v};
-  try{localStorage.setItem('ge-c-'+key,JSON.stringify({t:stamp,v}));}catch(_){/* quota: memory only */}
+  const raw=JSON.stringify({t:stamp,v});
+  try{localStorage.setItem('ge-c-'+key,raw);}
+  catch(_){
+    /* Quota. Clear out what can never be read again and try once more; if
+       there is still no room, memory only, as before. */
+    if(pruneCache(Date.now())>0){try{localStorage.setItem('ge-c-'+key,raw);}catch(__){/* memory only */}}
+  }
   return v;
 }
+/* CLEARING OUT STORED COPIES THAT CAN NEVER BE USED AGAIN.
+
+   Nothing ever deleted a ge-c-* entry. Every player summary, league page
+   and week was written once and kept for good, and the copies saved before
+   cache keys were scoped to a game (plain ge-c-boot, ge-c-fixtures) are not
+   even read any more. On 7 Dec 2026 the owner's Chrome held five months of
+   them, including a 1.6MB pre-season bootstrap, and was full: the fresh
+   bootstrap could not be saved, so a stale GW13 copy stayed on disk.
+
+   The longest TTL any cached() caller uses is a day, so an entry older than
+   CACHE_PRUNE_AGE can never pass cacheOk again; nor can one stamped in the
+   future past the skew allowance, or an unscoped key. Those go. The stamp
+   is read from the front of the stored string ({"t":…} is always written
+   first), so a megabyte of bootstrap is never parsed just to be judged.
+   `keys` is passed in by the tests; the app enumerates storage itself. */
+const CACHE_PRUNE_AGE=2*24*3600e3;
+function pruneCache(now,keys){
+  let n=0;
+  try{
+    if(!keys){keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));}
+    keys.forEach(k=>{
+      if(!k||k.indexOf('ge-c-')!==0)return;
+      let drop=k.indexOf(':')<0;
+      if(!drop){
+        const raw=localStorage.getItem(k);
+        const m=raw&&/^\{"t":(\d+)[,}]/.exec(raw.slice(0,40));
+        const t=m?+m[1]:NaN;
+        drop=!(t>0)||now-t>CACHE_PRUNE_AGE||t-now>CACHE_SKEW_MS;
+      }
+      if(drop){localStorage.removeItem(k);n++;}
+    });
+  }catch(_){/* storage unavailable: nothing to prune */}
+  return n;
+}
+/* Once per page load, after the first paint has had its turn. */
+try{setTimeout(()=>pruneCache(Date.now()),4000);}catch(_){}
 /* Read a cached value if it is already in memory, and never fetch.
 
    For callers on a hot path that can USE fresh data but must not pay for
