@@ -1985,7 +1985,7 @@ section('the gameweek stats pack renders, and only for a scored gameweek');
     const p = await browser.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
-    await p.route('**/api/fpl/bootstrap-static', async (route) => {
+    await p.route('**/api/fpl/bootstrap-static*', async (route) => {
       const res = await route.fetch();
       const body = JSON.parse(await res.text());
       body.events = body.events.map((e) => (e.id === 1
@@ -2292,7 +2292,7 @@ section('detailed view: the order matches the totals beside it');
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('ge-mid', '1234567'); } catch (_) {} });
-    await p.route('**/api/fpl/bootstrap-static', (r) =>
+    await p.route('**/api/fpl/bootstrap-static*', (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: bootLive() }));
     await p.route('**/api/fpl/leagues-classic/*/standings*', (r) =>
       r.fulfill({ status: 200, contentType: 'application/json',
@@ -2425,7 +2425,7 @@ section('competition lens: the month table, and the rules printed under it');
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => { try { localStorage.setItem('ge-mid', '1234567'); } catch (_) {} });
-    await p.route('**/api/fpl/bootstrap-static', (r) =>
+    await p.route('**/api/fpl/bootstrap-static*', (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: bootDone() }));
     await p.route('**/api/fpl/leagues-classic/*/standings*', (r) =>
       r.fulfill({ status: 200, contentType: 'application/json',
