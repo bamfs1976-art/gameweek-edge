@@ -5,8 +5,8 @@
  * source   bamfs1976-art/pl-bookings  data/pl_other_fixtures.js
  * commit   eb9c75acc2809be6e8c06859f1a962f1c6775f1f
  * branch   main
- * sha256   a1e09aa81aa054cacfa9cf8a8e7c65d90563a5714338ad6732955c7c946dbae4
- * fetched  2026-10-31
+ * sha256   7bcc25c4eb21dea37f4d371c8eaa6029613587a6a705d8409da72d80af4b83c0
+ * fetched  2026-12-08
  *
  * Re-vendor with: node scripts/vendor-rotation.mjs
  * Verify with:    node scripts/vendor-rotation.mjs --check
@@ -25,7 +25,7 @@
 //   comp  UCL, UEL, UECL, FAC (FA Cup), LCUP (League Cup)
 //   v     H or A — the away leg is what the 72-hour European flag needs
 //
-// LCUP 97, UCL 40, UECL 8, UEL 24
+// FAC 44, LCUP 97, UCL 40, UECL 8, UEL 24
 const PL_OTHER_FIXTURES = [
   {c:"BRC",d:"2026-08-06T18:45:00+00:00",comp:"LCUP",v:"H"},
   {c:"WOL",d:"2026-08-07T18:45:00+00:00",comp:"LCUP",v:"H"},
@@ -180,6 +180,50 @@ const PL_OTHER_FIXTURES = [
   {c:"MCI",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"H"},
   {c:"SUN",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"A"},
   {c:"BHA",d:"2026-12-17T20:00:00+00:00",comp:"UECL",v:"A"},
+  {c:"ARS",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"AVL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"BHA",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"BIR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"BLB",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"BOL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"BOU",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"BRC",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"BRE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"BUR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"CAR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"CHA",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"CHE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"COV",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"CRY",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"DER",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"EVE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"FUL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"HUL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"IPS",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"LEE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"LIN",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"LIV",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"MCI",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"MID",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"MIL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"MUN",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"NEW",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"NFO",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"NOR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"POR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"PRE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"QPR",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"SHU",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"SOU",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"STK",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"SUN",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"SWA",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"TOT",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"WAT",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"WBA",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"WHU",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
+  {c:"WOL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
+  {c:"WRE",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
   {c:"AVL",d:"2027-01-19T20:00:00+00:00",comp:"UCL",v:"H"},
   {c:"LIV",d:"2027-01-19T20:00:00+00:00",comp:"UCL",v:"A"},
   {c:"ARS",d:"2027-01-20T20:00:00+00:00",comp:"UCL",v:"A"},
