@@ -674,6 +674,14 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .fdr .fdr-val{display:block;font-size:.86rem;font-weight:800;line-height:1.15}
 .fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;opacity:.72;line-height:1.15;margin-top:1px}
 .ptable th.on{color:var(--green)}
+.fdr-star{background:none;border:0;padding:0 4px 0 0;cursor:pointer;color:var(--text-3);font-size:14px;line-height:1;vertical-align:middle;min-width:18px;min-height:24px}
+.fdr-star::before{content:'\2606'}
+.fdr-star.on{color:var(--amber,#f5b301)}
+.fdr-star.on::before{content:'\2605'}
+.fdr-star:focus-visible{outline:2px solid var(--green);outline-offset:1px;border-radius:3px}
+.fdr-own{display:inline-block;margin-left:5px;padding:0 5px;border-radius:8px;background:var(--surface-3);color:var(--text-2);font-size:var(--fs-min);font-weight:800;vertical-align:middle}
+.fdr-own::after{content:attr(data-n)}
+.fdr tr.fdr-pin-split td{padding:0;height:3px;background:var(--border)}
 .ld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .ld-grid .card{margin:0}
 .fdr td.fdr-tot{background:var(--surface-3);color:var(--text);min-width:92px}
@@ -14186,6 +14194,26 @@ function fdrRunCells(view,teamId,gws,byTeamGw,K,decay){
   return {cells,sums,n,mean,key:decay&&decay<1?fdrWeightedMean(grades,decay):mean};
 }
 
+/* Pinned clubs on the fixture grid: starred rows sit above the rest, each
+   block still ranked easiest run first, with a divider between. Kept on this
+   device (localStorage), so a manager watching Chelsea and Brighton for a
+   Free Hit keeps them on top across visits. Asked for on 8 Dec 2026. */
+const FDR_PIN_KEY='ge-fdr-pins';
+function fdrPinsLoad(){
+  try{const a=JSON.parse(localStorage.getItem(FDR_PIN_KEY)||'[]');
+    return new Set((Array.isArray(a)?a:[]).map(Number).filter(n=>n>0&&n<100));}catch(_){return new Set();}
+}
+function fdrPinsSave(set){try{localStorage.setItem(FDR_PIN_KEY,JSON.stringify([...set].sort((a,c)=>a-c)));}catch(_){}}
+/* rows: [{id,key}] → the same rows, pinned first, plus how many are pinned. */
+function fdrOrderRows(rows,pins){
+  const by=(a,c)=>(a.key-c.key)||(a.id-c.id);
+  const top=rows.filter(r=>pins&&pins.has(r.id)).sort(by),rest=rows.filter(r=>!(pins&&pins.has(r.id))).sort(by);
+  return {rows:top.concat(rest),pinned:top.length};
+}
+/* Players of yours per club, from the squad the grid already loaded. */
+function fdrOwnedCounts(picks,els){
+  const n={};(picks||[]).forEach(p=>{const e=els[p.element];if(e)n[e.team]=(n[e.team]||0)+1;});return n;
+}
 function fdrBodyHtml(view){
   const S=window._fdr;if(!S)return '';const {b,gws,byTeamGw}=S;
   const K=Math.min(5,gws.length);
@@ -14226,12 +14254,21 @@ function fdrBodyHtml(view){
      (matches how the community reads an FDR grid). A purple underline marks
      each team best K-gameweek run in the window (its fixture purple patch),
      only when that run is genuinely favourable. */
-  const rows=teams.map(t=>{
+  const pins=S.pins||new Set(),owned=S.owned||{};
+  const rows0=teams.map(t=>{
     const run=fdrRunCells(view,t.id,gws,byTeamGw,K,S.decay);
-    return {html:'<tr><td class="tm">'+crest(b,t.id,16)+esc(t.short_name)+'</td>'+run.sums+run.cells+'</tr>',
-      key:run.key};
+    const on=pins.has(t.id),n=owned[t.id]||0;
+    /* The star and the count are drawn by CSS from attributes, so the cell's
+       text stays the club name alone: the PNG share reads textContent. */
+    return {id:t.id,key:run.key,html:'<tr'+(on?' class="fdr-pinned"':'')+'><td class="tm">'+
+      '<button type="button" class="fdr-star'+(on?' on':'')+'" data-star="'+t.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Unpin ':'Pin ')+esc(t.short_name)+(on?' from':' to')+' the top"></button>'+
+      crest(b,t.id,16)+esc(t.short_name)+
+      (n?'<span class="fdr-own" data-n="'+n+'" title="'+n+' of your players" aria-label="'+n+' of your players"></span>':'')+
+      '</td>'+run.sums+run.cells+'</tr>'};
   });
-  rows.sort((a,c)=>a.key-c.key);
+  const ord=fdrOrderRows(rows0,pins);
+  const rows=ord.rows;
+  if(ord.pinned&&ord.pinned<rows.length)rows.splice(ord.pinned,0,{html:'<tr class="fdr-pin-split"><td colspan="99"></td></tr>'});
   return rows.map(r=>r.html).join('');
 }
 /* Save the fixture grid as a PNG, drawn from the table on screen so the
@@ -14525,6 +14562,7 @@ async function hydrateFixtures(host){
      fetched and then thrown away after the club set was derived, which is
      why a player-row grid needs no new request. */
   const hidden=new Set();
+  const pins=fdrPinsLoad();
   let ownedClubs=null,squadPicks=null,squadFrom='';
   const _mid=getMid();
   if(_mid){try{const _pk=await loadPicks(_mid,b.cur&&b.cur.id);
@@ -14645,7 +14683,7 @@ async function hydrateFixtures(host){
     Object.keys(byTeamGw).forEach(t=>{const row=byTeamGw[t];
       Object.keys(row).forEach(g=>{
         row[g]=fdrCombine(row[g].sort((a,c)=>String(a.ko).localeCompare(String(c.ko))));});});
-    window._fdr={b,teams,gws,byTeamGw,hidden,picks:squadPicks,rows:curRows,from:squadFrom,
+    window._fdr={b,teams,gws,byTeamGw,hidden,picks:squadPicks,rows:curRows,from:squadFrom,pins,owned:fdrOwnedCounts(squadPicks,b.els),
       decay:curWeight==='near'?FDR_NEAR_DECAY:1};
     /* One summary column, in the active lens's own unit — the old FDR / xGF /
        CS% trio was those same three totals shown at once, only one of which
@@ -14832,6 +14870,7 @@ async function hydrateFixtures(host){
         tkbMenu('fdr-teams-m',fdrTeamsLabel(teams.length,hidden.size),
           '<div class="fdr-teams" id="fdr-teams">'+
             '<button class="tchip tchip-act" data-tf="all">All</button>'+
+            (pins.size?'<button class="tchip tchip-act" data-tf="pinned">Pinned</button>':'')+
             (ownedClubs&&ownedClubs.size?'<button class="tchip tchip-act" data-tf="mine">My teams</button>':'')+
             teams.map(t=>'<button class="tchip'+(hidden.has(t.id)?' off':'')+'" data-team="'+t.id+'" aria-pressed="'+(hidden.has(t.id)?'false':'true')+'">'+crest(b,t.id,14)+esc(t.short_name)+'</button>').join('')+
           '</div>',{aria:'Clubs shown'})),
@@ -14889,6 +14928,13 @@ async function hydrateFixtures(host){
     const fsel=host.querySelector('#fdr-from');
     if(fsel)fsel.addEventListener('click',e=>{const btn=e.target.closest('[data-from]');if(!btn)return;
       const g=parseInt(btn.dataset.from,10);if(g&&g!==curFrom){curFrom=g;build();}});
+    /* Star a club: pin it above the rest. Delegated on the tbody, which
+       survives renderFdr (only its contents are replaced). */
+    const tbody=host.querySelector('#fdr-tbody');
+    if(tbody)tbody.addEventListener('click',e=>{const st=e.target.closest('[data-star]');if(!st)return;
+      e.stopPropagation();const id=+st.dataset.star;
+      pins.has(id)?pins.delete(id):pins.add(id);fdrPinsSave(pins);
+      track('fixtures_pin',{on:pins.has(id)?1:0,n:pins.size});renderFdr(curView);});
     const fshare=host.querySelector('#fdr-share');
     if(fshare)fshare.addEventListener('click',()=>shareFdrGrid(viewLabel(curView)));
     /* Team filter — toggle clubs in/out of the grid without a full rebuild
@@ -14898,6 +14944,7 @@ async function hydrateFixtures(host){
       const chip=e.target.closest('[data-team]');
       if(chip){const id=+chip.dataset.team;hidden.has(id)?hidden.delete(id):hidden.add(id);}
       else if(e.target.closest('[data-tf="all"]'))hidden.clear();
+      else if(e.target.closest('[data-tf="pinned"]')&&pins.size){hidden.clear();teams.forEach(t=>{if(!pins.has(t.id))hidden.add(t.id);});}
       else if(e.target.closest('[data-tf="mine"]')&&ownedClubs){hidden.clear();teams.forEach(t=>{if(!ownedClubs.has(t.id))hidden.add(t.id);});}
       else return;
       tf.querySelectorAll('[data-team]').forEach(c=>{const off=hidden.has(+c.dataset.team);
