@@ -155,7 +155,7 @@ Players
 │                                (absorbed Differentials and the Injury Monitor)
 ├── Scout Board          (free)  Per-90 shortlist + price ladder, DefCon + bonus by club
 ├── Player Compare       (free)  Up to 4 players side by side
-├── Stats Heatmap        (free)  Players by gameweek on any stat, colour-scaled, sortable by consistency
+├── Stats                (free)  Leaderboards for every stat over any gameweeks, and the per-gameweek heatmap
 ├── Price Predictor      (free)  Progress bars to a move, countdown, hourly momentum, searchable day-by-day history, value tables
 │                                (Ten Seasons, under Football, adds a Pro season table and career card over the same archive)
 ├── Set Piece Register   (Pro)   Official taker notes + penalty/FK/corner order
@@ -725,7 +725,19 @@ radar for per‑90 rates once three are chosen), the next five fixtures on the
 model difficulty scale, **minutes security** (three‑tier badge) and a share
 card. Views live at `?view=table|chart`.
 
-**Stats Heatmap** — every player by gameweek on one live stat (points,
+**Stats** — one tab, two views.
+
+*Leaderboards* (`/leaders`): who leads each stat over any run of gameweeks,
+one card per stat (points, goals, assists, xGI, xG, DefCon, clean sheets,
+saves, bonus, BPS). Ranges: season, last 5, last 3 or a custom GW range;
+totals or per 90; any position; top 5 or top 10. Per 90 only counts players
+with a third of the range's minutes and never under 180, so a cameo cannot
+top a board. The season reads bootstrap totals; a narrower range sums each
+gameweek's live figures through the Heatmap's session store. Saves list
+keepers only; DefCon, xG and xGI outfield players; clean sheets GK, DEF, MID.
+All state lives in the URL (`/leaders?range=last5&per90=1&pos=3`).
+
+*Heatmap* (`/heatmap`): every player by gameweek on one live stat (points,
 minutes, goals, assists, clean sheets, bonus, BPS, xG, xA, xGI, defensive
 contributions, ICT, saves, goals conceded). Cells are colour‑scaled from zero
 to the largest value in view on a single‑hue ramp with the number always

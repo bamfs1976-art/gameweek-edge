@@ -673,6 +673,8 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
    The opponent is deliberately quieter — it is the context, not the answer. */
 .fdr .fdr-val{display:block;font-size:.86rem;font-weight:800;line-height:1.15}
 .fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;opacity:.72;line-height:1.15;margin-top:1px}
+.ld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.ld-grid .card{margin:0}
 .fdr td.fdr-tot{background:var(--surface-3);color:var(--text);min-width:92px}
 .fdr .fdr-unit{font-size:var(--fs-min);font-weight:700;opacity:.6}
 /* The run as bars, one per gameweek: the shape a summed total hides. */
@@ -6037,7 +6039,9 @@ const NAV = [
       {id:'allplayers', label:'Players', icon:'grid', tier:'free'},
       {id:'scoutboard', label:'Scout Board', icon:'grid', tier:'free'},
       {id:'compare', label:'Player Compare', icon:'compare', tier:'free'},
-      {id:'heatmap', label:'Stats Heatmap', icon:'grid', tier:'free'},
+      /* One tab, two views: the Heatmap and the Leaderboards (registered
+         off-nav below, see STATS_VIEWS). Players is capped at seven tabs. */
+      {id:'heatmap', label:'Stats', icon:'grid', tier:'free'},
       {id:'price', label:'Price Predictor', icon:'arrows', tier:'free', needs:['prices']},
       {id:'setpiece', label:'Set Piece Register', icon:'whistle', tier:'paid', needs:['setPieces']},
       {id:'news', label:'Latest News', icon:'bell', tier:'free'}
@@ -6219,6 +6223,11 @@ NAV.forEach(area=>area.panels.forEach(p=>{
 PANELS.design={id:'design',label:'Design System',icon:'grid',tier:'free',areaId:'home',areaLabel:'Home'};
 /* Hidden panel: plain-English glossary at /glossary (reachable from the ? menu,
    the tour, and inline jargon). */
+/* Leaderboards: the second view of the Stats tab (the Heatmap is the
+   first). Off the nav list so Players stays at seven tabs; areaTabsHtml
+   lights the Stats tab while it is open. */
+PANELS.leaders={id:'leaders',label:'Leaderboards',icon:'grid',tier:'free',areaId:'players',areaLabel:'Players'};
+const AREA_TAB_OF={leaders:'heatmap'};
 PANELS.glossary={id:'glossary',label:'Glossary',icon:'question',tier:'free',areaId:'home',areaLabel:'Home'};
 /* Hidden panel: what is free, what The Edge adds and what it costs, at
    /pricing. Reached from the upgrade sheet, More and the account sheet. */
@@ -6815,6 +6824,10 @@ const PANEL_CONTENT = {
     desc:'Every player by gameweek on one stat, colour-scaled with the number in every cell, so consistency shows at a glance.',
     layout:'standard'
   },
+  leaders:{
+    desc:'Who leads every stat over any run of gameweeks: goals, xGI, DefCon, clean sheets, saves and bonus, as totals or per 90.',
+    layout:'standard'
+  },
   price:{
     desc:'Two reads of the same transfer flow: who the field is buying and selling right now, and what that is about to do to their price at the next 00:00 UK update.',
     layout:'standard'
@@ -6950,6 +6963,7 @@ const MORE_GROUPS=[
     ['eo','Effective ownership and the template'],
     ['compare','Any two players side by side'],
     ['heatmap','Any stat, player by gameweek, colour-scaled'],
+    ['leaders','Who leads every stat, over any gameweeks'],
     ['scoutboard','The scout’s shortlist by position'],
     ['setpiece','Who takes penalties, corners and free kicks'],
     ['rotation','Congestion and rotation risk by club'],
@@ -7035,7 +7049,7 @@ function navItemHtml(d){
    would make the badge appear and vanish at a different moment for a
    reader in Sydney than for one in Swansea, over a fact that is the same
    for both of them. Pure, so a test can wind the clock forward. */
-const PANEL_NEW={leagues:'2026-09-15'};
+const PANEL_NEW={leagues:'2026-09-15',heatmap:'2026-12-08'};
 const NEW_DAYS=21;
 function panelIsNew(id,now){
   const d=PANEL_NEW[id];
@@ -7191,6 +7205,7 @@ const PANEL_SYNONYMS={
   scout:['scout ai','ask the scout','team of the week','totw','model xi'],
   compare:['player compare','compare players','comparison','head to head'],
   heatmap:['stats heatmap','heatmap','gameweek grid','consistency','points by gameweek'],
+  leaders:['leaderboards','stat leaders','top scorers','most goals','most xgi','defcon leaders','per 90'],
   archive:['ten seasons','history','archive','past seasons','season history','season table','last season'],
   myweek:['my week','this gameweek','home'],
   dashboard:['overview','dashboard'],
@@ -7490,7 +7505,7 @@ function syncNav(){
    the state, so the link IS the view. Personal panels (My Week, My Squad,
    the Transfer Planner …) are left out: they show the reader's own team,
    and a link to them opens the recipient's, not the sender's. */
-const LINKABLE_PANELS=new Set(['allplayers','scoutboard','compare','heatmap','gwreport','price','archive','setpiece','rotation','news',
+const LINKABLE_PANELS=new Set(['allplayers','scoutboard','compare','heatmap','leaders','gwreport','price','archive','setpiece','rotation','news',
   'fixtures','results','titlerace','dossier','archive','seasonsim','eo','draft','gwdebrief','gw-actions',
   'blog','accountability','glossary','fplbasics','pricing']);
 function pageLinkable(panelId){return LINKABLE_PANELS.has(panelId);}
@@ -7600,16 +7615,17 @@ function areaTabsHtml(panelId){
      strip there keeps the lateral move available rather than stranding you
      on a page with no siblings. */
   let sibs=area.panels.filter(navVisible);
-  if(!sibs.some(p=>p.id===panelId))sibs=area.panels.filter(canSeePanel);
+  const tabId=AREA_TAB_OF[panelId]||panelId;
+  if(!sibs.some(p=>p.id===tabId))sibs=area.panels.filter(canSeePanel);
   if(sibs.length<2)return '';
   /* Glossary and Design System carry areaId 'home' but are registered
      straight onto PANELS, so they are not in any area's panel list. Showing
      Home's tabs with none of them current would say "you are somewhere in
      Home" and then fail to say where. */
-  if(!sibs.some(p=>p.id===panelId))return '';
+  if(!sibs.some(p=>p.id===tabId))return '';
   return '<nav class="area-tabs" id="area-tabs" aria-label="'+esc(area.label)+' views">'+
     sibs.map(p=>{
-      const on=p.id===panelId,lk=p.tier==='paid'&&!isPro();
+      const on=p.id===tabId,lk=p.tier==='paid'&&!isPro();
       return '<button class="area-tab'+(on?' on':'')+(lk?' lk':'')+'" data-panel="'+p.id+'"'+
         (on?' aria-current="page"':'')+' onclick="openPanel(\''+p.id+'\')">'+
         (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(p.label)+newChipHtml(p.id)+'</button>';
@@ -19005,6 +19021,168 @@ async function hydrateCompare(host){
   });
 }
 
+/* ── Leaderboards ──────────────────────────────────────────
+   Who leads each stat, over any run of gameweeks. The Heatmap answers
+   "how has this player done week by week" one stat at a time; this answers
+   "who tops goals, xGI, DefCon, saves… from GW10 to GW14" for every stat at
+   once, as cards short enough to read on a phone and to screenshot. The
+   owner asked for it on 8 Dec 2026 after a rival analytics page.
+
+   The whole season reads the season totals off bootstrap, no extra calls.
+   Any narrower range sums each gameweek's live figures, using the Heatmap's
+   per-session store (hmLoadGw), so moving between the two panels costs
+   nothing twice. Per 90 divides by minutes in the same range, and needs a
+   floor, or a substitute's one goal in eleven minutes tops the board. */
+const LD_STATS=[
+  {id:'points',label:'Points',key:'total_points',dp:0},
+  {id:'goals',label:'Goals',key:'goals_scored',dp:0},
+  {id:'assists',label:'Assists',key:'assists',dp:0},
+  {id:'xgi',label:'Expected goal involvements (xGI)',key:'expected_goal_involvements',dp:2,pos:[2,3,4]},
+  {id:'xg',label:'Expected goals (xG)',key:'expected_goals',dp:2,pos:[2,3,4]},
+  {id:'dc',label:'Defensive contributions (DefCon)',key:'defensive_contribution',dp:0,pos:[2,3,4]},
+  {id:'cs',label:'Clean sheets',key:'clean_sheets',dp:0,pos:[1,2,3]},
+  {id:'saves',label:'Saves',key:'saves',dp:0,pos:[1]},
+  {id:'bonus',label:'Bonus points',key:'bonus',dp:0},
+  {id:'bps',label:'BPS',key:'bps',dp:0}
+];
+const LD_RANGES=[['season','Season'],['last5','Last 5 GWs'],['last3','Last 3 GWs'],['custom','Custom']];
+/* Per-90 floor: a third of the minutes available in the range, and never
+   under 180, so a regular who missed a game still counts and a cameo does not. */
+function ldMinMinutes(nGws){return Math.max(180,Math.round(nGws*90/3));}
+/* The switch between the Stats tab's two views. */
+function statsViewSwitch(cur){
+  return '<div class="lensbar" role="group" aria-label="Stats view">'+
+    [['leaders','Leaderboards'],['heatmap','Heatmap']].map(v=>
+      '<button type="button" class="lensbtn'+(v[0]===cur?' on':'')+'"'+(v[0]===cur?' aria-pressed="true"':' aria-pressed="false"')+
+      ' onclick="openPanel(\''+v[0]+'\')">'+v[1]+'</button>').join('')+'</div>';
+}
+let LD_STATE={range:'season',from:0,to:0,per90:false,pos:0,top:5};
+/* The range in gameweeks for a preset, clipped to what has been played. */
+function ldRange(preset,from,to,last){
+  if(!(last>=1))return null;
+  if(preset==='last5')return {from:Math.max(1,last-4),to:last};
+  if(preset==='last3')return {from:Math.max(1,last-2),to:last};
+  if(preset==='custom'){const r=hmParseRange(from,to,last,5);return r;}
+  return {from:1,to:last};
+}
+/* Sum each player's live stats over the gameweeks given. */
+function ldSumLive(liveByGw,gws){
+  const out={};
+  gws.forEach(g=>{const m=liveByGw[g]||{};Object.keys(m).forEach(id=>{
+    const st=m[id]||{},row=out[id]=out[id]||{};
+    LD_STATS.forEach(x=>{row[x.key]=(row[x.key]||0)+cmpNum(st[x.key]);});
+    row.minutes=(row.minutes||0)+cmpNum(st.minutes);});});
+  return out;
+}
+/* One stat's board: eligible positions only, the position filter, the
+   per-90 floor, ranked high to low, ties broken by fewer minutes (the more
+   efficient player) then name. Returns every qualifying row; the caller
+   slices. */
+function ldBoard(players,statsById,stat,opt){
+  opt=opt||{};
+  const minM=opt.per90?(opt.minMinutes||180):1;
+  const rows=[];
+  players.forEach(e=>{
+    if(stat.pos&&stat.pos.indexOf(e.element_type)<0)return;
+    if(opt.pos&&e.element_type!==opt.pos)return;
+    const st=statsById[e.id];if(!st)return;
+    const mins=cmpNum(st.minutes);if(mins<minM)return;
+    const raw=cmpNum(st[stat.key]);
+    const v=opt.per90?raw*90/mins:raw;
+    if(!(v>0))return;
+    rows.push({id:e.id,v,raw,mins});
+  });
+  return rows.sort((a,c)=>(c.v-a.v)||(a.mins-c.mins)||(a.id-c.id));
+}
+function ldWriteUrl(){
+  const S=LD_STATE;
+  setUrlState({range:S.range!=='season'?S.range:null,from:S.range==='custom'?S.from:null,to:S.range==='custom'?S.to:null,
+    per90:S.per90?1:null,pos:S.pos||null,top:S.top!==5?S.top:null});
+}
+async function hydrateLeaders(host){
+  const b=await boot();
+  const last=hmLastGw(b);
+  const S=LD_STATE;
+  if(urlEntryOnce('leaders')){
+    S.range=urlPick('range',S.range,'season',v=>LD_RANGES.some(x=>x[0]===v)?v:null);
+    S.from=urlPick('from',S.from,0,v=>parseInt(v,10)>0?parseInt(v,10):null);
+    S.to=urlPick('to',S.to,0,v=>parseInt(v,10)>0?parseInt(v,10):null);
+    S.per90=urlPick('per90',S.per90,false,v=>v==='1'||v===1||v===true?true:null);
+    S.pos=urlPick('pos',S.pos,0,v=>[1,2,3,4].indexOf(+v)>=0?+v:null);
+    S.top=urlPick('top',S.top,5,v=>+v===10?10:+v===5?5:null);
+  }
+  if(!last){
+    host.innerHTML=statsViewSwitch('leaders')+stateBox('grid','No gameweeks played yet','The leaderboards fill in once the first gameweek has been played.');
+    return;
+  }
+  const r=ldRange(S.range,S.from,S.to,last);
+  S.from=r.from;S.to=r.to;ldWriteUrl();
+  const gws=[];for(let g=r.from;g<=r.to;g++)gws.push(g);
+  const whole=r.from===1&&r.to===last;
+  const gwOpts=sel=>Array.from({length:last},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===sel?' selected':'')+'>GW'+(i+1)+'</option>').join('');
+  const rangeLabel=(LD_RANGES.find(x=>x[0]===S.range)||LD_RANGES[0])[1]+(S.range==='custom'?': GW'+S.from+'–GW'+S.to:'');
+  const posPairs=[[0,'All positions'],[1,'Goalkeepers'],[2,'Defenders'],[3,'Midfielders'],[4,'Forwards']];
+  const controls=tkbBar(
+    tkbMenu('ld-range-m',rangeLabel,'<div id="ld-range">'+tkbOpts('range',LD_RANGES,S.range)+'</div>'+
+      (S.range==='custom'?'<div class="hm-range-pop" style="margin-top:6px"><select class="modal-in" id="ld-from" aria-label="First gameweek">'+gwOpts(S.from)+'</select><span class="dl-sub">to</span><select class="modal-in" id="ld-to" aria-label="Last gameweek">'+gwOpts(S.to)+'</select></div>':''),
+      {key:'Gameweeks',aria:'Gameweek range'})+
+    tkbMenu('ld-mode-m',S.per90?'Per 90':'Totals','<div id="ld-mode">'+tkbOpts('per90',[[0,'Totals'],[1,'Per 90']],S.per90?1:0)+'</div>',{key:'Show',aria:'Totals or per 90'})+
+    tkbMenu('ld-pos-m',(posPairs.find(x=>x[0]===S.pos)||posPairs[0])[1],'<div id="ld-pos">'+tkbOpts('pos',posPairs,S.pos)+'</div>',{aria:'Position'})+
+    tkbMenu('ld-top-m','Top '+S.top,'<div id="ld-top">'+tkbOpts('top',[[5,'Top 5'],[10,'Top 10']],S.top)+'</div>',{aria:'How many per board',end:true}),
+    '');
+  host.innerHTML=statsViewSwitch('leaders')+sectionCard({cls:'mb-20',title:'Leaderboards',
+    sub:'Who leads each stat over the gameweeks you choose. <b>Per 90</b> divides by minutes in the same range and only counts players with '+ldMinMinutes(gws.length)+' minutes or more, so a cameo cannot top a board. Saves list goalkeepers only, DefCon, xG and xGI outfield players, clean sheets keepers, defenders and midfielders.',
+    body:controls+'<p class="hm-count" id="ld-count"></p><div id="ld-body" aria-live="polite"></div>'});
+  const body=host.querySelector('#ld-body'),count=host.querySelector('#ld-count');
+  const wire=()=>{
+    const pick=(sel,key,fn)=>{const el=host.querySelector(sel);if(el)el.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-'+key+']');if(btn){historyPoint();fn(btn.getAttribute('data-'+key));ldWriteUrl();renderPage('leaders');}});};
+    pick('#ld-range','range',v=>{S.range=v;if(v==='custom'&&!(S.from>=1)){S.from=Math.max(1,last-4);S.to=last;}});
+    pick('#ld-mode','per90',v=>{S.per90=v==='1';});
+    pick('#ld-pos','pos',v=>{S.pos=+v||0;});
+    pick('#ld-top','top',v=>{S.top=+v===10?10:5;});
+    const rng=()=>{const f=+host.querySelector('#ld-from').value,t=+host.querySelector('#ld-to').value;
+      S.range='custom';S.from=Math.min(f,t);S.to=Math.max(f,t);ldWriteUrl();renderPage('leaders');};
+    const f=host.querySelector('#ld-from'),t=host.querySelector('#ld-to');
+    if(f)f.addEventListener('change',rng);if(t)t.addEventListener('change',rng);
+  };
+  wire();
+  /* The figures: season totals off bootstrap, or the range summed live. */
+  let statsById;
+  if(whole){
+    statsById={};(b.elements||[]).forEach(e=>{statsById[e.id]=e;});
+  }else{
+    const missing=gws.filter(g=>!(HM_LIVE[g]&&(g<last||Date.now()-HM_LIVE[g].t<HM_LIVE_TTL)));
+    if(missing.length){
+      let done=0;
+      const prog=()=>{body.innerHTML='<div class="ge-state"><b>Loading gameweek '+Math.min(missing.length,done+1)+' of '+missing.length+'</b><p>Each gameweek’s figures, held for this session.</p></div>';};
+      prog();
+      try{
+        const queue=missing.slice();
+        const worker=async()=>{while(queue.length){const g=queue.shift();await hmLoadGw(g,last);done++;prog();}};
+        await Promise.all([worker(),worker(),worker(),worker()]);
+      }catch(e){body.innerHTML=stateBox('grid','Gameweek figures unavailable',hubFailText(e),retryBtn());return;}
+    }
+    const liveByGw={};gws.forEach(g=>{liveByGw[g]=HM_LIVE[g].map;});
+    statsById=ldSumLive(liveByGw,gws);
+  }
+  const opt={per90:S.per90,pos:S.pos,minMinutes:ldMinMinutes(gws.length)};
+  const boards=LD_STATS.filter(st=>!S.pos||!st.pos||st.pos.indexOf(S.pos)>=0).map(st=>{
+    const rows=ldBoard(b.elements||[],statsById,st,opt).slice(0,S.top);
+    const fmt=v=>S.per90?v.toFixed(2):v.toFixed(st.dp);
+    const list=rows.length?rows.map((x,i)=>{const e=b.els[x.id];
+      return '<div class="dl-row'+(e?' dl-click" onclick="openPlayer('+x.id+')':'')+'"><span class="dl-col mono" style="min-width:22px;color:var(--text-3)">'+(i+1)+'</span>'+
+        '<span class="dl-grow">'+(e?pcell(b,e,{px:24,price:true}):'#'+x.id)+'</span>'+
+        '<span class="dl-col mono" style="font-weight:800'+(i===0?';color:var(--green)':'')+'">'+fmt(x.v)+'</span></div>';}).join('')
+      :'<p class="dl-sub">Nobody qualifies'+(S.per90?' at '+opt.minMinutes+'+ minutes':'')+' in this range.</p>';
+    return '<div class="card"><div class="card-title" style="font-size:.8rem">'+esc(st.label)+(S.per90?' per 90':'')+'</div><div class="dl">'+list+'</div></div>';
+  });
+  count.textContent='GW'+S.from+' to GW'+S.to+' · '+(S.per90?'per 90, '+opt.minMinutes+'+ minutes':'totals')+
+    (S.pos?' · '+(posPairs.find(x=>x[0]===S.pos)||[0,''])[1].toLowerCase():'');
+  body.innerHTML='<div class="ld-grid">'+boards.join('')+'</div>';
+  track('leaders_view',{range:S.range,span:gws.length,per90:S.per90?1:0,pos:S.pos});
+}
+
 /* ── Stats Heatmap ─────────────────────────────────────────
    Every player on one live-stat metric, one column per gameweek in a
    range, the cell colour-scaled with the number always printed. Rows
@@ -19184,7 +19362,7 @@ async function hydrateHeatmap(host){
   let m=hmMetric(S.metric);
   const legend='<div class="hm-legend" aria-hidden="true"><span>0</span>'+Array.from({length:HM_STEPS+1},(_,i)=>'<i class="hm-c'+i+'"></i>').join('')+'<span id="hm-max"></span></div>'+
     '<p class="dl-sub" style="margin-top:6px">Colour runs from zero to the largest value in view and the number is always printed, so the scale reads without colour. A dimmed figure is a gameweek the player did not play.</p>';
-  host.innerHTML=
+  host.innerHTML=statsViewSwitch('heatmap')+
     sectionCard({cls:'mb-20',title:'Stats per gameweek',body:controls+
       '<p class="hm-count" id="hm-count"></p><div id="hm-grid" aria-live="polite"></div>'+legend});
   const grid=host.querySelector('#hm-grid'),count=host.querySelector('#hm-count');
@@ -30294,6 +30472,7 @@ const WIRED={
   scoutboard:hydrateScoutBoard,
   compare:hydrateCompare,
   heatmap:hydrateHeatmap,
+  leaders:hydrateLeaders,
   fixtures:hydrateFixturesHub,
   price:hydratePrice,
   news:hydrateNews,
