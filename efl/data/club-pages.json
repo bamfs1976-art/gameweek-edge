@@ -1,12 +1,12 @@
 {
- "built": "2026-12-08T04:24:01.390Z",
+ "built": "2026-12-08T18:30:19.592Z",
  "round": 18,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-08T04:24:01.390Z",
+  "generatedAt": "2026-12-08T18:30:19.592Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -3283,14 +3283,6 @@
      "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "C. Lang",
-     "position": "FWD",
-     "rating": 71.2,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), playing at home."
-    },
-    {
      "name": "O. Offiah",
      "position": "DEF",
      "rating": 68.3,
@@ -3313,14 +3305,28 @@
      "status": "available",
      "minutesShare": 94,
      "summary": "Started 17 of 18 (94%), playing at home."
+    },
+    {
+     "name": "S. Mills",
+     "position": "MID",
+     "rating": 65.1,
+     "status": "available",
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
     {
+     "name": "C. Lang",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Muscle Injury"
+    },
+    {
      "name": "J. Erabi",
      "position": "FWD",
      "status": "injured",
-     "news": "Unknown injury, expected back 10 Dec"
+     "news": "Unknown injury, expected back 13 Dec"
     },
     {
      "name": "L. Lindsay",
@@ -3350,7 +3356,7 @@
      "name": "A. McCann",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury, expected back 10 Dec"
+     "news": "Hamstring injury, expected back 13 Dec"
     }
    ],
    "cardRisk": []
@@ -7337,7 +7343,7 @@
      "name": "P. Diallo",
      "position": "FWD",
      "status": "injured",
-     "news": "Thigh Injury, expected back 9 Dec"
+     "news": "Thigh Injury, expected back 2 Jan"
     },
     {
      "name": "A. Ahmed",
@@ -7349,7 +7355,7 @@
      "name": "G. Forsyth",
      "position": "MID",
      "status": "injured",
-     "news": "Knee Injury, expected back 9 Dec"
+     "news": "Knee Injury, expected back 14 Dec"
     }
    ],
    "cardRisk": []
@@ -7521,7 +7527,7 @@
      "name": "B. Arthur",
      "position": "DEF",
      "status": "injured",
-     "news": "Back Injury, expected back 2 Jan"
+     "news": "Back Injury, expected back 20 Dec"
     },
     {
      "name": "D. Bielica",
@@ -7545,7 +7551,7 @@
      "name": "K. Anderson",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury, expected back 13 Dec"
+     "news": "Hamstring injury, expected back 27 Dec"
     },
     {
      "name": "C. Ogilvie",
@@ -11833,7 +11839,7 @@
      "name": "C. McGrandles",
      "position": "MID",
      "status": "injured",
-     "news": "Knee Injury, expected back 10 Dec"
+     "news": "Knee Injury, expected back 14 Dec"
     },
     {
      "name": "T. Darikwa",
@@ -11999,7 +12005,7 @@
      "name": "L. McNally",
      "position": "DEF",
      "status": "injured",
-     "news": "Knee Injury, expected back 10 Dec"
+     "news": "Knee Injury, expected back 13 Dec"
     }
    ],
    "cardRisk": []
