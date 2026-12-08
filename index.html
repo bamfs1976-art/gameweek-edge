@@ -19168,7 +19168,7 @@ async function hydrateTeamXg(host){
   if(!rows.length){body.innerHTML=stateBox('grid','No finished matches in this range','Pick a wider range, or wait for the first match to finish.');return;}
   const pg=S.per==='game';
   const f=(r,k)=>(pg&&r.p?r[k]/r.p:r[k]);
-  const sgn=v=>(v>0?'+':'')+v.toFixed(pg?2:1);
+  const sgn=v=>{const t=Math.abs(v)<(pg?0.005:0.05)?0:v;return (t>0?'+':'')+t.toFixed(pg?2:1);};
   const cls=v=>v>0.05?' style="color:var(--green)"':v<-0.05?' style="color:var(--red)"':'';
   const th=(k,l)=>'<th class="num'+(S.sort===k?' on':'')+'">'+l+'</th>';
   const table='<div style="overflow-x:auto"><table class="ptable"><thead><tr><th>#</th><th>Club</th><th class="num">P</th>'+
