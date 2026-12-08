@@ -673,7 +673,12 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
    The opponent is deliberately quieter — it is the context, not the answer. */
 .fdr .fdr-val{display:block;font-size:.86rem;font-weight:800;line-height:1.15}
 .fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;opacity:.72;line-height:1.15;margin-top:1px}
-.fdr td.fdr-tot{background:var(--surface-3);color:var(--text)}
+.fdr td.fdr-tot{background:var(--surface-3);color:var(--text);min-width:92px}
+.fdr .fdr-unit{font-size:var(--fs-min);font-weight:700;opacity:.6}
+/* The run as bars, one per gameweek: the shape a summed total hides. */
+.fdr .fdr-spark{display:flex;align-items:flex-end;gap:2px;height:16px;margin:3px auto 2px;width:max-content}
+.fdr .fdr-spark i{display:block;width:6px;border-radius:1px}
+.fdr .fdr-spark i.fdr-gap{height:12%;background:var(--surface-2,rgba(255,255,255,.12))}
 .fdr td.fdr-tot .fdr-opp{opacity:.6}
 /* Squad rows carry two sticky label columns instead of one, so the second
    needs its own offset — both at left:0 would stack the name on the price. */
@@ -14079,18 +14084,56 @@ function fdrEntryHtml(view){
     rows+'</div></div>';
 }
 
+/* ── THE RUN AT A GLANCE ─────────────────────────────────────
+   The Total column used to be one number at the far right of the grid,
+   which on a phone is a screen's scroll away from the club it belongs to,
+   and a summed xG tells you nothing about the SHAPE of a run: two kind
+   weeks then four hard ones total the same as the reverse. The owner put
+   the fix in front of us on 8 Dec 2026, a rival grid whose run column sits
+   beside the club and reads as a label, a bar per week and a venue count.
+
+   Three pure readers, so the cell and its tests share one definition:
+   - fdrRunLabel: the mean grade (1 easy … 5 hard) as words. The "strong"
+     line sits at FDR_PATCH_MAX, the same test the purple patch uses, so a
+     club labelled a strong run is never one the grid declines to underline
+     for the same reason.
+   - fdrWeightedMean: the mean with each later week worth `decay` of the one
+     before, for the Near-term ordering. decay 1 is the plain mean.
+   - fdrVenues: home and away fixture counts, a double counting both. */
+const FDR_RUN_TOUGH=3.6;
+function fdrRunLabel(mean){
+  if(!Number.isFinite(mean))return '';
+  return mean<=FDR_PATCH_MAX?'Strong run':mean>=FDR_RUN_TOUGH?'Tough run':'Average run';
+}
+function fdrWeightedMean(grades,decay){
+  const d=(decay>0&&decay<=1)?decay:1;
+  let w=1,num=0,den=0;
+  (grades||[]).forEach(g=>{if(Number.isFinite(g)){num+=g*w;den+=w;}w*=d;});
+  return den?num/den:99;
+}
+function fdrVenues(cells){
+  let h=0,a=0;
+  (cells||[]).forEach(c=>{if(!c)return;((c.each&&c.each.length)?c.each:[c]).forEach(f=>{f.home?h++:a++;});});
+  return {h,a};
+}
+/* The Near-term ordering: each week worth 85% of the one before, so a run
+   that starts kind outranks one that ends kind. Ordering only — the cells,
+   totals and labels are the same either way. */
+const FDR_NEAR_DECAY=0.85;
+
 /* One club's run of cells, plus the total column, for whichever lens is on.
    Shared by the club rows and the squad rows: a player's fixtures ARE his
    club's fixtures, so the two row sources differ only in what sits in front
    of the strip. Written out once so a change to how a cell reads — the
    double-gameweek badge, say — cannot reach one and miss the other. */
-function fdrRunCells(view,teamId,gws,byTeamGw,K){
+function fdrRunCells(view,teamId,gws,byTeamGw,K,decay){
   const patch=fdrPatchFor(view,teamId,gws,byTeamGw,K);
   const rowCells=gws.map(g=>(byTeamGw[teamId]||{})[g]||null);
   let n=0,tot=0;
+  const grades=[];
   const cells=gws.map((g,gi)=>{const c=rowCells[gi];
-    if(!c)return '<td class="blank">–</td>';
-    n++;const gr=fdrGrade(view,c);tot+=gr;
+    if(!c){grades.push(NaN);return '<td class="blank">–</td>';}
+    n++;const gr=fdrGrade(view,c);tot+=gr;grades.push(gr);
     const inPatch=patch&&gi>=patch.start&&gi<=patch.end;
     /* A double gets a count badge rather than a different colour. The colour
        still answers "how hard are these opponents"; ×2 answers "how many
@@ -14105,10 +14148,18 @@ function fdrRunCells(view,teamId,gws,byTeamGw,K){
       '<span class="fdr-opp">'+esc(fdrOppLabel(c))+'</span></td>';
   }).join('');
   const L=fdrLens(view);
-  const sums=n?'<td class="cell fdr-tot"><span class="fdr-val">'+esc(fdrRunTotal(view,rowCells))+'</span>'+
-    '<span class="fdr-opp">'+L.unit+'</span></td>'
+  const mean=n?tot/n:99;
+  /* One bar per gameweek, taller and greener the kinder the week; a blank
+     week is a gap, so a missing fixture reads as missing, not as hard. */
+  const spark=grades.map(g=>Number.isFinite(g)
+    ?'<i class="fdr-'+g+'" style="height:'+(26+(5-g)*18)+'%"></i>':'<i class="fdr-gap"></i>').join('');
+  const ven=fdrVenues(rowCells);
+  const sums=n?'<td class="cell fdr-tot" title="'+esc(fdrRunLabel(mean)+': '+ven.h+' home, '+ven.a+' away')+'">'+
+    '<span class="fdr-val">'+esc(fdrRunTotal(view,rowCells))+' <span class="fdr-unit">'+L.unit+'</span></span>'+
+    '<span class="fdr-spark" aria-hidden="true">'+spark+'</span>'+
+    '<span class="fdr-opp">'+esc(fdrRunLabel(mean))+' · '+ven.h+'H '+ven.a+'A</span></td>'
     :'<td class="blank">–</td>';
-  return {cells,sums,n,mean:n?tot/n:99};
+  return {cells,sums,n,mean,key:decay&&decay<1?fdrWeightedMean(grades,decay):mean};
 }
 
 function fdrBodyHtml(view){
@@ -14129,7 +14180,7 @@ function fdrBodyHtml(view){
       'No squad to show: link a team ID in Settings, or switch back to <b>Clubs</b>.</td></tr>';
     let benched=false;
     return sq.map(r=>{
-      const el=r.el,run=fdrRunCells(view,el.team,gws,byTeamGw,K);
+      const el=r.el,run=fdrRunCells(view,el.team,gws,byTeamGw,K,S.decay);
       const cap=r.pick.is_captain?' <span class="badge badge-green">C</span>'
         :r.pick.is_vice_captain?' <span class="badge">V</span>':'';
       /* One divider, drawn where the bench starts, so eleven and four are
@@ -14140,7 +14191,7 @@ function fdrBodyHtml(view){
       return split+'<tr'+(r.bench?' style="opacity:.62"':'')+'>'+
         '<td class="tm tm-px mono">'+esc(money(el.now_cost))+'</td>'+
         '<td class="tm tm-nm">'+crest(b,el.team,16)+esc(el.web_name)+cap+'</td>'+
-        run.cells+run.sums+'</tr>';
+        run.sums+run.cells+'</tr>';
     }).join('');
   }
   /* Team filter: hide clubs the user has toggled off (empty set = all shown). */
@@ -14152,9 +14203,9 @@ function fdrBodyHtml(view){
      each team best K-gameweek run in the window (its fixture purple patch),
      only when that run is genuinely favourable. */
   const rows=teams.map(t=>{
-    const run=fdrRunCells(view,t.id,gws,byTeamGw,K);
-    return {html:'<tr><td class="tm">'+crest(b,t.id,16)+esc(t.short_name)+'</td>'+run.cells+run.sums+'</tr>',
-      key:run.mean};
+    const run=fdrRunCells(view,t.id,gws,byTeamGw,K,S.decay);
+    return {html:'<tr><td class="tm">'+crest(b,t.id,16)+esc(t.short_name)+'</td>'+run.sums+run.cells+'</tr>',
+      key:run.key};
   });
   rows.sort((a,c)=>a.key-c.key);
   return rows.map(r=>r.html).join('');
@@ -14487,16 +14538,19 @@ async function hydrateFixtures(host){
      the question you have when you are planning a wildcard or reading someone
      else's fixture graphic. curFrom defaults to now, so the panel opens
      exactly as it always did. */
-  let curView='overall',curWin=Math.min(10,REM),curFrom=startGw;
+  let curView='overall',curWin=Math.min(10,REM),curFrom=startGw,curWeight='equal';
+  const WEIGHTS=[['equal','Equal weeks'],['near','Near-term first']];
   /* These four live in this closure, so a link is the only memory they
      have: read them from the query on entry, write them on every change. */
   const defWin=curWin;
   curView=urlPick('lens',curView,'overall',v=>VIEWS.some(x=>x[0]===v)?v:null);
   curWin=urlPick('win',curWin,defWin,v=>WINS.some(x=>x[0]===+v)?+v:null);
   curFrom=urlPick('from',curFrom,startGw,v=>{const g=parseInt(v,10);return g>=startGw&&g<=38?g:null;});
+  curWeight=urlPick('wt',curWeight,'equal',v=>WEIGHTS.some(x=>x[0]===v)?v:null);
   curRows=urlPick('rows',curRows,'clubs',v=>v==='squad'&&squadPicks&&squadPicks.length?'squad':v==='clubs'?'clubs':null);
   const writeUrl=()=>setUrlState({lens:curView!=='overall'?curView:null,win:curWin!==defWin?curWin:null,
-    from:curFrom!==startGw?curFrom:null,rows:curRows!=='clubs'?curRows:null});
+    from:curFrom!==startGw?curFrom:null,rows:curRows!=='clubs'?curRows:null,
+    wt:curWeight!=='equal'?curWeight:null});
 
   /* Match outlook for the upcoming gameweek — window-independent. */
   const gwFix=fixtures.filter(f=>f.event===startGw);
@@ -14567,12 +14621,14 @@ async function hydrateFixtures(host){
     Object.keys(byTeamGw).forEach(t=>{const row=byTeamGw[t];
       Object.keys(row).forEach(g=>{
         row[g]=fdrCombine(row[g].sort((a,c)=>String(a.ko).localeCompare(String(c.ko))));});});
-    window._fdr={b,teams,gws,byTeamGw,hidden,picks:squadPicks,rows:curRows,from:squadFrom};
+    window._fdr={b,teams,gws,byTeamGw,hidden,picks:squadPicks,rows:curRows,from:squadFrom,
+      decay:curWeight==='near'?FDR_NEAR_DECAY:1};
     /* One summary column, in the active lens's own unit — the old FDR / xGF /
        CS% trio was those same three totals shown at once, only one of which
        matched what you were looking at. */
     const head='<tr>'+(curRows==='squad'?'<th class="tm tm-px">Price</th><th class="tm tm-nm">Player</th>':'<th class="tm">Team</th>')+
-      gws.map(g=>'<th>GW'+g+'</th>').join('')+'<th id="fdr-tot-h">Total</th></tr>';
+      '<th id="fdr-tot-h" title="The whole window: total in the lens’s unit, a bar per gameweek, the run in words, home and away count">Run</th>'+
+      gws.map(g=>'<th>GW'+g+'</th>').join('')+'</tr>';
 
     /* Defensive rotation pairs — cheap defenders whose easy fixtures alternate. */
     const teamDiff={};
@@ -14733,6 +14789,11 @@ async function hydrateFixtures(host){
       tkbMenu('fdr-win-m',winLabel,'<div id="fdr-win">'+tkbOpts('win',WINS,curWin)+'</div>',{aria:'Window length: '+winLabel})+
       tkbMenu('fdr-from-m','From GW'+from,'<div id="fdr-from">'+tkbOpts('from',fromOpts,from)+'</div>',{aria:'Window starts at GW'+from})+
       tkbMenu('fdr-view-m',viewLabel(curView),'<div id="fdr-view">'+tkbOpts('view',VIEWS,curView)+'</div>',{aria:'Lens: '+viewLabel(curView)})+
+      /* Ordering only: which run counts as best. Near-term weights each
+         later week at FDR_NEAR_DECAY of the one before. */
+      (curRows==='squad'?'':
+        tkbMenu('fdr-wt-m',(WEIGHTS.find(x=>x[0]===curWeight)||WEIGHTS[0])[1],
+          '<div id="fdr-wt">'+tkbOpts('wt',WEIGHTS,curWeight)+'</div>',{aria:'Order runs by'}))+
       /* Row source. Offered only when there is a squad to show, on the same
          condition as the "My teams" option: a control that switches to an
          empty table is worse than no control. */
@@ -14779,7 +14840,7 @@ async function hydrateFixtures(host){
              :'')
           :'Teams re-rank <b>easiest run first</b>. ')+
         'A <b style="color:#a855f7">purple underline</b> marks each team’s best '+Math.min(5,gws.length)+'-gameweek stretch in the window (its fixture <b>purple patch</b>): the window to buy that team’s players. '+
-        'Each cell shows the <b>projection for that lens</b>, win chance, expected goals, clean-sheet odds or the official 1–5 rating, with the fixture underneath, and <b>(a)</b> marking an away game. Two fixtures shaded the same can be 1.6 and 2.5 expected goals, which is the difference between a fixture worth planning around and one that is not. <b>Total</b> is the run in that same unit'+
+        'Each cell shows the <b>projection for that lens</b>, win chance, expected goals, clean-sheet odds or the official 1–5 rating, with the fixture underneath, and <b>(a)</b> marking an away game. Two fixtures shaded the same can be 1.6 and 2.5 expected goals, which is the difference between a fixture worth planning around and one that is not. The <b>Run</b> column beside each club sums the window in that same unit, draws a bar per gameweek (taller and greener is kinder), names the run, <b>Strong</b>, <b>Average</b> or <b>Tough</b>, and counts home and away games. <b>Near-term first</b> re-orders the clubs so a run that starts kind outranks one that only ends kind. Every figure comes from the same model'+
         (R.fitted?' (model refitted on '+R.fitted+' finished fixtures)':'')+'. '+
         'A <b>double gameweek</b> shows both fixtures in one cell and is marked <b>×2</b>. Its expected goals, clean sheets and FDR count <b>both</b> games in the Total; the colour grades the opponents themselves, so two hard fixtures stay hard however many of them there are.</div></details>'+
       '</div>'+
@@ -14794,6 +14855,11 @@ async function hydrateFixtures(host){
     if(rseg)rseg.addEventListener('click',e=>{const btn=e.target.closest('[data-rows]');
       if(btn&&btn.dataset.rows!==curRows){curRows=btn.dataset.rows;
         track('fixtures_rows',{rows:curRows});build();}});
+    const wtseg=host.querySelector('#fdr-wt');
+    if(wtseg)wtseg.addEventListener('click',e=>{const btn=e.target.closest('[data-wt]');
+      if(btn&&btn.dataset.wt!==curWeight){curWeight=btn.dataset.wt;writeUrl();
+        window._fdr.decay=curWeight==='near'?FDR_NEAR_DECAY:1;renderFdr(curView);
+        tkbSet('fdr-wt-m','wt',curWeight,(WEIGHTS.find(x=>x[0]===curWeight)||WEIGHTS[0])[1]);}});
     const wseg=host.querySelector('#fdr-win');
     if(wseg)wseg.addEventListener('click',e=>{const btn=e.target.closest('[data-win]');if(btn){const w=+btn.dataset.win;if(w!==curWin){curWin=w;build();}}});
     const fsel=host.querySelector('#fdr-from');
