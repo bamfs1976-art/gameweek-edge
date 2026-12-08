@@ -49,7 +49,7 @@ const AREA = {
   players: ['allplayers', 'scoutboard', 'compare', 'heatmap', 'leaders', 'price', 'setpiece', 'news'],
   planner: ['fixtures', 'rotation', 'seasonsim', 'watchlist', 'alerts'],
   rivals: ['leagues', 'rivals', 'eo'],
-  football: ['results', 'titlerace', 'dossier', 'archive'],
+  football: ['results', 'titlerace', 'dossier', 'teamxg', 'archive'],
   studio: ['social', 'analytics', 'feedback']
 };
 const AREA_OF = {};
