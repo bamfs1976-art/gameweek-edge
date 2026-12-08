@@ -185,6 +185,7 @@ Football
 ├── Clubs                (free)  One club: what it is, and its recent form
 │   ├── Dossier                  Attack-or-defence, home/away, board, depth
 │   └── Recent form              Club form over the last 5/10/20 games
+├── Team xG              (free)  Every club's xG for and against, any range, home or away
 └── Ten Seasons          (free)  2016-17 to 2025-26: all-time records, career
                                  comparison, and a daily guess-the-player puzzle
 
@@ -724,6 +725,14 @@ the best figure in each row, a chart view (small‑multiple bars for counts, a
 radar for per‑90 rates once three are chosen), the next five fixtures on the
 model difficulty scale, **minutes security** (three‑tier badge) and a share
 card. Views live at `?view=table|chart`.
+
+**Team xG** (`/teamxg`, under Football) — each club's expected goals for and
+against over any gameweek range, home, away or both, per game or totals, with
+finishing (G − xG) and goals saved (xGA − GA) beside them and an attack
+against defence scatter. The API has player xG only, so a club's xG in a
+match is the sum of its players'; a double gameweek is split by minutes per
+fixture from the live `explain`. Players since moved club cannot be placed
+and are left out, and the page says how much xG that is.
 
 **Stats** — one tab, two views.
 

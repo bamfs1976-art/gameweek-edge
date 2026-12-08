@@ -673,6 +673,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
    The opponent is deliberately quieter — it is the context, not the answer. */
 .fdr .fdr-val{display:block;font-size:.86rem;font-weight:800;line-height:1.15}
 .fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;opacity:.72;line-height:1.15;margin-top:1px}
+.ptable th.on{color:var(--green)}
 .ld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .ld-grid .card{margin:0}
 .fdr td.fdr-tot{background:var(--surface-3);color:var(--text);min-width:92px}
@@ -6087,6 +6088,7 @@ const NAV = [
       {id:'results', label:'Match Centre', icon:'pulse', tier:'free'},
       {id:'titlerace', label:'Title Race', icon:'trophy', tier:'free'},
       {id:'dossier', label:'Clubs', icon:'shield', tier:'free'},
+      {id:'teamxg', label:'Team xG', icon:'grid', tier:'free'},
       /* Ten seasons of the competition — records, careers and the daily
          puzzle. Reference you browse rather than a matchday view, which is
          the same reason Title Race and Club Dossier sit here; and the
@@ -6824,6 +6826,10 @@ const PANEL_CONTENT = {
     desc:'Every player by gameweek on one stat, colour-scaled with the number in every cell, so consistency shows at a glance.',
     layout:'standard'
   },
+  teamxg:{
+    desc:'Every club’s expected goals for and against over any run of gameweeks, home or away, with finishing and goals saved beside them.',
+    layout:'standard'
+  },
   leaders:{
     desc:'Who leads every stat over any run of gameweeks: goals, xGI, DefCon, clean sheets, saves and bonus, as totals or per 90.',
     layout:'standard'
@@ -6964,6 +6970,7 @@ const MORE_GROUPS=[
     ['compare','Any two players side by side'],
     ['heatmap','Any stat, player by gameweek, colour-scaled'],
     ['leaders','Who leads every stat, over any gameweeks'],
+    ['teamxg','Every club’s xG for and against'],
     ['scoutboard','The scout’s shortlist by position'],
     ['setpiece','Who takes penalties, corners and free kicks'],
     ['rotation','Congestion and rotation risk by club'],
@@ -7049,7 +7056,7 @@ function navItemHtml(d){
    would make the badge appear and vanish at a different moment for a
    reader in Sydney than for one in Swansea, over a fact that is the same
    for both of them. Pure, so a test can wind the clock forward. */
-const PANEL_NEW={leagues:'2026-09-15',heatmap:'2026-12-08'};
+const PANEL_NEW={leagues:'2026-09-15',heatmap:'2026-12-08',teamxg:'2026-12-08'};
 const NEW_DAYS=21;
 function panelIsNew(id,now){
   const d=PANEL_NEW[id];
@@ -7205,6 +7212,7 @@ const PANEL_SYNONYMS={
   scout:['scout ai','ask the scout','team of the week','totw','model xi'],
   compare:['player compare','compare players','comparison','head to head'],
   heatmap:['stats heatmap','heatmap','gameweek grid','consistency','points by gameweek'],
+  teamxg:['team xg','club xg','expected goals','xga','xg against','underlying numbers','finishing'],
   leaders:['leaderboards','stat leaders','top scorers','most goals','most xgi','defcon leaders','per 90'],
   archive:['ten seasons','history','archive','past seasons','season history','season table','last season'],
   myweek:['my week','this gameweek','home'],
@@ -7505,7 +7513,7 @@ function syncNav(){
    the state, so the link IS the view. Personal panels (My Week, My Squad,
    the Transfer Planner …) are left out: they show the reader's own team,
    and a link to them opens the recipient's, not the sender's. */
-const LINKABLE_PANELS=new Set(['allplayers','scoutboard','compare','heatmap','leaders','gwreport','price','archive','setpiece','rotation','news',
+const LINKABLE_PANELS=new Set(['allplayers','scoutboard','compare','heatmap','leaders','teamxg','gwreport','price','archive','setpiece','rotation','news',
   'fixtures','results','titlerace','dossier','archive','seasonsim','eo','draft','gwdebrief','gw-actions',
   'blog','accountability','glossary','fplbasics','pricing']);
 function pageLinkable(panelId){return LINKABLE_PANELS.has(panelId);}
@@ -19021,6 +19029,164 @@ async function hydrateCompare(host){
   });
 }
 
+/* ── Team xG ────────────────────────────────────────────────
+   Each club's expected goals for and against, over any run of gameweeks,
+   home, away or both. Asked for on 8 Dec 2026 after a rival analytics
+   page. The FPL API publishes xG per player, not per club, so a club's xG
+   in a match is the sum of its players' xG in it, and its xG against is the
+   other side's. Two wrinkles:
+   · a double gameweek gives one xG figure per player for the week, so it is
+     split across his two matches by the minutes he played in each (the live
+     payload's `explain` carries minutes per fixture);
+   · a player is placed by his club today. One who has since moved, whose
+     current club is not in the match, cannot be placed and is left out; the
+     page says how much xG that is, so a gap is never silent.
+   Goals come from the fixture scores, so finishing (goals minus xG) sits
+   beside the model. Only finished matches count. */
+const TXG_SORTS=[['xgd','xG difference'],['xgf','xG for'],['xga','xG against'],['fin','Finishing (G − xG)'],['def','Goals saved (xGA − GA)']];
+let TXG_STATE={range:'season',from:0,to:0,venue:'all',per:'game',sort:'xgd'};
+/* [[fixtureId, minutes], …] from a live element's explain. */
+function txgFixMinutes(explain){
+  return (Array.isArray(explain)?explain:[]).map(x=>{
+    const m=(x&&Array.isArray(x.stats)?x.stats:[]).find(s=>s&&s.identifier==='minutes');
+    return [x&&x.fixture,m?cmpNum(m.value):0];}).filter(x=>x[0]!=null);
+}
+/* The pure builder. fixtures: the FPL fixture list. liveByGw[gw] = {map,fx}.
+   els: id → element (for the current club). Returns one row per club that
+   played in range, plus the xG it could not place. */
+function txgBuild(fixtures,liveByGw,els,gws,venue){
+  const inRange=new Set(gws),fxById={},xg={};
+  (fixtures||[]).forEach(f=>{
+    if(!f||!inRange.has(f.event)||!(f.finished||f.finished_provisional))return;
+    if(f.team_h_score==null||f.team_a_score==null)return;
+    fxById[f.id]=f;xg[f.id]={};xg[f.id][f.team_h]=0;xg[f.id][f.team_a]=0;
+  });
+  let unplaced=0;
+  gws.forEach(g=>{const L=liveByGw[g];if(!L)return;
+    Object.keys(L.map||{}).forEach(id=>{
+      const v=cmpNum((L.map[id]||{}).expected_goals);if(!(v>0))return;
+      const e=els[id];const team=e&&e.team;
+      const ents=((L.fx||{})[id]||[]).filter(x=>fxById[x[0]]&&(fxById[x[0]].team_h===team||fxById[x[0]].team_a===team));
+      if(!ents.length){unplaced+=v;return;}
+      const mins=ents.reduce((a,x)=>a+x[1],0);
+      ents.forEach(x=>{xg[x[0]][team]+=mins>0?v*x[1]/mins:v/ents.length;});
+    });});
+  const rows={};
+  const row=t=>rows[t]=rows[t]||{team:t,p:0,xgf:0,xga:0,gf:0,ga:0};
+  Object.keys(fxById).forEach(fid=>{const f=fxById[fid];
+    [[f.team_h,f.team_a,f.team_h_score,f.team_a_score,'home'],[f.team_a,f.team_h,f.team_a_score,f.team_h_score,'away']].forEach(s=>{
+      if(venue&&venue!=='all'&&venue!==s[4])return;
+      const r=row(s[0]);r.p++;r.xgf+=xg[fid][s[0]];r.xga+=xg[fid][s[1]];r.gf+=s[2];r.ga+=s[3];});
+  });
+  const out=Object.values(rows).map(r=>Object.assign(r,{xgd:r.xgf-r.xga,fin:r.gf-r.xgf,def:r.xga-r.ga}));
+  return {rows:out,unplaced};
+}
+/* Sort high to low on the chosen column, except xG against (low is good). */
+function txgSort(rows,key,per){
+  const val=r=>per==='game'&&r.p?r[key]/r.p:r[key];
+  const asc=key==='xga';
+  return rows.slice().sort((a,c)=>(asc?val(a)-val(c):val(c)-val(a))||(a.team-c.team));
+}
+function txgWriteUrl(){
+  const S=TXG_STATE;
+  setUrlState({range:S.range!=='season'?S.range:null,from:S.range==='custom'?S.from:null,to:S.range==='custom'?S.to:null,
+    venue:S.venue!=='all'?S.venue:null,per:S.per!=='game'?S.per:null,sort:S.sort!=='xgd'?S.sort:null});
+}
+/* Attack against defence, one dot per club, per game. Good attacks sit
+   right, good defences sit high (the y axis is inverted: low xGA is up). */
+function txgScatterSvg(b,rows){
+  const pts=rows.filter(r=>r.p).map(r=>({t:r.team,x:r.xgf/r.p,y:r.xga/r.p}));
+  if(pts.length<2)return '';
+  const W=560,H=360,P=40;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const x0=Math.min(...xs)-.1,x1=Math.max(...xs)+.1,y0=Math.min(...ys)-.1,y1=Math.max(...ys)+.1;
+  const X=v=>P+(v-x0)/(x1-x0)*(W-2*P),Y=v=>P+(v-y0)/(y1-y0)*(H-2*P);
+  const mx=xs.reduce((a,v)=>a+v,0)/xs.length,my=ys.reduce((a,v)=>a+v,0)/ys.length;
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-width:640px" role="img" aria-label="Each club plotted by xG for per game, across, against xG against per game, down the page with the lowest at the top; the table below carries the same figures">'+
+    '<line x1="'+X(mx)+'" y1="'+P+'" x2="'+X(mx)+'" y2="'+(H-P)+'" stroke="var(--border)" stroke-dasharray="3 3"/>'+
+    '<line x1="'+P+'" y1="'+Y(my)+'" x2="'+(W-P)+'" y2="'+Y(my)+'" stroke="var(--border)" stroke-dasharray="3 3"/>'+
+    '<text x="'+(W-P)+'" y="'+(P-12)+'" text-anchor="end" fill="var(--green)" font-size="12" font-weight="700">Strong both ends</text>'+
+    '<text x="'+P+'" y="'+(H-P+28)+'" fill="var(--text-3)" font-size="12" font-weight="700">Weak both ends</text>'+
+    '<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" fill="var(--text-2)" font-size="12">xG for per game →</text>'+
+    '<text x="12" y="'+(H/2)+'" text-anchor="middle" fill="var(--text-2)" font-size="12" transform="rotate(-90 12 '+(H/2)+')">← xG against per game (less is better)</text>'+
+    pts.map(p=>'<g><circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="5" fill="var(--green-bright)" opacity=".85"/>'+
+      '<text x="'+(X(p.x)+7).toFixed(1)+'" y="'+(Y(p.y)+4).toFixed(1)+'" fill="var(--text)" font-size="11" font-weight="700">'+esc(teamShort(b,p.t))+'</text></g>').join('')+
+    '</svg>';
+}
+async function hydrateTeamXg(host){
+  const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
+  const last=hmLastGw(b);
+  const S=TXG_STATE;
+  if(urlEntryOnce('teamxg')){
+    S.range=urlPick('range',S.range,'season',v=>LD_RANGES.some(x=>x[0]===v)?v:null);
+    S.from=urlPick('from',S.from,0,v=>parseInt(v,10)>0?parseInt(v,10):null);
+    S.to=urlPick('to',S.to,0,v=>parseInt(v,10)>0?parseInt(v,10):null);
+    S.venue=urlPick('venue',S.venue,'all',v=>['all','home','away'].indexOf(v)>=0?v:null);
+    S.per=urlPick('per',S.per,'game',v=>v==='total'||v==='game'?v:null);
+    S.sort=urlPick('sort',S.sort,'xgd',v=>TXG_SORTS.some(x=>x[0]===v)?v:null);
+  }
+  if(!last){host.innerHTML=stateBox('grid','No gameweeks played yet','Team xG fills in once the first gameweek has been played.');return;}
+  const r=ldRange(S.range,S.from,S.to,last);S.from=r.from;S.to=r.to;txgWriteUrl();
+  const gws=[];for(let g=r.from;g<=r.to;g++)gws.push(g);
+  const gwOpts=sel=>Array.from({length:last},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===sel?' selected':'')+'>GW'+(i+1)+'</option>').join('');
+  const rangeLabel=(LD_RANGES.find(x=>x[0]===S.range)||LD_RANGES[0])[1]+(S.range==='custom'?': GW'+S.from+'–GW'+S.to:'');
+  const venues=[['all','Home and away'],['home','Home'],['away','Away']];
+  const controls=tkbBar(
+    tkbMenu('txg-range-m',rangeLabel,'<div id="txg-range">'+tkbOpts('range',LD_RANGES,S.range)+'</div>'+
+      (S.range==='custom'?'<div class="hm-range-pop" style="margin-top:6px"><select class="modal-in" id="txg-from" aria-label="First gameweek">'+gwOpts(S.from)+'</select><span class="dl-sub">to</span><select class="modal-in" id="txg-to" aria-label="Last gameweek">'+gwOpts(S.to)+'</select></div>':''),
+      {key:'Gameweeks',aria:'Gameweek range'})+
+    tkbMenu('txg-venue-m',(venues.find(x=>x[0]===S.venue)||venues[0])[1],'<div id="txg-venue">'+tkbOpts('venue',venues,S.venue)+'</div>',{aria:'Home or away'})+
+    tkbMenu('txg-per-m',S.per==='game'?'Per game':'Totals','<div id="txg-per">'+tkbOpts('per',[['game','Per game'],['total','Totals']],S.per)+'</div>',{key:'Show',aria:'Per game or totals'})+
+    tkbMenu('txg-sort-m',(TXG_SORTS.find(x=>x[0]===S.sort)||TXG_SORTS[0])[1],'<div id="txg-sort">'+tkbOpts('sort',TXG_SORTS,S.sort)+'</div>',{key:'Sort',aria:'Sort clubs',end:true}),
+    '');
+  host.innerHTML=sectionCard({cls:'mb-20',title:'Team xG',
+    sub:'Expected goals for and against each club, built from every player’s xG in the matches. <b>Finishing</b> is goals minus xG: above zero, a side is scoring more than its chances suggest, which rarely lasts. <b>Goals saved</b> is xG against minus goals against: above zero, the keeper and the luck have kept the score down.',
+    body:controls+'<p class="hm-count" id="txg-count"></p><div id="txg-body" aria-live="polite"></div>'});
+  const body=host.querySelector('#txg-body'),count=host.querySelector('#txg-count');
+  const pick=(sel,key,fn)=>{const el=host.querySelector(sel);if(el)el.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-'+key+']');if(btn){historyPoint();fn(btn.getAttribute('data-'+key));txgWriteUrl();renderPage('teamxg');}});};
+  pick('#txg-range','range',v=>{S.range=v;if(v==='custom'&&!(S.from>=1)){S.from=Math.max(1,last-4);S.to=last;}});
+  pick('#txg-venue','venue',v=>{S.venue=v;});
+  pick('#txg-per','per',v=>{S.per=v;});
+  pick('#txg-sort','sort',v=>{S.sort=v;});
+  const rng=()=>{const f=+host.querySelector('#txg-from').value,t=+host.querySelector('#txg-to').value;
+    S.range='custom';S.from=Math.min(f,t);S.to=Math.max(f,t);txgWriteUrl();renderPage('teamxg');};
+  ['#txg-from','#txg-to'].forEach(q=>{const el=host.querySelector(q);if(el)el.addEventListener('change',rng);});
+  const missing=gws.filter(g=>!(HM_LIVE[g]&&HM_LIVE[g].fx&&(g<last||Date.now()-HM_LIVE[g].t<HM_LIVE_TTL)));
+  if(missing.length){
+    let done=0;
+    const prog=()=>{body.innerHTML='<div class="ge-state"><b>Loading gameweek '+Math.min(missing.length,done+1)+' of '+missing.length+'</b><p>Each gameweek’s figures, held for this session.</p></div>';};
+    prog();
+    try{const queue=missing.slice();
+      const worker=async()=>{while(queue.length){const g=queue.shift();await hmLoadGw(g,last);done++;prog();}};
+      await Promise.all([worker(),worker(),worker(),worker()]);
+    }catch(e){body.innerHTML=stateBox('grid','Gameweek figures unavailable',hubFailText(e),retryBtn());return;}
+  }
+  const liveByGw={};gws.forEach(g=>{liveByGw[g]=HM_LIVE[g];});
+  const res=txgBuild(fixtures,liveByGw,b.els,gws,S.venue);
+  const rows=txgSort(res.rows,S.sort,S.per);
+  if(!rows.length){body.innerHTML=stateBox('grid','No finished matches in this range','Pick a wider range, or wait for the first match to finish.');return;}
+  const pg=S.per==='game';
+  const f=(r,k)=>(pg&&r.p?r[k]/r.p:r[k]);
+  const sgn=v=>(v>0?'+':'')+v.toFixed(pg?2:1);
+  const cls=v=>v>0.05?' style="color:var(--green)"':v<-0.05?' style="color:var(--red)"':'';
+  const th=(k,l)=>'<th class="num'+(S.sort===k?' on':'')+'">'+l+'</th>';
+  const table='<div style="overflow-x:auto"><table class="ptable"><thead><tr><th>#</th><th>Club</th><th class="num">P</th>'+
+    th('xgf','xG')+th('xga','xGA')+th('xgd','xGD')+'<th class="num">G</th><th class="num">GA</th>'+th('fin','G − xG')+th('def','xGA − GA')+'</tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr><td class="mono" style="color:var(--text-3)">'+(i+1)+'</td>'+
+      '<td><span style="display:inline-flex;align-items:center;gap:6px">'+crest(b,r.team,16)+esc(teamShort(b,r.team))+'</span></td>'+
+      '<td class="num mono">'+r.p+'</td>'+
+      '<td class="num mono">'+f(r,'xgf').toFixed(2)+'</td><td class="num mono">'+f(r,'xga').toFixed(2)+'</td>'+
+      '<td class="num mono"'+cls(f(r,'xgd'))+'><b>'+sgn(f(r,'xgd'))+'</b></td>'+
+      '<td class="num mono">'+(pg?f(r,'gf').toFixed(2):r.gf)+'</td><td class="num mono">'+(pg?f(r,'ga').toFixed(2):r.ga)+'</td>'+
+      '<td class="num mono"'+cls(f(r,'fin'))+'>'+sgn(f(r,'fin'))+'</td><td class="num mono"'+cls(f(r,'def'))+'>'+sgn(f(r,'def'))+'</td></tr>').join('')+
+    '</tbody></table></div>';
+  count.textContent='GW'+S.from+' to GW'+S.to+' · '+(venues.find(x=>x[0]===S.venue)||venues[0])[1].toLowerCase()+' · '+(pg?'per game':'totals')+
+    (res.unplaced>=0.5?' · '+res.unplaced.toFixed(1)+' xG left out (players since moved club)':'');
+  body.innerHTML='<div class="card mb-20" style="margin:0 0 12px"><div class="card-title" style="font-size:.8rem">Attack against defence, per game</div>'+txgScatterSvg(b,res.rows)+'</div>'+table;
+  track('teamxg_view',{range:S.range,span:gws.length,venue:S.venue,per:S.per,sort:S.sort});
+}
+
 /* ── Leaderboards ──────────────────────────────────────────
    Who leads each stat, over any run of gameweeks. The Heatmap answers
    "how has this player done week by week" one stat at a time; this answers
@@ -19303,11 +19469,11 @@ function hmLastGw(b){
 }
 async function hmLoadGw(gw,last){
   const e=HM_LIVE[gw];
-  const fresh=e&&(gw<last||Date.now()-e.t<HM_LIVE_TTL);
+  const fresh=e&&e.fx&&(gw<last||Date.now()-e.t<HM_LIVE_TTL);
   if(fresh)return e.map;
   const lv=await loadLive(gw);
-  const map={};(lv.elements||[]).forEach(el=>{map[el.id]=el.stats||{};});
-  HM_LIVE[gw]={t:Date.now(),map};
+  const map={},fx={};(lv.elements||[]).forEach(el=>{map[el.id]=el.stats||{};const f=txgFixMinutes(el.explain);if(f.length)fx[el.id]=f;});
+  HM_LIVE[gw]={t:Date.now(),map,fx};
   return map;
 }
 async function hydrateHeatmap(host){
@@ -30473,6 +30639,7 @@ const WIRED={
   compare:hydrateCompare,
   heatmap:hydrateHeatmap,
   leaders:hydrateLeaders,
+  teamxg:hydrateTeamXg,
   fixtures:hydrateFixturesHub,
   price:hydratePrice,
   news:hydrateNews,
