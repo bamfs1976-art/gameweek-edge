@@ -985,6 +985,10 @@ which is the correct answer in July, not a failure.
 
 ### Planner
 
+**Pinned clubs** (Fixtures grid) — star a club in the grid to pin it above the rest (kept on the
+device, with a **Pinned** quick filter in the clubs menu); with a squad linked,
+each club row shows how many of your players it holds.
+
 **Fixtures** — one horizon, three views. The Fixture Planner, the Points
 Planner and the Clean Sheet Matrix were three destinations asking the same
 question — what do the coming weeks look like — and answering it at three
