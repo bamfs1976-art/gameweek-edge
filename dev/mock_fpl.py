@@ -559,12 +559,35 @@ standings = {"league": {"name": "Test League"},
              "standings": {"results": _standings_rows(8)}}
 
 
+# LEGAL_SQUADS=1 serves squads with the game's shape (2 GK, 5 DEF, 5 MID,
+# 3 FWD, at most 3 per club) in pick order GK, DEF x4, MID x4, FWD x2, then
+# the bench. Off by default: the default random fifteen are pinned by other
+# tests, but a planner cannot pick an eleven from four goalkeepers.
+LEGAL_SQUADS = os.environ.get("LEGAL_SQUADS") == "1"
+
+
+def squad_ids(entry):
+    rr = random.Random(entry)
+    if not LEGAL_SQUADS:
+        return rr.sample(range(1, N + 1), 15)
+    pool = list(elements)
+    rr.shuffle(pool)
+    need, club, got = {1: 2, 2: 5, 3: 5, 4: 3}, {}, {1: [], 2: [], 3: [], 4: []}
+    for e in pool:
+        t = e["element_type"]
+        if len(got[t]) < need[t] and club.get(e["team"], 0) < 3:
+            got[t].append(e["id"])
+            club[e["team"]] = club.get(e["team"], 0) + 1
+    g, d, m, f = got[1], got[2], got[3], got[4]
+    # captain first (a midfielder), then the rest of the XI, then the bench
+    return [m[0], m[1], g[0]] + d[:4] + m[2:4] + f[:2] + [g[1], d[4], m[4], f[2]]
+
+
 def picks_for(entry, gw=CUR_EVENT):
     chip = CHIP_BY_GW.get(int(gw))
     cap_mult = 3 if chip == "3xc" else 2
 
-    rr = random.Random(entry)
-    ids = rr.sample(range(1, N + 1), 15)
+    ids = squad_ids(entry)
     mult = lambda p: cap_mult if p == 0 else (1 if p < 11 else 0)
     xi_points = sum(LIVE_PTS.get(pid, 0) * mult(p) for p, pid in enumerate(ids))
     bench_points = sum(LIVE_PTS.get(pid, 0) for p, pid in enumerate(ids) if p >= 11)
@@ -610,6 +633,17 @@ def picks_for(entry, gw=CUR_EVENT):
 def transfers_for(entry):
     rr = random.Random(entry * 3)
     out = []
+    # Three of the current squad were bought in GW2 for less than they cost
+    # now, so the planner's selling prices have a real rise to halve. The
+    # rest stay random, which leaves the GW1 start-price path in play too.
+    squad = squad_ids(entry)
+    by_id = {e["id"]: e for e in bootstrap["elements"]}
+    for pid in squad[2:5]:
+        now = by_id.get(pid, {}).get("now_cost", 60)
+        out.append({"element_in": pid, "element_out": rr.randint(1, N),
+                    "element_in_cost": max(40, now - 4), "element_out_cost": 50,
+                    "entry": entry, "event": 2,
+                    "time": iso(gw_deadline(2) - timedelta(days=1))})
     for g in range(2, 6):
         for _ in range(rr.randint(0, 2)):
             out.append({"element_in": rr.randint(1, N), "element_out": rr.randint(1, N),

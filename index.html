@@ -17634,7 +17634,7 @@ function playerDetailHTML(b,fixtures,id){
 /* ═══════════════════════════════════════════════════════════
    TRANSFER SOLVER — the best 0-3 moves over the horizon.
    Greedy on cumulative horizon xP with a local pool cap; respects
-   budget (sale value ≈ current price), the 3-per-club cap and
+   budget (owned players at their selling price), the 3-per-club cap and
    position-for-position swaps so the squad stays valid. Each -4 hit
    is weighed against the points it buys. A fast heuristic, not a MILP
    — but exact for the single-transfer case that matters most. */
@@ -17685,6 +17685,10 @@ function renderSolver(){
   moves.forEach((m,i)=>{cum+=m.g;const k=i+1;const hit=Math.max(0,k-freeT)*4;
     opts.push({k,gain:cum,hit,roll:roll(k),net:cum-hit+roll(k)});});
   const bestK=opts.reduce((a,c)=>c.net>a.net+1e-9?c:a).k;
+  /* Confidence: the chance the chosen option really beats the runner-up. */
+  const hzN=Math.max(1,(S.hz[Object.keys(S.hz)[0]]||[]).length);
+  const ranked=opts.slice().sort((a,c)=>c.net-a.net);
+  const conf=moveConfidence(ranked.length>1?ranked[0].net-ranked[1].net:ranked[0].net,hzN);
   const oht=opts.map(o=>'<div class="dl-row'+(o.k===bestK?' solver-best':'')+'">'+
     '<span class="dl-grow"><span class="dl-nm">'+(o.k===0?'Roll: 0 transfers':o.k+' transfer'+(o.k>1?'s':''))+
       (o.k===bestK?' <span class="badge badge-green">best</span>':'')+'</span>'+
@@ -17699,11 +17703,18 @@ function renderSolver(){
     '<span class="dl-sub">'+crest(S.b,m.o.team,12)+' '+teamShort(S.b,m.o.team)+' out · '+crest(S.b,m.c.team,12)+' '+teamShort(S.b,m.c.team)+' in · '+money(m.c.now_cost)+lgRunTag(S.b,m.c.team,S.ctx)+'</span></span>'+
     '<span class="dl-col mono" style="color:var(--green)">+'+m.g.toFixed(1)+'</span></div>').join('');
   box.innerHTML='<div class="dl"><div class="dl-row head"><span class="dl-grow">Plan</span><span class="dl-col">xP+</span><span class="dl-col">net</span></div>'+oht+'</div>'+
-    '<div class="card-title" style="margin-top:14px">Recommended: '+(bestK===0?'roll your transfer':bestK+' move'+(bestK>1?'s':''))+'</div>'+
+    '<div class="card-title" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">Recommended: '+(bestK===0?'roll your transfer':bestK+' move'+(bestK>1?'s':''))+' '+confChip(conf,'Conf')+'</div>'+
     (bestK>0?'<div class="dl">'+mht+'</div>':'<div class="dl-sub">No move clears the points its −4 would cost. Bank the transfer for next week.</div>')+
     '<div class="dl-sub" style="margin-top:8px">xP+ = extra projected points over the horizon; net subtracts −4 hits <b>and the value of the transfers you spend</b>. '+
     'A banked transfer is worth real points, two in a week is what fixes a squad without a hit, so an option that rolls is credited for it rather than scored as if doing nothing were free. '+
-    'Sale value assumes current price (the public API doesn’t expose your exact selling price). A strong greedy heuristic on horizon xP. Exact for a single transfer.</div>';
+    saleNote(S.sale)+' A strong greedy heuristic on horizon xP. Exact for a single transfer. '+
+    '<b>Confidence '+conf+'/100</b> is the chance the recommended option beats the next best one, assuming a typical projection error of ±'+MOVE_SD_PER_GW+' points a gameweek. It is an estimate, not a measured hit rate.</div>';
+}
+/* The one line every solver prints about the money it budgeted with. */
+function saleNote(sum){
+  if(!sum||!sum.n)return 'Budgets use today’s prices.';
+  return 'Budgets use your selling prices: '+(sum.estimate?sum.exact+' of '+sum.n+' worked out from your FPL transfer history and '+sum.estimate+' estimated at today’s price':'all '+sum.n+' worked out from your FPL transfer history')+
+    (sum.gap>0?', £'+(sum.gap/10).toFixed(1)+'m below market value':'')+'.';
 }
 function solverCard(){
   return '<div class="card mb-20"><div class="card-title">'+svg(ICON.swap,'width="15" height="15"')+' Transfer Solver: best moves for the horizon</div>'+
@@ -17725,7 +17736,7 @@ function solverCard(){
    blended fixtureXP, doubles/blanks included) minus −4 hits beyond
    the banked free transfers. Not a MILP, but it sequences moves and
    free-transfer accrual — the two things the greedy solver can't.
-   Selling prices are approximated as current price (see caveat). */
+   Selling prices come from the transfer history (saleSquad). */
 
 /* ── What a squad is worth beyond its starting eleven ───────
    The beam search used to score a state purely on best-XI xP minus hits.
@@ -18056,7 +18067,7 @@ function solvePlanMulti(b,gwFx,gws,squad,bank,ft){
    each week, the bench at BENCH_W in sub order, −4 per hit beyond the free
    transfers, DECAY_BASE per week, and FT_LADDER for the transfers banked at
    the end. One thing the beam leaves out and this counts: the captain, whose
-   points double. Selling prices are current prices, the beam's caveat too.
+   points double. Owned players carry their selling price, as in the beam.
 
    Free transfers are modelled without binaries. h ≥ moves − free, and next
    week's free count f' ≤ f − moves + h + 1, capped. The solver always wants
@@ -18184,7 +18195,7 @@ async function solvePlanExact(b,gwFx,gws,squad,bank,ft,highs,decay){
   b.elements.filter(e=>e.status==='a'&&(e.minutes||0)>0).forEach(e=>byPos[e.element_type].push(e));
   /* The same candidates the beam considers (30 a position), so the two
      solve one problem and differ only in how they search it. */
-  for(const k in byPos)byPos[k].sort((a,c)=>V.restXP(c,0)-V.restXP(a,0)).slice(0,30).forEach(e=>pool.set(e.id,e));
+  for(const k in byPos)byPos[k].sort((a,c)=>V.restXP(c,0)-V.restXP(a,0)).slice(0,30).forEach(e=>{if(!pool.has(e.id))pool.set(e.id,e);});
   const ctx={gws,bank,ft:Math.max(1,ft||1),rules:RULES,decay,ftCap:ftCap(),squadIds:new Set(squad.map(e=>e.id)),
     pool:[...pool.values()].map(e=>({id:e.id,el:e,type:e.element_type,team:e.team,price:e.now_cost||0,
       xp:gws.map(g=>V.perGw(e,g)),rest:V.restXP(e,0)}))};
@@ -18224,17 +18235,19 @@ function renderSolver3(){
     return '<div class="card-title" style="margin-top:12px">GW'+step.gw+
       (step.hit?' <span class="badge badge-red">−'+step.hit+' hit</span>':'')+'</div><div class="dl">'+moves+'</div>';
   }).join('');
+  const conf3=moveConfidence(r.gain,gws.length);
   box.innerHTML=
     '<div class="statgrid mb-14">'+
       '<div class="stat"><div class="stat-l">Net xP gain <span class="dl-sub">(today\u2019s value)</span></div><div class="stat-v" style="color:var(--green)">+'+r.gain.toFixed(1)+'</div></div>'+
       '<div class="stat"><div class="stat-l">Hits taken</div><div class="stat-v">'+(r.best.hits?'−'+r.best.hits:'none')+'</div></div>'+
+      '<div class="stat"><div class="stat-l">Confidence vs rolling</div><div class="stat-v">'+confChip(conf3)+'</div></div>'+
     '</div>'+rows+
     '<div class="dl-sub" style="margin-top:10px">Beam search (width 8) over transfer sequences for GW'+gws[0]+'–'+gws[gws.length-1]+
     ': per-gameweek best-XI xP (doubles and blanks included), free-transfer accrual and −4 hits. '+
     'Future gameweeks are discounted at <b>'+DECAY_BASE+'</b> per week, so a point three weeks out counts as '+
     Math.pow(DECAY_BASE,3).toFixed(2)+' of a point now: partly because a distant projection is less certain, '+
     'and partly because a move whose payoff is all in the future is one you can still make later, with more information. '+
-    '<b>Caveat:</b> selling prices are approximated as current price, your exact selling price needs an FPL login, which the public API doesn’t allow, so budgets can be slightly optimistic on players who rose in price.</div>';
+    saleNote(S.sale)+' Confidence ('+conf3+'/100) is the chance this plan beats rolling every transfer, assuming a typical projection error of ±'+MOVE_SD_PER_GW+' points a gameweek: an estimate, not a measured hit rate.</div>';
 }
 /* The exact plan (Pro). Three weeks is the beam's own problem, solved
    exactly; eight weeks is the horizon the beam cannot search, undiscounted,
@@ -18338,19 +18351,25 @@ async function hydrateTransfers(host){
           '<div class="stat"><div class="stat-l">Team Value</div><div class="stat-v">'+money(e.last_deadline_value||0)+'</div></div>'+
           '<div class="stat"><div class="stat-l">In the Bank</div><div class="stat-v">'+money(e.last_deadline_bank||0)+'</div></div>'+
         '</div></div>';
-      const picks=await loadPicks(mid,b.cur.id);
+      const [picks,trs,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadTransfers(mid).catch(()=>null),loadHistory(mid).catch(()=>null)]);
       const bank=((picks.entry_history&&picks.entry_history.bank)||0);
-      const squad=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
+      const squad0=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
+      /* Every solver below budgets with what the squad SELLS for, worked out
+         from the public transfer history, not with today's market price. */
+      const pp=purchasePrices(squad0.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
+        chips:hist?hist.chips:[],startGw:hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99});
+      const squad=saleSquad(squad0,pp);
       if(stale())return;
       window._sq={ids:new Set(squad.map(e=>e.id)),bank};
-      window._solver={b,hz,squad,bank,fixtures,ctx:await loadLeagueCtx().catch(()=>null)};
+      window._solver={b,hz,squad,bank,fixtures,sale:sellSummary(pp),ctx:await loadLeagueCtx().catch(()=>null)};
       if(stale())return;
       /* Decision-grade single move: concrete OUT→IN with the money and the
          −4 breakeven spelled out, plus the honest "hold" alternative. */
       const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
       const capM=captainModel(b,nf,xiEls,2);
       const protect=new Set(capM.picks.map(p=>p.el.id));
-      const best=bestTransfer(b,squad,xiEls,bank,hz,protect);
+      const saleById={};squad.forEach(e=>{saleById[e.id]=e;});
+      const best=bestTransfer(b,squad,xiEls.map(e=>saleById[e.id]||e),bank,hz,protect);
       let recCard;
       if(best){
         const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
@@ -18467,7 +18486,7 @@ async function hydrateTransfers(host){
    Transfers, captain and chip per gameweek, with the running projected
    points, hits, free transfers and team value. The pure engine below
    reads a plan and a context of functions (xp, price, position, club),
-   so it is testable without the app. Free: one plan on this device, no
+   so it is testable without the app. Free: two plans on this device, no
    account needed. Pro: named drafts, synced when signed in, compared
    side by side. */
 const TP_VIEWS=[{id:'solver',label:'Solver'},{id:'plan',label:'Six-week plan'}];
@@ -18476,6 +18495,9 @@ const TP_HORIZON=6;
 const TP_FT_MAX=5;
 const TP_HIT=4;
 const TP_KEY='ge-plan-v1';
+/* Drafts kept on this device without an account. Pro keeps as many as it
+   likes and syncs them. */
+const TP_FREE_DRAFTS=2;
 let TP_VIEW='solver',TP_DRAFT=null;
 function tpSetView(v){TP_VIEW=TP_VIEWS.some(x=>x.id===v)?v:'solver';track('planner_view',{view:TP_VIEW});hubViewChanged('transfers');}
 function tpGo(v){if(v===TP_VIEW)return;historyPoint();tpSetView(v);renderPage('transfers');}
@@ -18497,26 +18519,100 @@ function tpBestXI(scored,posOf,teamOf){
   if(!best)return {ids:[],total:0};
   return {ids:best.xi.map(x=>x.id),total:best.total};
 }
+/* ── Selling prices ─────────────────────────────────────────
+   The game's own rule: you keep a share of any rise since you bought a
+   player, rounded down to the nearest £0.1m, and you take the whole of any
+   fall. The share is the bootstrap's transfers_sell_on_fee (0.5 today), read
+   live rather than written here. Prices are in tenths. Pure. */
+function sellingPrice(buy,now,fee){
+  now=Math.round(Number(now)||0);buy=Math.round(Number(buy)||0);
+  if(!(buy>0)||now<=buy)return now;
+  const f=Number.isFinite(fee)&&fee>=0&&fee<=1?fee:0.5;
+  return buy+Math.floor((now-buy)*(1-f)+1e-9);
+}
+/* What each player in a squad was bought for, from the public transfer
+   history. The latest transfer in wins. Free Hit weeks are skipped, since
+   that squad reverts. A player with no transfer in has been there since the
+   squad was made: at the season's start price when the team began in GW1,
+   unknown when it began later (the game does not publish that first
+   squad's prices), and unknown for everyone when the history failed to
+   load. Unknown players sell at today's price and are flagged as estimates.
+   Returns {id:{buy,now,sell,source:'transfer'|'start'|'unknown',estimate}}. */
+function purchasePrices(ids,transfers,els,opts){
+  opts=opts||{};
+  const fee=opts.fee,startGw=Number(opts.startGw)||1;
+  const fh=new Set(((opts.chips)||[]).filter(c=>c&&c.name==='freehit').map(c=>Number(c.event)));
+  const ok=Array.isArray(transfers);
+  const last={};
+  (ok?transfers:[]).forEach(t=>{
+    if(!t||fh.has(Number(t.event)))return;
+    const id=Number(t.element_in);if(!id)return;
+    const k=[Number(t.event)||0,String(t.time||'')];
+    const o=last[id];
+    if(!o||k[0]>o.k[0]||(k[0]===o.k[0]&&k[1]>o.k[1]))last[id]={k,cost:Number(t.element_in_cost)||0};
+  });
+  const out={};
+  (ids||[]).forEach(id=>{
+    const el=(els||{})[id]||{};const now=Number(el.now_cost)||0;
+    let buy=null,source='unknown';
+    if(ok&&last[id]&&last[id].cost>0){buy=last[id].cost;source='transfer';}
+    else if(ok&&startGw<=1&&el.cost_change_start!=null){buy=now-(Number(el.cost_change_start)||0);source='start';}
+    const sell=buy==null?now:sellingPrice(buy,now,fee);
+    out[id]={buy,now,sell,source,estimate:source==='unknown'};
+  });
+  return out;
+}
+/* Totals for the note beside every selling price: how many are exact, how
+   many estimated, and how much the squad is worth less than its market
+   price. */
+function sellSummary(pp){
+  const v=Object.keys(pp||{}).map(k=>pp[k]);
+  return {n:v.length,exact:v.filter(x=>!x.estimate).length,estimate:v.filter(x=>x.estimate).length,
+    gap:v.reduce((s,x)=>s+(x.now-x.sell),0),sell:v.reduce((s,x)=>s+x.sell,0),now:v.reduce((s,x)=>s+x.now,0)};
+}
+/* Squad elements priced at what they sell for, so every solver that reads
+   now_cost off the squad it is given budgets with the real money. The
+   market price stays on _now. */
+function saleSquad(squad,pp){
+  return (squad||[]).map(e=>{const r=e&&(pp||{})[e.id];if(!r||r.sell===e.now_cost)return e;
+    return Object.assign({},e,{now_cost:r.sell,_now:e.now_cost,_sale:true});});
+}
+/* How sure the solver is of a move: the chance its edge over the next best
+   option is real, given a typical projection error of MOVE_SD_PER_GW points
+   a gameweek: about 1.4 on each of the two players' projections, so 2 on
+   the gap between them. An estimate from an assumed error, not a measured
+   hit rate. */
+const MOVE_SD_PER_GW=2;
+function moveConfidence(margin,nGw){
+  const sd=MOVE_SD_PER_GW*Math.sqrt(Math.max(1,Number(nGw)||1));
+  return Math.max(1,Math.min(99,Math.round(100*normCdf((Number(margin)||0)/sd))));
+}
 /* Walk the plan gameweek by gameweek. plan={squad:[15 ids],bank,ft,gws:{gw:{transfers:[{out,in}],captain,chip}}}
-   ctx={gws:[ids],xp(id,gw),price(id),pos(id),team(id),used:[{name,event}]} */
+   ctx={gws:[ids],xp(id,gw),price(id),pos(id),team(id),used:[{name,event}],sell(id)?}
+   A player held since the start sells at ctx.sell (his real selling price);
+   one bought inside the plan sells at the price he was bought for, today's. */
 function tpEvaluate(plan,ctx){
   let squad=(plan.squad||[]).slice(),bank=plan.bank||0,ft=plan.ft==null?1:plan.ft;
+  const sell=typeof ctx.sell==='function'?ctx.sell:ctx.price;
+  let held=new Set(squad);
+  const worth=id=>held.has(id)?sell(id):ctx.price(id);
   const planned=Object.keys(plan.gws||{}).map(k=>({gw:+k,chip:(plan.gws[k]||{}).chip})).filter(x=>x.chip);
   const rows=[];let total=0,hits=0,revert=null;
   (ctx.gws||[]).forEach(gw=>{
     const g=Object.assign({transfers:[],captain:null,chip:null},(plan.gws||{})[gw]||{});
-    if(revert){squad=revert.squad;bank=revert.bank;revert=null;}
+    if(revert){squad=revert.squad;bank=revert.bank;held=revert.held;revert=null;}
     const warnings=[];
     const chip=g.chip&&TP_CHIPS.some(c=>c.id===g.chip)?g.chip:null;
     if(chip&&!tpChipAvailable(chip,gw,ctx.used,planned))warnings.push(tpChipLabel(chip)+' is already used in this half of the season.');
-    const before={squad:squad.slice(),bank};
-    let n=0;
+    const before={squad:squad.slice(),bank,held:new Set(held)};
+    let n=0;const moves=[];
     (g.transfers||[]).forEach(t=>{
       const k=squad.indexOf(t.out);
       if(k<0){warnings.push('A transfer out names a player no longer in the squad.');return;}
       if(squad.indexOf(t.in)>=0){warnings.push('A transfer in names a player already in the squad.');return;}
       if(ctx.pos(t.out)!==ctx.pos(t.in)){warnings.push('A transfer swaps players of different positions.');return;}
-      squad[k]=t.in;bank+=ctx.price(t.out)-ctx.price(t.in);n++;
+      const sale=worth(t.out),cost=ctx.price(t.in);
+      squad[k]=t.in;bank+=sale-cost;held.delete(t.out);moves.push({out:t.out,in:t.in,sale,cost});n++;
     });
     const clubs={};squad.forEach(id=>{const c=ctx.team(id);clubs[c]=(clubs[c]||0)+1;});
     if(Object.keys(clubs).some(c=>clubs[c]>3))warnings.push('More than three players from one club.');
@@ -18535,8 +18631,8 @@ function tpEvaluate(plan,ctx){
     const benchPts=chip==='bboost'?bench.reduce((s,id)=>s+ctx.xp(id,gw),0):0;
     const points=xi.total+capPts+benchPts-hit;
     total+=points;hits+=hit;
-    const value=squad.reduce((s,id)=>s+ctx.price(id),0)+bank;
-    rows.push({gw,squad:squad.slice(),xi:xi.ids,bench,captain,chip,transfers:n,hit,ft,ftAfter,bank,value,points,xiPts:xi.total,capPts,benchPts,warnings});
+    const value=squad.reduce((s,id)=>s+worth(id),0)+bank;
+    rows.push({gw,squad:squad.slice(),xi:xi.ids,bench,captain,chip,transfers:n,moves,hit,ft,ftAfter,bank,value,points,xiPts:xi.total,capPts,benchPts,warnings});
     if(chip==='freehit')revert=before;
     ft=Math.min(TP_FT_MAX,ftAfter+1);
   });
@@ -18612,13 +18708,26 @@ async function renderPlanView(host,b,fixtures,bar,stale){
   const xp=(id,gw)=>{const k=id+':'+gw;if(xpCache[k]!=null)return xpCache[k];const e=b.els[id];let v=0;
     if(e)(hz[e.team]||[]).forEach(fx=>{if(fx.event===gw)v+=fixtureXP(b,e,fx);});xpCache[k]=v;return v;};
   const price=id=>(b.els[id]||{}).now_cost||0,pos=id=>(b.els[id]||{}).element_type||0,team=id=>(b.els[id]||{}).team||0;
+  /* A player's fixtures in one gameweek: none is a blank, two a double. */
+  const fxOf=(id,gw)=>{const e=b.els[id];return e?(hz[e.team]||[]).filter(fx=>fx.event===gw):[];};
+  const tpFixtureCount=(squad,gw)=>{let blank=0,dbl=0;(squad||[]).forEach(id=>{const n=fxOf(id,gw).length;if(!n)blank++;else if(n>1)dbl++;});return {blank,double:dbl};};
+  /* The Chip Strategy planner's picks (blanks and doubles first), mapped to
+     this planner's chip ids, so the chip menu can point at the same weeks. */
+  const chipHint={};
+  try{const cp=chipPlanFdr(b,fixtures);const map={wildcard:'wildcard',freehit:'freehit',benchboost:'bboost',triplecaptain:'3xc'};
+    Object.keys((cp&&cp.picks)||{}).forEach(k=>{const p=cp.picks[k];if(p&&map[k]&&gws.indexOf(p.gw)>=0)chipHint[map[k]]={gw:p.gw,blank:p.blank||0,double:p.double||0};});}catch(_){}
+  const fee=(RULES||RULES_FALLBACK).sellFee;
+  const keepTxt=fee==null||fee===0.5?'half':Math.round((1-fee)*100)+'%';
   /* The starting squad: the linked team, else the Squad Planner draft, else a model squad. */
-  const mid=getMid();let start=null,source='',used=[],ftStart=1;
+  const mid=getMid();let start=null,source='',used=[],ftStart=1,pp=null,ftNote='';
   if(mid){
-    try{const [picks,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadHistory(mid).catch(()=>null)]);
+    try{const [picks,hist,trs]=await Promise.all([loadPicks(mid,b.cur.id),loadHistory(mid).catch(()=>null),loadTransfers(mid).catch(()=>null)]);
       const ids=picks.picks.map(p=>p.element).filter(id=>b.els[id]);
-      if(ids.length===15){start={squad:ids,bank:(picks.entry_history&&picks.entry_history.bank)||0};source='your linked squad';}
-      if(hist){used=hist.chips||[];const f=freeTransfers(hist,TP_FT_MAX,b.cur.id);if(f&&f.ft!=null)ftStart=Math.max(1,f.ft);}
+      if(ids.length===15){start={squad:ids,bank:(picks.entry_history&&picks.entry_history.bank)||0};source='your linked squad';
+        const first=hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99;
+        pp=purchasePrices(ids,trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,chips:hist?hist.chips:[],startGw:first});}
+      if(hist){used=hist.chips||[];const f=freeTransfers(hist,TP_FT_MAX,b.cur.id);
+        if(f&&f.ft!=null){ftStart=Math.max(1,f.ft);ftNote=f.verified?'worked out from your transfer history and checked against the hits FPL charged':'worked out from your transfer history (an estimate: it did not match every hit FPL charged)';}}
     }catch(_){}
   }
   if(stale())return;
@@ -18629,17 +18738,21 @@ async function renderPlanView(host,b,fixtures,bar,stale){
     if(m.complete){start={squad:m.ids,bank:planBudgetTenths()-m.cost};source='a model squad, since no team is linked';}
   }
   if(!start){host.innerHTML=bar+stateBox('swap','No squad to plan from','Link your team in Settings, or build a draft in the Squad Planner, and the six-week plan starts from it.');return;}
-  const ctx={gws,xp,price,pos,team,used};
+  const sell=id=>pp&&pp[id]?pp[id].sell:price(id);
+  const ctx={gws,xp,price,pos,team,used,sell};
   window._tpCtx=ctx;
+  const ss=pp?sellSummary(pp):null;
   /* Drafts: one on this device for everyone, several for Pro, merged with the cloud. */
   let st=tpLoadStore();
   if(isPro()){const cloud=await tpCloudPull();if(cloud){st.drafts=tpMergeDrafts(st.drafts,cloud);tpSaveStore(st);}}
   if(stale())return;
   if(!st.drafts.length){st.drafts=[tpNewDraft('My plan',{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}})];st.active=st.drafts[0].id;tpSaveStore(st);}
-  if(!isPro())st.drafts=st.drafts.slice(0,1);
-  let active=st.drafts.find(d=>d.id===(TP_DRAFT||st.active))||st.drafts[0];
+  /* Free readers see their first TP_FREE_DRAFTS drafts. Anything beyond is
+     kept in storage, never deleted, and comes back with Pro. */
+  const vis=()=>isPro()?st.drafts:st.drafts.slice(0,TP_FREE_DRAFTS);
+  let active=vis().find(d=>d.id===(TP_DRAFT||st.active))||vis()[0];
   TP_DRAFT=active.id;st.active=active.id;
-  const writeUrl=()=>setUrlState({draft:st.drafts.length>1?active.id:null});
+  const writeUrl=()=>setUrlState({draft:vis().length>1?active.id:null});
   writeUrl();
   let synced=null;
   const save=async(push)=>{active.updated=Date.now();tpSaveStore(st);if(push!==false){synced=await tpCloudPush(active);paintStatus();}};
@@ -18651,32 +18764,67 @@ async function renderPlanView(host,b,fixtures,bar,stale){
     const plan=active.plan;
     const ev=tpEvaluate(plan,ctx);
     const planned=Object.keys(plan.gws||{}).map(k=>({gw:+k,chip:(plan.gws[k]||{}).chip})).filter(x=>x.chip);
-    const draftOpts=st.drafts.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===active.id?' selected':'')+'>'+esc(d.name)+'</option>').join('');
-    const head='<div class="card mb-20">'+cardHead('Six-week plan',
-        (isPro()?'<select class="modal-in" id="tp-draft" aria-label="Draft">'+draftOpts+'</select>'+
-          '<button class="btn btn-ghost btn-sm" id="tp-new">New draft</button><button class="btn btn-ghost btn-sm" id="tp-rename">Rename</button>'+(st.drafts.length>1?'<button class="btn btn-ghost btn-sm" id="tp-del">Delete</button>':'')
-          :proLockWrap('<button class="btn btn-ghost btn-sm" disabled>New draft</button>',null,'Pro keeps several named drafts and syncs them to your account.'))+
-        '<button class="btn btn-ghost btn-sm" id="tp-reset">Reset</button>')+
-      '<p class="dl-sub" style="margin:0 0 6px">Starts from '+source+': '+gbp(plan.squad.reduce((s,id)=>s+price(id),0))+' of players, '+gbp(plan.bank)+' in the bank, '+plan.ft+' free transfer'+(plan.ft===1?'':'s')+'. Projections are the model’s expected points for each fixture; selling prices are taken as current prices.</p>'+
+    const V=vis();
+    const draftOpts=V.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===active.id?' selected':'')+'>'+esc(d.name)+'</option>').join('');
+    const canNew=isPro()||V.length<TP_FREE_DRAFTS;
+    /* The tools sit on their own wrapping row: five controls do not fit
+       beside a title at 320px. */
+    const head='<div class="card mb-20">'+cardHead('Six-week plan','')+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px">'+
+        (V.length>1?'<select class="modal-in" id="tp-draft" aria-label="Saved plan" style="max-width:100%;width:auto">'+draftOpts+'</select>':'')+
+        (canNew?'<button class="btn btn-ghost btn-sm" id="tp-new">New plan</button>'
+          :'<button class="btn btn-ghost btn-sm" onclick="openUpgrade()" title="Free keeps '+TP_FREE_DRAFTS+' plans on this device. Pro keeps as many as you like and syncs them to your account.">New plan <span class="pls-tag">'+svg(ICON.lock,'width="10" height="10"')+' Pro</span></button>')+
+        '<button class="btn btn-ghost btn-sm" id="tp-rename">Rename</button>'+(V.length>1?'<button class="btn btn-ghost btn-sm" id="tp-del">Delete</button>':'')+
+        '<button class="btn btn-ghost btn-sm" id="tp-reset">Reset</button></div>'+
+      (!isPro()?'<p class="dl-sub" style="margin:0 0 6px">Free keeps '+TP_FREE_DRAFTS+' plans on this device, no account needed. Pro keeps as many as you like and syncs them to your account.</p>':'')+
+      '<p class="dl-sub" style="margin:0 0 6px"><b>'+esc(active.name)+'</b> starts from '+source+': '+gbp(plan.squad.reduce((s,id)=>s+sell(id),0))+' of players at selling price, '+gbp(plan.bank)+' in the bank, '+plan.ft+' free transfer'+(plan.ft===1?'':'s')+(ftNote&&plan.ft===ftStart?' ('+ftNote+')':'')+'.</p>'+
+      '<p class="dl-sub" style="margin:0 0 6px">'+(ss?
+        'Selling prices: '+(ss.estimate?ss.exact+' of '+ss.n+' worked out from your FPL transfer history, <b>'+ss.estimate+' estimated</b> at today’s price because the history does not show what you paid':'all '+ss.n+' worked out from your FPL transfer history')+
+          '. You keep '+keepTxt+' of any rise, rounded down to £0.1m'+(ss.gap>0?', so your squad sells for '+gbp(ss.gap)+' less than its market price':'')+'.'
+        :'No linked team, so every player sells at today’s price, the price you would buy him at.')+
+      ' Projections are Gameweek Edge model estimates for each fixture. Prices and fixtures: official FPL feed, '+(LAST_DATA_T?'fetched '+new Date(LAST_DATA_T).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'this session')+'.</p>'+
       '<p class="dl-sub" id="tp-status" style="margin:0"></p></div>';
     const strip='<div class="grid g-4 mb-20">'+
       kpi('Projected points',ev.total.toFixed(0),'over '+gws.length+' gameweeks','var(--green)')+
       kpi('Hits',ev.hits?'-'+ev.hits:'0',ev.hits?'points on hits':'no hits taken','var(--red)')+
-      kpi('Team value',gbp(ev.finalValue),'at GW'+gws[gws.length-1],'var(--blue)')+
+      kpi('Selling value',gbp(ev.finalValue),'squad plus bank at GW'+gws[gws.length-1],'var(--blue)')+
       kpi('Chips',planned.length?planned.map(p=>tpChipLabel(p.chip).replace('Triple Captain','TC').replace('Bench Boost','BB').replace('Wildcard','WC').replace('Free Hit','FH')+' GW'+p.gw).join(' · '):'none',ev.warnings?ev.warnings+' warning'+(ev.warnings===1?'':'s'):'plan is valid','var(--amber)')+
       '</div>';
+    /* The squad that starts the plan, against the six gameweeks: who plays,
+       how hard, and what the model expects. Blanks and doubles show here
+       before a chip is chosen. */
+    const gSquad=ev.rows.length?ev.rows[0].squad:plan.squad;
+    const gRows=gSquad.slice().sort((a,c)=>pos(a)-pos(c)||gws.reduce((s,g)=>s+xp(c,g),0)-gws.reduce((s,g)=>s+xp(a,g),0));
+    const grid='<div class="card mb-20">'+cardHead('Fixtures and projections','<span class="dl-sub">'+esc(active.name)+', GW'+gws[0]+' squad</span>')+
+      '<div class="fdr tp-grid"><table><tr><th class="tm">Player</th>'+gws.map(g=>{const c=tpFixtureCount(gSquad,g);
+          return '<th>GW'+g+(c.blank||c.double?'<span class="fdr-opp">'+(c.blank?c.blank+' blank':'')+(c.blank&&c.double?' · ':'')+(c.double?c.double+' double':'')+'</span>':'')+'</th>';}).join('')+'<th>Total</th></tr>'+
+      gRows.map(id=>{let tot=0;
+        const cells=gws.map(g=>{const f=fxOf(id,g);if(!f.length)return '<td class="cell blank">Blank<span class="fdr-opp">0.0</span></td>';
+          const v=xp(id,g);tot+=v;const d=Math.round(f.reduce((s,x)=>s+(x.diff||3),0)/f.length);
+          return '<td class="cell'+(f.length>1?' fdr-dgw':'')+'" style="background:'+fdrBg(d)+';color:'+fdrInk(d)+'"><span class="fdr-val">'+v.toFixed(1)+'</span><span class="fdr-opp">'+f.map(x=>esc(x.opp)+' ('+(x.home?'H':'A')+')').join(' · ')+'</span></td>';}).join('');
+        return '<tr><th class="tm">'+nm(id)+' <span class="dl-sub">'+esc(posShort(b,pos(id)))+'</span></th>'+cells+'<td class="cell fdr-tot"><span class="fdr-val">'+tot.toFixed(1)+'</span></td></tr>';}).join('')+
+      '</table></div>'+
+      (Object.keys(chipHint).length?'<p class="dl-sub" style="margin:8px 0 0"><b>Chip planner suggests:</b> '+Object.keys(chipHint).sort((a,c)=>chipHint[a].gw-chipHint[c].gw).map(k=>{const h=chipHint[k];
+          return esc(tpChipLabel(k))+' GW'+h.gw+(h.blank?' ('+h.blank+' clubs blank)':h.double?' ('+h.double+' clubs play twice)':'');}).join(' · ')+
+        '. The same picks as Chip Strategy, from the official fixture list. Weeks marked “suggested” in each chip menu.</p>':'')+
+      '<p class="dl-sub" style="margin:8px 0 0">Each cell is the model’s expected points (xP, an estimate) and the opponent. Colour is fixture difficulty from Gameweek Edge’s team-strength model: green easy, red hard. A boxed cell is a double. Fixtures: official FPL fixture list.</p></div>';
     const cards=ev.rows.map((r,i)=>{
       const g=Object.assign({transfers:[],captain:null,chip:null},(plan.gws||{})[r.gw]||{});
       const evn=b.events.find(e=>e.id===r.gw)||{};
       const squadBefore=i?ev.rows[i-1].chip==='freehit'?ev.rows[i-1].squad&&(i>1?ev.rows[i-2].squad:plan.squad):ev.rows[i-1].squad:plan.squad;
-      const outOpts=(i?(ev.rows[i-1].chip==='freehit'?(i>1?ev.rows[i-2].squad:plan.squad):ev.rows[i-1].squad):plan.squad).map(id=>'<option value="'+id+'">'+nm(id)+' ('+posShort(b,pos(id))+' '+gbp(price(id))+')</option>').join('');
-      const trs=(g.transfers||[]).map((t,k)=>'<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+nm(t.out)+' → <b>'+nm(t.in)+'</b></span><span class="dl-sub">'+(price(t.out)-price(t.in)>=0?'+':'')+gbp(price(t.out)-price(t.in)).replace('£-','-£')+' to the bank</span></span><button type="button" class="btn btn-ghost btn-sm" data-rm="'+r.gw+':'+k+'" aria-label="Remove this transfer">Remove</button></div>').join('');
+      const outOpts=(i?(ev.rows[i-1].chip==='freehit'?(i>1?ev.rows[i-2].squad:plan.squad):ev.rows[i-1].squad):plan.squad).map(id=>'<option value="'+id+'">'+nm(id)+' ('+posShort(b,pos(id))+' sells '+gbp(plan.squad.indexOf(id)>=0?sell(id):price(id))+')</option>').join('');
+      const fx=tpFixtureCount(r.squad,r.gw);
+      const trs=(g.transfers||[]).map((t,k)=>{const mv=(r.moves||[]).find(m=>m.out===t.out&&m.in===t.in)||{sale:sell(t.out),cost:price(t.in)};const d=mv.sale-mv.cost;
+        return '<div class="dl-row"><span class="dl-grow" style="display:block"><span class="dl-nm">'+nm(t.out)+' → <b>'+nm(t.in)+'</b></span><span class="dl-sub" style="display:block;white-space:normal">sells '+gbp(mv.sale)+(pp&&pp[t.out]&&pp[t.out].estimate&&mv.sale===sell(t.out)?' (est.)':'')+' · costs '+gbp(mv.cost)+' · '+(d>=0?'+':'-')+gbp(Math.abs(d))+' to the bank</span></span><button type="button" class="btn btn-ghost btn-sm" data-rm="'+r.gw+':'+k+'" aria-label="Remove this transfer">Remove</button></div>';}).join('');
       const capOpts=r.xi.slice().sort((a,c)=>xp(c,r.gw)-xp(a,r.gw)).map(id=>'<option value="'+id+'"'+(id===r.captain?' selected':'')+'>'+nm(id)+' ('+xp(id,r.gw).toFixed(1)+')</option>').join('');
       const chipOpts='<option value="">No chip</option>'+TP_CHIPS.map(c=>{const ok=tpChipAvailable(c.id,r.gw,used,planned)||g.chip===c.id;
-        return '<option value="'+c.id+'"'+(g.chip===c.id?' selected':'')+(ok?'':' disabled')+'>'+esc(c.label)+(ok?'':' (used this half)')+'</option>';}).join('');
-      return '<div class="card mb-20 tp-gw'+(r.warnings.length?' warn':'')+'">'+cardHead('GW'+r.gw+(evn.name&&evn.name!=='Gameweek '+r.gw?' · '+esc(evn.name):''),
+        const hint=chipHint[c.id]&&chipHint[c.id].gw===r.gw;
+        return '<option value="'+c.id+'"'+(g.chip===c.id?' selected':'')+(ok?'':' disabled')+'>'+esc(c.label)+(ok?(hint?' (suggested)':''):' (used this half)')+'</option>';}).join('');
+      return '<div class="card mb-20 tp-gw'+(r.warnings.length?' warn':'')+'">'+cardHead('GW'+r.gw+(evn.name&&evn.name!=='Gameweek '+r.gw?' · '+esc(evn.name):'')+
+          (fx.blank?' <span class="badge badge-red" title="Players in this squad with no fixture">'+fx.blank+' blank</span>':'')+
+          (fx.double?' <span class="badge badge-green" title="Players in this squad with two fixtures">'+fx.double+' double</span>':''),
           '<b class="num" title="Projected points this gameweek">'+r.points.toFixed(1)+' pts</b>')+
-        '<div class="tp-row"><span class="dl-sub">Free transfers '+r.ft+' → '+r.ftAfter+' · '+(r.hit?'<span style="color:var(--red)">-'+r.hit+' hit</span>':'no hit')+' · bank '+gbp(r.bank)+' · value '+gbp(r.value)+'</span></div>'+
+        '<div class="tp-row"><span class="dl-sub">Free transfers '+r.ft+' → '+r.ftAfter+' · '+(r.hit?'<span style="color:var(--red)">-'+r.hit+' hit</span>':'no hit')+' · bank '+gbp(r.bank)+' · selling value '+gbp(r.value)+'</span></div>'+
         (trs?'<div class="dl">'+trs+'</div>':'<p class="dl-sub" style="margin:6px 0">No transfers this week.</p>')+
         '<div class="tp-add"><select class="modal-in tp-out" data-gw="'+r.gw+'" aria-label="Player to move on in GW'+r.gw+'">'+outOpts+'</select>'+
           '<span class="tp-in-wrap"><input class="modal-in tp-in" data-gw="'+r.gw+'" type="search" placeholder="Bring in…" aria-label="Search a player to bring in for GW'+r.gw+'" autocomplete="off"><div class="sugg" data-sugg="'+r.gw+'"></div></span></div>'+
@@ -18689,20 +18837,20 @@ async function renderPlanView(host,b,fixtures,bar,stale){
         '</div>';
     }).join('');
     let compare='';
-    if(isPro()&&st.drafts.length>1){
-      const other=st.drafts.find(d=>d.id===(TP_CMP||''))||st.drafts.find(d=>d.id!==active.id);
+    if(V.length>1){
+      const other=V.find(d=>d.id===(TP_CMP||'')&&d.id!==active.id)||V.find(d=>d.id!==active.id);
       const ev2=other?tpEvaluate(other.plan,ctx):null;
-      const opts=st.drafts.filter(d=>d.id!==active.id).map(d=>'<option value="'+esc(d.id)+'"'+(other&&d.id===other.id?' selected':'')+'>'+esc(d.name)+'</option>').join('');
-      compare='<div class="card mb-20">'+cardHead('Compare drafts','<select class="modal-in" id="tp-cmp" aria-label="Draft to compare against">'+opts+'</select>')+
+      const opts=V.filter(d=>d.id!==active.id).map(d=>'<option value="'+esc(d.id)+'"'+(other&&d.id===other.id?' selected':'')+'>'+esc(d.name)+'</option>').join('');
+      compare='<div class="card mb-20">'+cardHead('Compare plans','<select class="modal-in" id="tp-cmp" aria-label="Plan to compare against">'+opts+'</select>')+
         (ev2?'<div class="fdr"><table class="cmp-table"><tr><th class="tm">Gameweek</th><td><b>'+esc(active.name)+'</b></td><td><b>'+esc(other.name)+'</b></td><td>Gap</td></tr>'+
           ev.rows.map((r,i)=>{const o=ev2.rows[i]||{points:0,chip:null};const d=r.points-o.points;
             return '<tr><th class="tm">GW'+r.gw+'</th><td class="num">'+r.points.toFixed(1)+(r.chip?' <span class="dl-sub">'+esc(tpChipLabel(r.chip))+'</span>':'')+'</td><td class="num">'+o.points.toFixed(1)+(o.chip?' <span class="dl-sub">'+esc(tpChipLabel(o.chip))+'</span>':'')+'</td><td class="num" style="color:'+(d>=0?'var(--green)':'var(--red)')+'">'+(d>=0?'+':'')+d.toFixed(1)+'</td></tr>';}).join('')+
           '<tr><th class="tm">Total</th><td class="num"><b>'+ev.total.toFixed(1)+'</b></td><td class="num"><b>'+ev2.total.toFixed(1)+'</b></td><td class="num"><b>'+(ev.total-ev2.total>=0?'+':'')+(ev.total-ev2.total).toFixed(1)+'</b></td></tr>'+
           '<tr><th class="tm">Hits</th><td class="num">'+ev.hits+'</td><td class="num">'+ev2.hits+'</td><td class="num">'+(ev2.hits-ev.hits>=0?'+':'')+(ev2.hits-ev.hits)+'</td></tr>'+
-          '<tr><th class="tm">Value at the end</th><td class="num">'+gbp(ev.finalValue)+'</td><td class="num">'+gbp(ev2.finalValue)+'</td><td class="num">'+gbp(ev.finalValue-ev2.finalValue).replace('£-','-£')+'</td></tr>'+
+          '<tr><th class="tm">Selling value at the end</th><td class="num">'+gbp(ev.finalValue)+'</td><td class="num">'+gbp(ev2.finalValue)+'</td><td class="num">'+gbp(ev.finalValue-ev2.finalValue).replace('£-','-£')+'</td></tr>'+
           '</table></div>':'')+'</div>';
     }
-    host.innerHTML=bar+head+strip+cards+compare;
+    host.innerHTML=bar+head+strip+grid+cards+compare;
     paintStatus();
     window._tpPlan={draft:active.id,total:ev.total,hits:ev.hits,rows:ev.rows.map(r=>({gw:r.gw,points:+r.points.toFixed(1),chip:r.chip,transfers:r.transfers}))};
   };
@@ -18711,7 +18859,7 @@ async function renderPlanView(host,b,fixtures,bar,stale){
     const t=e.target;
     if(t.classList.contains('tp-cap')){const gw=gwOf(t);active.plan.gws[gw]=Object.assign({transfers:[],captain:null,chip:null},active.plan.gws[gw]||{},{captain:+t.value||null});await save();paint();return;}
     if(t.classList.contains('tp-chip')){const gw=gwOf(t);active.plan.gws[gw]=Object.assign({transfers:[],captain:null,chip:null},active.plan.gws[gw]||{},{chip:t.value||null});track('planner_chip',{chip:t.value||'none'});await save();paint();return;}
-    if(t.id==='tp-draft'){const d=st.drafts.find(x=>x.id===t.value);if(d){active=d;TP_DRAFT=d.id;st.active=d.id;tpSaveStore(st);historyPoint();writeUrl();paint();}return;}
+    if(t.id==='tp-draft'){const d=vis().find(x=>x.id===t.value);if(d){active=d;TP_DRAFT=d.id;st.active=d.id;tpSaveStore(st);historyPoint();writeUrl();paint();}return;}
     if(t.id==='tp-cmp'){TP_CMP=t.value;paint();return;}
   });
   host.addEventListener('input',e=>{
@@ -18731,11 +18879,13 @@ async function renderPlanView(host,b,fixtures,bar,stale){
   host.addEventListener('click',async e=>{
     const rm=e.target.closest('[data-rm]');
     if(rm){const [gw,k]=rm.dataset.rm.split(':').map(Number);const g=active.plan.gws[gw];if(g&&g.transfers){g.transfers.splice(k,1);await save();paint();}return;}
-    if(e.target.closest('#tp-reset')){if(!confirm('Reset this draft to the starting squad and no moves?'))return;active.plan={squad:start.squad,bank:start.bank,ft:ftStart,gws:{}};await save();paint();return;}
-    if(e.target.closest('#tp-new')){const name=prompt('Name the new draft','Draft '+(st.drafts.length+1));if(name==null)return;
-      const d=tpNewDraft(name.trim()||('Draft '+(st.drafts.length+1)),{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}});st.drafts.unshift(d);active=d;TP_DRAFT=d.id;st.active=d.id;await save();historyPoint();writeUrl();paint();return;}
-    if(e.target.closest('#tp-rename')){const name=prompt('Rename this draft',active.name);if(name==null||!name.trim())return;active.name=name.trim();await save();paint();return;}
-    if(e.target.closest('#tp-del')){if(st.drafts.length<2||!confirm('Delete the draft “'+active.name+'”?'))return;const gone=active.id;st.drafts=st.drafts.filter(d=>d.id!==gone);active=st.drafts[0];TP_DRAFT=active.id;st.active=active.id;tpSaveStore(st);tpCloudDelete(gone);writeUrl();paint();return;}
+    if(e.target.closest('#tp-reset')){if(!confirm('Reset this plan to the starting squad and no moves?'))return;active.plan={squad:start.squad,bank:start.bank,ft:ftStart,gws:{}};await save();paint();return;}
+    if(e.target.closest('#tp-new')){if(!isPro()&&vis().length>=TP_FREE_DRAFTS)return;
+      const name=prompt('Name the new plan','Plan '+(vis().length+1));if(name==null)return;
+      const d=tpNewDraft(name.trim()||('Plan '+(vis().length+1)),{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}});
+      if(isPro())st.drafts.unshift(d);else st.drafts.splice(vis().length,0,d);active=d;TP_DRAFT=d.id;st.active=d.id;await save();historyPoint();writeUrl();paint();return;}
+    if(e.target.closest('#tp-rename')){const name=prompt('Rename this plan',active.name);if(name==null||!name.trim())return;active.name=name.trim();await save();paint();return;}
+    if(e.target.closest('#tp-del')){if(vis().length<2||!confirm('Delete the plan “'+active.name+'”?'))return;const gone=active.id;st.drafts=st.drafts.filter(d=>d.id!==gone);active=vis()[0];TP_DRAFT=active.id;st.active=active.id;tpSaveStore(st);tpCloudDelete(gone);writeUrl();paint();return;}
   });
   paint();
   track('planner_plan',{source,gws:gws.length,pro:isPro()});
