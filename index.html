@@ -8080,10 +8080,14 @@ function updateLiveActivity(snap){
     else if(snap.playing===0&&snap.toPlay===0&&_laStarted){_laStarted=false;p.end();}
   }catch(_){/* native bridge unavailable */}
 }
+/* The time shown is when the data on screen was fetched from FPL, not when
+   the screen was drawn. A live screen redrawn from cache would otherwise
+   claim a freshness it does not have. */
 function liveStamp(isLive){
-  return '<span class="live-pill'+(isLive?' on':'')+'">'+(isLive
-    ?'<span class="live-dot"></span>Live · auto-updating'
-    :'Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+'</span>';
+  const hm=new Date((typeof LAST_DATA_T!=='undefined'&&LAST_DATA_T)||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  return '<span class="live-pill'+(isLive?' on':'')+'" title="Official FPL live feed, fetched '+hm+'">'+(isLive
+    ?'<span class="live-dot"></span>Live · updated '+hm
+    :'Updated '+hm)+'</span>';
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -20032,13 +20036,269 @@ async function chanLinkTelegram(){
 
 /* Shared live helpers. */
 function statsById(live){const m={};(live.elements||[]).forEach(e=>{m[e.id]=e.stats||{};});return m;}
+/* A team's state for the gameweek. In a double gameweek a team has two
+   fixtures, and the old version let the second overwrite the first: a team
+   whose first match had finished and second was still to come read as
+   "finished", which told the auto-sub logic a player was done when he had
+   another game to play. Started means any fixture has kicked off; finished
+   means every fixture is over. */
 function gwStatusByTeam(b,fixtures){
+  const m={},T=teamGwFixtures(fixtures,b&&b.cur&&b.cur.id);
+  Object.keys(T).forEach(k=>{const r=T[k];m[k]={started:r.started>0,finished:r.over===r.n};});
+  return m;
+}
+/* ═══ LIVE MATCHDAY MATHS ═══════════════════════════════════════════
+   Pure, and tested in dev/test-live.mjs. Every live total on the site
+   (pitch, live rank, auto-subs, leagues, head-to-head) goes through these,
+   so the same squad reads the same number on every screen.
+
+   teamGwFixtures: fixtures per team this gameweek, how many have started and
+   how many are over. A team with NO fixture is absent from the map: its
+   players are done before the gameweek starts (a blank). */
+function teamGwFixtures(fixtures,gw){
   const m={};
-  fixtures.filter(f=>f.event===b.cur.id).forEach(f=>{
-    m[f.team_h]={started:!!f.started,finished:fixtureOver(f)};
-    m[f.team_a]={started:!!f.started,finished:fixtureOver(f)};
+  (fixtures||[]).forEach(f=>{
+    if(!f||f.event!==gw)return;
+    [f.team_h,f.team_a].forEach(t=>{
+      const r=m[t]||(m[t]={n:0,started:0,over:0});
+      r.n++;if(f.started)r.started++;if(fixtureOver(f))r.over++;
+    });
   });
   return m;
+}
+/* Has this player's gameweek finished? True once every fixture of his team
+   is over, and true from the start for a team with no fixture at all. */
+function playerGwDone(teamState,teamId){
+  const r=teamState&&teamState[teamId];
+  return !r||r.over>=r.n;
+}
+/* ── Projected auto-subs ───────────────────────────────────────────
+   FPL makes the substitutions after the gameweek. Until then the picks
+   still show the lineup as submitted, so a starter who did not play counts
+   nought and the bench player who will replace him counts nothing either.
+   This projects what FPL will do, by FPL's own rules:
+
+   1. A starter is replaced only once he cannot play: 0 minutes and his
+      team's gameweek is over (or his team has no fixture).
+   2. The bench is tried in order. The bench goalkeeper only replaces the
+      goalkeeper, and an outfield player only replaces an outfield player.
+   3. A bench player who is done with 0 minutes is skipped.
+   4. The lineup must keep at least 3 defenders and 1 forward. A bench
+      player who would break that is skipped and the next one is tried.
+   5. A bench player whose match is still to come and who has not played
+      yet is RESERVED for the swap and reported as pending. He only counts
+      once he plays. This is why a later starter cannot jump the queue.
+   6. If the captain cannot play, the vice-captain takes the armband
+      (x2, or x3 under a Triple Captain) once he has played. If the vice
+      has not played yet, the swap is pending.
+   Not projected: Bench Boost (everyone counts already) and any week FPL
+   has already ruled on (automatic_subs is filled in), where applyAutoSubs
+   handles what FPL did.
+
+   ctx: {type(id) 1-4, mins(id) minutes so far or null, done(id) bool}.
+   Returns the picks with multipliers and positions as FPL will leave them,
+   plus subs, pending and capSwap for the screens to explain. */
+function projectAutoSubs(picks,ctx){
+  const src=(picks&&Array.isArray(picks.picks))?picks.picks:[];
+  const L=src.map(p=>Object.assign({},p));
+  const res={picks:Object.assign({},picks||{},{picks:L}),subs:[],pending:[],capSwap:null};
+  if(!L.length||!ctx)return res;
+  if(picks.active_chip==='bboost')return res;
+  if(Array.isArray(picks.automatic_subs)&&picks.automatic_subs.length)return res;
+  L.forEach(p=>{if(typeof p.multiplier!=='number')p.multiplier=p.position<=11?1:0;});
+  const type=p=>ctx.type(p.element);
+  const played=p=>(Number(ctx.mins(p.element))||0)>0;
+  const done=p=>!!ctx.done(p.element);
+  const absent=p=>!played(p)&&done(p);
+  const byPos=(a,c)=>a.position-c.position;
+  const xi=L.filter(p=>p.position<=11).sort(byPos);
+  const bench=L.filter(p=>p.position>11).sort(byPos);
+  /* Captaincy first: it does not depend on who comes off the bench. */
+  const cap=xi.find(p=>p.is_captain),vice=xi.find(p=>p.is_vice_captain);
+  if(cap&&absent(cap)){
+    const cm=cap.multiplier>1?cap.multiplier:(picks.active_chip==='3xc'?3:2);
+    if(vice&&vice!==cap&&played(vice)){
+      vice.multiplier=cm;cap.multiplier=1;
+      res.capSwap={from:cap.element,to:vice.element,mult:cm,pending:false};
+    }else if(vice&&vice!==cap&&!done(vice)){
+      res.capSwap={from:cap.element,to:vice.element,mult:cm,pending:true};
+    }
+  }
+  const lineup=xi.slice();
+  const count=t=>lineup.filter(p=>type(p)===t).length;
+  const used=new Set();
+  xi.forEach(s=>{
+    if(!absent(s))return;
+    const gk=type(s)===1;
+    for(const b of bench){
+      if(used.has(b))continue;
+      if(gk!==(type(b)===1))continue;
+      if(absent(b))continue;
+      if(!gk){
+        const d=count(2)-(type(s)===2?1:0)+(type(b)===2?1:0);
+        const f=count(4)-(type(s)===4?1:0)+(type(b)===4?1:0);
+        if(d<3||f<1)continue;
+      }
+      used.add(b);
+      if(!played(b)){res.pending.push({out:s.element,in:b.element});break;}
+      s.multiplier=0;b.multiplier=1;
+      const op=s.position;s.position=b.position;b.position=op;
+      lineup[lineup.indexOf(s)]=b;
+      res.subs.push({out:s.element,in:b.element});
+      break;
+    }
+  });
+  res.picks.autoSubsProjected=res.subs.length;
+  return res;
+}
+/* The live gameweek total for one squad: every counting pick's points
+   plus any provisional bonus, times the multiplier, less the transfer hit.
+   ptsOf(id) is the live total_points (null when the feed has no row);
+   provOf(id) the provisional bonus not yet in total_points. */
+function liveSquadTotal(list,ptsOf,provOf,hit){
+  let raw=0,prov=0,known=0,counting=0;
+  (list||[]).forEach(p=>{
+    const m=typeof p.multiplier==='number'?p.multiplier:(p.position<=11?1:0);
+    if(m<=0)return;
+    counting++;
+    const v=ptsOf(p.element);
+    if(v!=null){known++;raw+=v*m;}
+    prov+=(Number(provOf&&provOf(p.element))||0)*m;
+  });
+  const h=Number(hit)||0;
+  return {total:raw+prov-h,raw,prov,hit:h,known,counting};
+}
+/* Inverse of the standard normal CDF (Acklam's rational approximation,
+   relative error under 1.2e-9). */
+function normInv(p){
+  if(!(p>0&&p<1))return p<=0?-Infinity:Infinity;
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const lo=0.02425,hi=1-lo;let q,r;
+  if(p<lo){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>hi){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  q=p-0.5;r=q*q;
+  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+/* ── Estimated live overall rank ───────────────────────────────────
+   FPL publishes overall rank only when a gameweek is scored, and no public
+   endpoint lists every manager's live score. So this is an ESTIMATE, and
+   every screen that shows it says so.
+
+   The method: treat season totals as normal. Your rank after the last
+   scored gameweek fixes where you sit in that curve (z). The spread comes
+   from the same two facts, your total against the field's mean total,
+   and falls back to 14 points per gameweek played when you sit too close
+   to the middle for that to be stable. Then the gameweek moves you by your
+   live points less the field's, in units of that spread.
+
+   At equal points you keep your rank. More points than the field moves you
+   up, fewer moves you down, and the move is bigger near the middle of the
+   field, where managers are packed closest. Returns null when there is no
+   previous rank to start from (gameweek 1, or a team that joined late). */
+function estLiveRank(o){
+  if(!o)return null;
+  const N=Number(o.players),R=Number(o.prevRank),k=Number(o.gwsDone);
+  if(!(N>1)||!(R>=1)||!(k>=1))return null;
+  const p=Math.min(1-1e-9,Math.max(1e-9,(Math.min(R,N)-0.5)/N));
+  const z=normInv(1-p);
+  const fb=Math.max(8,14*Math.sqrt(k));
+  let sd=Math.abs(z)>=0.25?(Number(o.prevTotal)-Number(o.fieldMean))/z:NaN;
+  const fallback=!(sd>=fb/4&&sd<=fb*4);
+  if(fallback)sd=fb;
+  const swing=(Number(o.myGw)||0)-(Number(o.fieldGw)||0);
+  const z2=z+swing/sd;
+  const rank=Math.max(1,Math.min(N,Math.round(N*(1-normCdf(z2)))));
+  return {rank,move:R-rank,sd,fallback,swing};
+}
+/* The field's average gameweek score so far. FPL's own average once it
+   publishes one; until then an estimate from overall ownership: owners of
+   a player bank his points when he starts (about 11 of every 15 squad
+   places), and the most-captained player is counted a second time for
+   those owners. */
+function fieldGwEstimate(els,ptsOf,provOf,capId,fplAvg){
+  if(Number(fplAvg)>0)return {value:Number(fplAvg),source:'fpl'};
+  let v=0;
+  (els||[]).forEach(e=>{
+    const pts=ptsOf(e.id);if(!pts&&!(provOf&&provOf(e.id)))return;
+    const o=(parseFloat(e.selected_by_percent)||0)/100;
+    const all=(Number(pts)||0)+(Number(provOf&&provOf(e.id))||0);
+    v+=o*(11/15)*all+(e.id===capId?o*all:0);
+  });
+  return {value:Math.round(v*10)/10,source:'estimate'};
+}
+/* ── Who is hurting my rank ────────────────────────────────────────
+   A player moves your rank by the gap between what he is worth to you and
+   what he is worth to the field: (your multiplier minus the field's
+   effective ownership) times his points. A 60%-owned player on 10 points
+   costs a non-owner 6 against the field, and gains an owner 4. A
+   captain at 140% field EO on 10 points costs even his owner 6 if they
+   did not captain him. Rows with a zero impact are dropped. */
+function rankImpact(rows){
+  return (rows||[]).map(r=>{
+    const impact=Math.round(((Number(r.mine)||0)-(Number(r.field)||0))*(Number(r.pts)||0)*10)/10;
+    return Object.assign({},r,{impact});
+  }).filter(r=>r.impact!==0);
+}
+/* Field effective ownership estimate from overall ownership, on the same
+   basis as fieldGwEstimate so the two add up. */
+function fieldEoEst(el,capId){
+  const o=(parseFloat(el&&el.selected_by_percent)||0)/100;
+  return o*(11/15)+((el&&el.id===capId)?o:0);
+}
+/* ── Head-to-head swing ────────────────────────────────────────────
+   Players both managers field at the same multiplier cancel out. What is
+   left decides the match: per player, his points times (your multiplier
+   minus theirs). mine and theirs are maps of element id to multiplier for
+   the COUNTING picks after auto-subs. Rows come back largest swing first,
+   including players yet to score, so "still to come" is visible. */
+function h2hSwing(mine,theirs,ptsOf){
+  const ids=new Set(Object.keys(mine||{}).concat(Object.keys(theirs||{})));
+  const rows=[];
+  ids.forEach(k=>{
+    const a=Number((mine||{})[k])||0,c=Number((theirs||{})[k])||0;
+    if(a===c)return;
+    const pts=Number(ptsOf(Number(k)))||0;
+    rows.push({id:Number(k),mine:a,theirs:c,pts,net:(a-c)*pts});
+  });
+  rows.sort((x,y)=>Math.abs(y.net)-Math.abs(x.net)||Math.abs(y.mine-y.theirs)-Math.abs(x.mine-x.theirs)||x.id-y.id);
+  return rows;
+}
+/* The live feed with provisional bonus folded into each player's
+   total_points, so every surface that reads the feed (league tiles,
+   rival cards) shows the same number as the pitch. Pure: returns a new
+   object and leaves the cached feed alone. */
+function liveWithProv(live,prov){
+  if(!live||!prov)return live;
+  const keys=Object.keys(prov).filter(k=>prov[k]);
+  if(!keys.length)return live;
+  const add=e=>{
+    const v=prov[e&&e.id];
+    if(!v||!e||!e.stats)return e;
+    return Object.assign({},e,{stats:Object.assign({},e.stats,{total_points:(Number(e.stats.total_points)||0)+v,prov_bonus:v})});
+  };
+  const els=live.elements;
+  if(Array.isArray(els))return Object.assign({},live,{elements:els.map(add)});
+  if(els&&typeof els==='object'){const o={};Object.keys(els).forEach(k=>{o[k]=add(Object.assign({id:Number(k)},els[k]));});return Object.assign({},live,{elements:o});}
+  return live;
+}
+/* One squad's live picture, as every live screen needs it: projected
+   auto-subs, provisional bonus and the hit applied. Reads the shared
+   helpers above so pitch, live rank and auto-subs agree to the point. */
+function liveSquad(b,fixtures,picks,live){
+  const st=statsById(live);
+  const T=teamGwFixtures(fixtures,b.cur.id);
+  const ctx={type:id=>(b.els[id]||{}).element_type,
+    mins:id=>(st[id]||{}).minutes,
+    done:id=>playerGwDone(T,(b.els[id]||{}).team)};
+  const pb=provBonusPts(b,st,fixtures,picks);
+  const P=projectAutoSubs(applyAutoSubs(picks),ctx);
+  const hit=((picks&&picks.entry_history)||{}).event_transfers_cost||0;
+  const tot=liveSquadTotal(P.picks.picks,id=>st[id]?(st[id].total_points||0):null,id=>pb.prov[id]||0,hit);
+  const before=liveSquadTotal(picks.picks,id=>st[id]?(st[id].total_points||0):null,id=>pb.prov[id]||0,hit);
+  return {st,T,ctx,prov:pb.prov,P,tot,subGain:tot.total-before.total};
 }
 function teamGamesPlayed(fixtures){
   const m={};fixtures.forEach(f=>{if(f.finished){m[f.team_h]=(m[f.team_h]||0)+1;m[f.team_a]=(m[f.team_a]||0)+1;}});return m;
@@ -20233,16 +20493,18 @@ function gwAnchor(events,fixtures){
 const LV_VIEWS=[
   {id:'pitch',label:'Pitch',tier:'free',fn:'hydrateLivePitch',
    desc:'Your squad on the pitch. Live points, provisional bonus and defensive contributions ticking up as the matches happen.'},
-  {id:'rank',label:'Percentile',tier:'free',fn:'hydrateLiveRank',
-   desc:'Your live score and an estimated percentile against the field, updating through the matchday. An estimate. A true live rank needs the full FPL population.'},
+  {id:'rank',label:'Live rank',tier:'free',fn:'hydrateLiveRank',
+   desc:'Your live score with auto-subs, provisional bonus and your hit, plus an estimated live overall rank. FPL publishes the real rank once the gameweek is scored.'},
   {id:'bonus',label:'Bonus',tier:'free',needs:['bps'],fn:'hydrateBonus',
    desc:'The provisional 3-2-1 projected from live BPS, before the FPL API confirms it.'},
   {id:'defcon',label:'Your DEFCON',tier:'paid',needs:['defcon'],fn:'hydrateDcwatch',
    desc:'Your outfield starters against the defensive-contribution threshold. Who has banked the +2, and who is close.'},
-  {id:'threats',label:'Rank threats',tier:'paid',needs:['defcon'],fn:'hydrateDefcon',
-   desc:'High-owned players you do not own who are scoring now, ranked by the damage to your rank. Nothing to do with defensive contributions, despite where it sits.'},
-  {id:'autosubs',label:'Auto-subs',tier:'paid',needs:['autosubs'],fn:'hydrateAutosubs',
-   desc:'Which bench players are projected to come on, and the points swing when they do.'}
+  {id:'threats',label:'Hurting my rank',tier:'paid',needs:['defcon'],fn:'hydrateDefcon',
+   desc:'Every player moving your rank right now, against the field: who is costing you and who is carrying you. Nothing to do with defensive contributions, despite where it sits.'},
+  /* Free since the Phase 2 roadmap: auto-subs are part of your live score,
+     and a live score that is wrong unless you pay is not a free live score. */
+  {id:'autosubs',label:'Auto-subs',tier:'free',needs:['autosubs'],fn:'hydrateAutosubs',
+   desc:'Which bench players come on when a starter does not play, by FPL\u2019s rules, and the points they add. Projected until FPL confirms them.'}
 ];
 const LV_HYDRATE={pitch:(h)=>hydrateLivePitch(h),rank:(h)=>hydrateLiveRank(h),bonus:(h)=>hydrateBonus(h),
   defcon:(h)=>hydrateDcwatch(h),threats:(h)=>hydrateDefcon(h),autosubs:(h)=>hydrateAutosubs(h)};
@@ -20459,7 +20721,12 @@ async function hydrateLivePitch(host){
   const pitch=pitchWrap(
     row(byType(1))+row(byType(2))+row(byType(3))+row(byType(4))+
     '<div class="bench">'+bench.map(cell).join('')+'</div>');
-  const liveTotal=starters.reduce((s2,p)=>s2+(st[p.element]&&st[p.element].total_points||0)*(p.multiplier||1),0)+pb.extra;
+  /* The same total the live rank screen shows: projected auto-subs, the
+     vice-captain rule, provisional bonus and the hit, from liveSquad. */
+  const LS=liveSquad(b,fixtures,picks,live);
+  const liveTotal=LS.tot.total;
+  const ptsNote=[pb.extra>0?'incl. +'+pb.extra+' bonus':'',LS.subGain?(LS.subGain>0?'+':'')+LS.subGain+' auto-subs':'',
+    LS.tot.hit?'−'+LS.tot.hit+' hit':''].filter(Boolean).join(', ');
   window._livePitch={gw:b.cur.id,total:liveTotal,chip:picks.active_chip||null,final:playing===0&&toPlay===0,
     rows:[1,2,3,4].map(t=>byType(t).map(p=>shot[p.element])),bench:bench.map(p=>shot[p.element])};
   markLive(playing>0);
@@ -20471,7 +20738,7 @@ async function hydrateLivePitch(host){
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
       '<span class="dl-sub" style="margin:0">Gameweek '+b.cur.id+'</span>'+liveStamp(playing>0)+'</div>'+
     '<div class="lv-strip mb-14">'+
-      sCell(liveTotal,'GW points',pb.extra>0?'incl. +'+pb.extra+' bonus':'')+
+      sCell(liveTotal,'GW points',ptsNote)+
       sCell(playing,'Playing',toPlay+' to play')+
       (hasDc?sCell(dcBanked,'DefCon +2',''):'')+
       sCell(done+'/11','Finished','')+
@@ -20482,7 +20749,7 @@ async function hydrateLivePitch(host){
         svg(ICON.arrows,'width="14" height="14"')+' Save image</button></div>'+
       pitch+
       '<div class="dl-sub" style="margin-top:10px">Tap a player to see the points, line by line. '+
-      'Points include the captain multiplier and any provisional bonus. Dimmed players are still to play. A green ring means in play now.</div></div>';
+      'Points include the captain multiplier and any provisional bonus. The total also counts projected auto-subs and your hit. Dimmed players are still to play. A green ring means in play now.</div></div>';
   host.querySelectorAll('[data-lp]').forEach(btn=>btn.addEventListener('click',()=>openLpDrawer(btn.dataset.lp,btn)));
 }
 
@@ -20490,20 +20757,54 @@ async function hydrateLiveRank(host){
   const mid=getMid();
   if(!mid){host.innerHTML=linkBox();return;}
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
-  const [picks,live]=await Promise.all([loadPicks(mid,b.cur.id),loadLive(b.cur.id)]);
-  const st=statsById(live);
+  const [picks,live,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadLive(b.cur.id),loadHistory(mid).catch(()=>null)]);
+  const LS=liveSquad(b,fixtures,picks,live);
+  const st=LS.st;
   const status=gwStatusByTeam(b,fixtures);
-  const xi=picks.picks.filter(p=>p.position<=11);
-  let toPlay=0,playing=0,done=0,points=0;
+  const xi=LS.P.picks.picks.filter(p=>p.multiplier>0);
+  let toPlay=0,playing=0,done=0;
   xi.forEach(p=>{
     const el=b.els[p.element]||{};const ts=status[el.team]||{};
-    const s=st[p.element]||{};
-    points+=(s.total_points||0)*(p.multiplier||1);
-    if(ts.finished)done++;else if(ts.started)playing++;else toPlay++;
+    if(ts.finished||!status[el.team])done++;else if(ts.started)playing++;else toPlay++;
   });
-  const pb=provBonusPts(b,st,fixtures,picks);
-  points+=pb.extra;
+  const points=LS.tot.total;
   markLive(playing>0);
+  /* ── Live overall rank: an estimate, and labelled as one ── */
+  const gw=b.cur.id;
+  const H=(hist&&hist.current)||[];
+  const prev=H.filter(h=>h&&h.event<gw&&h.overall_rank>0).sort((x,y)=>y.event-x.event)[0]||null;
+  const hNow=H.find(h=>h&&h.event===gw)||null;
+  const official=!!(b.cur.finished&&hNow&&hNow.overall_rank>0);
+  const fieldMean=(b.events||[]).filter(e=>e.id<gw).reduce((t,e)=>t+(e.average_entry_score||0),0);
+  const capId=b.cur.most_captained;
+  const field=fieldGwEstimate(b.elements,id=>st[id]?(st[id].total_points||0):0,id=>LS.prov[id]||0,capId,b.cur.average_entry_score);
+  const est=(!official&&prev)?estLiveRank({players:(b.raw&&b.raw.total_players)||0,prevRank:prev.overall_rank,prevTotal:prev.total_points,
+    fieldMean,gwsDone:H.filter(h=>h&&h.event<gw).length,myGw:points,fieldGw:field.value}):null;
+  const rankKpi=official
+    ? kpi('Overall rank',fmtNum(hNow.overall_rank),'FPL, after GW'+gw+' was scored','var(--green)')
+    : est
+      ? kpi('Live rank (est.)',fmtNum(est.rank),
+          (est.move>0?'▲ ':est.move<0?'▼ ':'')+fmtNum(Math.abs(est.move))+' since GW'+prev.event+' ('+fmtNum(prev.overall_rank)+')',
+          est.move>=0?'var(--green)':'var(--red)')
+      : null;
+  const subBits=[];
+  if(LS.tot.prov>0)subBits.push('+'+LS.tot.prov+' provisional bonus');
+  if(LS.subGain)subBits.push((LS.subGain>0?'+':'')+LS.subGain+' projected auto-subs');
+  if(LS.tot.hit)subBits.push('−'+LS.tot.hit+' hit');
+  const fetched=new Date(LAST_DATA_T||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const howCard='<div class="card mb-20"><div class="card-title">How these numbers are built</div>'+
+    '<div class="dl">'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left">Points scored by your counting players</span><span class="dl-col mono">'+LS.tot.raw+'</span></div>'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left">Provisional bonus <span class="dl-sub" style="display:inline">(est., from live BPS)</span></span><span class="dl-col mono">'+(LS.tot.prov?'+'+LS.tot.prov:'0')+'</span></div>'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left">Of which projected auto-subs <span class="dl-sub" style="display:inline">(est.)</span></span><span class="dl-col mono">'+(LS.subGain>0?'+':'')+LS.subGain+'</span></div>'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left">Transfer hit</span><span class="dl-col mono">'+(LS.tot.hit?'−'+LS.tot.hit:'0')+'</span></div>'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left"><b>Live gameweek total</b></span><span class="dl-col mono"><b>'+points+'</b></span></div>'+
+      '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left">Field average this gameweek '+(field.source==='fpl'?'<span class="dl-sub" style="display:inline">(FPL)</span>':'<span class="dl-sub" style="display:inline">(est., from ownership)</span>')+'</span><span class="dl-col mono">'+field.value+'</span></div>'+
+    '</div>'+
+    '<p class="dl-sub" style="margin:10px 0 0">Source: the official FPL live feed and your picks, fetched '+fetched+'. '+
+      'FPL publishes overall rank only after a gameweek is scored, so the live rank is an estimate: it starts from your GW'+(prev?prev.event:'')+
+      ' rank and moves you by your points against the field'+(est&&est.fallback?', using a typical spread because you sit near the middle of the field':'')+'. '+
+      'Auto-subs follow FPL\u2019s rules and are confirmed when the gameweek ends.</p></div>';
   const avg=b.cur.average_entry_score||0;
   const diff=points-avg;
   /* GW percentile estimate: manager GW scores are roughly normal around
@@ -20531,17 +20832,18 @@ async function hydrateLiveRank(host){
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
       '<span class="dl-sub" style="margin:0">Gameweek '+b.cur.id+'</span>'+liveStamp(playing>0)+'</div>'+
     '<div class="grid g-4 mb-20">'+
-      kpi('Live GW Points',points,(pb.extra>0?'incl. +'+pb.extra+' provisional bonus':'GW'+b.cur.id+' so far'),'var(--green)')+
-      kpi('vs Average',(diff>=0?'+':'')+diff,'Avg '+(avg||'–'),diff>=0?'var(--green)':'var(--red)')+
+      kpi('Live GW Points',points,(subBits.length?'incl. '+subBits.join(', '):'GW'+b.cur.id+' so far'),'var(--green)')+
+      (rankKpi||kpi('vs Average',(diff>=0?'+':'')+diff,'Avg '+(avg||'–'),diff>=0?'var(--green)':'var(--red)'))+
       (pctile!=null
         ?kpi('GW percentile','~top '+Math.max(1,Math.min(99,pctile))+'%','estimate, all managers',diff>=0?'var(--green)':'var(--red)')
         :kpi('Still to Play',toPlay,playing+' playing now','var(--blue)'))+
-      kpi('Completed',done+'/11','of your XI · '+toPlay+' to play','var(--purple)')+
+      kpi('Completed',done+'/'+xi.length,'counting players · '+toPlay+' to play','var(--purple)')+
     '</div>'+
+    howCard+
     whatIfCard+
     liveOddsCard(b,fixtures)+
     '<div class="card"><div class="ge-state">'+svg(ICON.pulse)+
-      '<b>Live through the matchday</b><p>Your points update as matches play out. The percentile is a statistical estimate (a normal approximation around the gameweek average, sd ≈ 18). A true live rank requires the full FPL population, which no public API exposes. This tracks your score, players left, and your margin over the average.</p></div></div>';
+      '<b>Live through the matchday</b><p>Your points update every 45 seconds while matches play. The live rank and the gameweek percentile are estimates (normal approximations, the percentile with a spread of about 18 points). FPL does not publish every manager\u2019s live score, so no site can give an exact live rank. Your official rank arrives when FPL scores the gameweek.</p></div></div>';
 }
 
 /* Live win-probability card for the current gameweek's fixtures. */
@@ -20702,29 +21004,49 @@ async function hydrateDcwatch(host){
 async function hydrateDefcon(host){
   const mid=getMid();
   if(!mid){host.innerHTML=linkBox();return;}
-  const b=await boot();
+  const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   /* A threat that is out-scoring its underlying chances is a different
      problem from one that is not: the first tends to stop, and chasing it
      costs a transfer for nothing. */
   const hIdx=histPriorIndex(await loadArchive().catch(()=>null));
   const [picks,live]=await Promise.all([loadPicks(mid,b.cur.id),loadLive(b.cur.id)]);
-  const owned=new Set(picks.picks.map(p=>p.element));
-  const st=statsById(live);
-  const threats=b.elements
-    .filter(e=>!owned.has(e.id)&&(st[e.id]&&st[e.id].total_points>0))
-    .map(e=>({e,pts:st[e.id].total_points,own:parseFloat(e.selected_by_percent)||0}))
-    .sort((a,c)=>(c.pts*c.own)-(a.pts*a.own))
-    .slice(0,12);
-  if(!threats.length){host.innerHTML=stateBox('shield','No threats yet','Once matches kick off, high-owned players you don’t have who are scoring will appear here, ranked by the damage to your rank.');return;}
-  const rows=threats.map(t=>{
-    const sh=histShape(hIdx,t.e.code);
+  const LS=liveSquad(b,fixtures,picks,live);
+  const st=LS.st;
+  const myMult={};LS.P.picks.picks.forEach(p=>{if(p.multiplier>0)myMult[p.element]=p.multiplier;});
+  const capId=b.cur.most_captained;
+  const ptsOf=id=>(st[id]?(st[id].total_points||0):0)+(LS.prov[id]||0);
+  const rows=rankImpact(b.elements.filter(e=>ptsOf(e.id)!==0||myMult[e.id])
+    .map(e=>({id:e.id,e,pts:ptsOf(e.id),mine:myMult[e.id]||0,field:fieldEoEst(e,capId)})));
+  const hurting=rows.filter(r=>r.impact<0).sort((x,y)=>x.impact-y.impact).slice(0,12);
+  const helping=rows.filter(r=>r.impact>0).sort((x,y)=>y.impact-x.impact).slice(0,8);
+  markLive(window._gwLive);
+  if(!rows.length){host.innerHTML=stateBox('shield','Nothing moving yet','Once matches kick off, every player moving your rank appears here: who is costing you against the field, and who is carrying you.');return;}
+  const net=Math.round(rows.reduce((t,r)=>t+r.impact,0)*10)/10;
+  const row=r=>{
+    const sh=histShape(hIdx,r.e.code);
+    const eo=Math.round(r.field*100);
     return '<div class="dl-row">'+
-    '<span class="dl-grow"><span class="dl-nm">'+esc(t.e.web_name)+'</span>'+
-    '<span class="dl-sub">'+teamShort(b,t.e.team)+' · '+posShort(b,t.e.element_type)+' · owned by '+t.e.selected_by_percent+'%'+
-      (sh?' '+histRegressChip(sh):'')+'</span></span>'+
-    '<span class="dl-col neg">'+t.pts+' pts</span></div>';}).join('');
-  host.innerHTML='<div class="card"><div class="card-title">Threats to your rank: owned players you’re missing</div>'+
-    '<div class="dl"><div class="dl-row head"><span class="dl-grow">Player · ownership</span><span class="dl-col">Live</span></div>'+rows+'</div></div>';
+      '<span class="dl-grow" style="display:block;text-align:left"><span class="dl-nm">'+esc(r.e.web_name)+(r.mine?' <span class="badge badge-green">'+(r.mine>1?'C ×'+r.mine:'yours')+'</span>':'')+'</span>'+
+      '<span class="dl-sub" style="white-space:normal">'+teamShort(b,r.e.team)+' · '+posShort(b,r.e.element_type)+' · '+r.pts+' pts · EO ~'+eo+'%'+
+        (sh?' '+histRegressChip(sh):'')+'</span></span>'+
+      '<span class="dl-col mono '+(r.impact<0?'neg':'pos')+'">'+(r.impact>0?'+':'')+r.impact+'</span></div>';};
+  const list=(arr,empty)=>arr.length?arr.map(row).join(''):'<div class="dl-row"><span class="dl-sub">'+empty+'</span></div>';
+  host.innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
+      '<span class="dl-sub" style="margin:0">Gameweek '+b.cur.id+' · against the field</span>'+liveStamp(window._gwLive)+'</div>'+
+    '<div class="grid g-4 mb-20">'+
+      kpi('Net vs field (est.)',(net>0?'+':'')+net,'points, all players',net>=0?'var(--green)':'var(--red)')+
+      kpi('Hurting you',hurting.length,hurting.length?esc(hurting[0].e.web_name)+' '+hurting[0].impact:'none yet','var(--red)')+
+      kpi('Carrying you',helping.length,helping.length?esc(helping[0].e.web_name)+' +'+helping[0].impact:'none yet','var(--green)')+
+    '</div>'+
+    '<div class="card mb-20"><div class="card-title">Who is hurting your rank</div>'+
+      '<div class="dl"><div class="dl-row head"><span class="dl-grow">Player · live points · field EO</span><span class="dl-col">Rank effect</span></div>'+
+      list(hurting,'Nobody is costing you against the field yet.')+'</div></div>'+
+    '<div class="card"><div class="card-title">Who is carrying you</div>'+
+      '<div class="dl">'+list(helping,'None of your players is ahead of the field yet.')+'</div>'+
+      '<p class="dl-sub" style="margin:10px 0 0">Rank effect = (your multiplier − field effective ownership) × live points, including provisional bonus and projected auto-subs. '+
+      'Field EO is an estimate from overall ownership: owners field a player about 11 times in 15, and the most-captained player counts twice for his owners. '+
+      'FPL does not publish live captaincy for every player, so this is a guide to direction and size, not an exact figure. Source: official FPL live feed.</p></div>';
 }
 
 /* ── Auto-Sub Tracker: projected substitutions ─────────── */
@@ -20733,40 +21055,39 @@ async function hydrateAutosubs(host){
   if(!mid){host.innerHTML=linkBox();return;}
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   const [picks,live]=await Promise.all([loadPicks(mid,b.cur.id),loadLive(b.cur.id)]);
-  const st=statsById(live);
-  const status=gwStatusByTeam(b,fixtures);
-  const played=p=>{const s=st[p.element]||{};return (s.minutes||0)>0;};
-  const blanked=p=>{const el=b.els[p.element]||{};const ts=status[el.team]||{};return ts.finished&&!played(p);};
-  const starters=picks.picks.filter(p=>p.position<=11);
-  const bench=picks.picks.filter(p=>p.position>11).sort((a,c)=>a.position-c.position);
-  const typeOf=p=>(b.els[p.element]||{}).element_type;
-  let def=starters.filter(p=>played(p)&&typeOf(p)===2).length;
-  let fwd=starters.filter(p=>played(p)&&typeOf(p)===4).length;
-  const subs=[];const usedBench=new Set();
-  starters.filter(blanked).forEach(out=>{
-    const isGk=typeOf(out)===1;
-    const cand=bench.find(bp=>!usedBench.has(bp.position)&&played(bp)&&
-      (isGk?typeOf(bp)===1:typeOf(bp)!==1));
-    if(!cand)return;
-    if(!isGk){ // keep min 3 DEF / 1 FWD
-      const t=typeOf(cand);
-      const newDef=def+(t===2?1:0)-(typeOf(out)===2?1:0);
-      const newFwd=fwd+(t===4?1:0)-(typeOf(out)===4?1:0);
-      if(newDef<3||newFwd<1)return;
-      def=newDef;fwd=newFwd;
-    }
-    usedBench.add(cand.position);
-    subs.push({out,in:cand,gain:(st[cand.element]||{}).total_points||0});
-  });
-  const rows=subs.length?subs.map(s=>'<div class="dl-row">'+
-    '<span class="dl-grow"><span class="dl-nm">'+esc((b.els[s.out.element]||{}).web_name)+' → '+esc((b.els[s.in.element]||{}).web_name)+'</span>'+
-    '<span class="dl-sub">'+posShort(b,typeOf(s.out))+' out · '+posShort(b,typeOf(s.in))+' in</span></span>'+
-    '<span class="dl-col pos">+'+s.gain+'</span></div>').join('')
-    :'<div class="dl-row"><span class="dl-sub">No auto-subs projected: every starter has played or is yet to play.</span></div>';
-  host.innerHTML='<div class="card"><div class="card-title">Projected auto-subs '+
-    (subs.length?'<span class="badge badge-green">+'+subs.reduce((a,s)=>a+s.gain,0)+' pts</span>':'')+'</div>'+
-    '<div class="dl">'+rows+'</div>'+
-    '<div class="dl-sub" style="margin-top:10px">A projection following FPL’s substitution rules. Final auto-subs are confirmed when the gameweek ends.</div></div>';
+  const LS=liveSquad(b,fixtures,picks,live);
+  const st=LS.st,nm=id=>esc((b.els[id]||{}).web_name||('#'+id)),ty=id=>posShort(b,(b.els[id]||{}).element_type);
+  const pts=id=>(st[id]?(st[id].total_points||0):0)+(LS.prov[id]||0);
+  const ruled=Array.isArray(picks.automatic_subs)&&picks.automatic_subs.length;
+  markLive(window._gwLive);
+  if(picks.active_chip==='bboost'){
+    host.innerHTML='<div class="card"><div class="ge-state">'+svg(ICON.arrows)+'<b>Bench Boost is on</b><p>All fifteen players count this gameweek, so there are no auto-subs to make.</p></div></div>';
+    return;
+  }
+  const rows=[];
+  if(ruled)picks.automatic_subs.forEach(x=>rows.push({out:x.element_out,in:x.element_in,tag:'Confirmed by FPL',cls:'badge-grey',gain:pts(x.element_in)}));
+  LS.P.subs.forEach(x=>rows.push({out:x.out,in:x.in,tag:'Projected',cls:'badge-green',gain:pts(x.in)}));
+  LS.P.pending.forEach(x=>rows.push({out:x.out,in:x.in,tag:'Waiting on '+nm(x.in),cls:'badge-amber',gain:null}));
+  const cs=LS.P.capSwap;
+  const capRow=cs?'<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left"><span class="dl-nm" style="white-space:normal">Armband: '+nm(cs.from)+' → '+nm(cs.to)+'</span>'+
+      '<span class="dl-sub" style="white-space:normal">Your captain did not play, so the vice-captain counts ×'+cs.mult+(cs.pending?' once he plays':'')+'</span></span>'+
+      '<span class="badge '+(cs.pending?'badge-amber':'badge-green')+'">'+(cs.pending?'Pending':'Projected')+'</span></div>':'';
+  const body=rows.length||capRow
+    ? rows.map(r=>'<div class="dl-row">'+
+        '<span class="dl-grow" style="display:block;text-align:left"><span class="dl-nm">'+nm(r.out)+' → '+nm(r.in)+'</span>'+
+        '<span class="dl-sub" style="white-space:normal">'+ty(r.out)+' out · '+ty(r.in)+' in · <span class="badge '+r.cls+'">'+r.tag+'</span></span></span>'+
+        '<span class="dl-col pos">'+(r.gain==null?'–':'+'+r.gain)+'</span></div>').join('')+capRow
+    : '<div class="dl-row"><span class="dl-sub">No auto-subs: every starter has played or still has a match to come.</span></div>';
+  const gain=LS.subGain;
+  host.innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
+      '<span class="dl-sub" style="margin:0">Gameweek '+b.cur.id+'</span>'+liveStamp(window._gwLive)+'</div>'+
+    '<div class="card"><div class="card-title">Auto-subs '+(gain?'<span class="badge badge-green">'+(gain>0?'+':'')+gain+' pts</span>':'')+'</div>'+
+    '<div class="dl">'+body+'</div>'+
+    '<p class="dl-sub" style="margin:10px 0 0">FPL’s rules: a starter comes off only once he has played 0 minutes and his team’s gameweek is over. '+
+    'The bench is tried in order, keeper for keeper, and the lineup must keep 3 defenders and 1 forward. '+
+    'A bench player still to play is held for the swap. Projected until FPL confirms the subs after the gameweek. '+
+    'Points include provisional bonus. Source: official FPL live feed and your picks.</p></div>';
 }
 
 /* ── What-If Simulator: add hypothetical returns ───────── */
@@ -26464,7 +26785,45 @@ async function h2hOpponentCard(leagueId,meId,standings){
           '<span class="dl-sub">projected xP</span>'+
           '<span class="dl-col mono" style="font-size:1.3rem;font-weight:800;color:'+(pOpp>pMe?'var(--green)':'var(--text)')+'">'+pOpp.toFixed(1)+'</span></div>'
       : '<div class="dl-sub" style="margin-top:8px">Projections appear once both squads lock at the deadline.</div>';
-    const live=(me.pts||opp.pts)?'<div class="dl-sub" style="margin-top:6px;text-align:center">Live: <b>'+me.pts+'</b> – <b>'+opp.pts+'</b></div>':'';
+    let live=(me.pts||opp.pts)?'<div class="dl-sub" style="margin-top:6px;text-align:center">Live: <b>'+me.pts+'</b> – <b>'+opp.pts+'</b></div>':'';
+    /* ── Live head-to-head, from both squads ──
+       FPL's match points move only when it updates the league, so during a
+       gameweek the two squads are scored here, on the same basis as your
+       own live screens, and the players who decide the match are listed:
+       anyone the two of you field at different multipliers. */
+    if(mt.event===gw){try{
+      const fx=await loadFixtures();
+      if(fx.some(f=>f.event===gw&&f.started)){
+        const [pa,pb2,lv]=await Promise.all([loadPicks(me.id,gw),loadPicks(opp.id,gw),loadLive(gw)]);
+        const A=liveSquad(b,fx,pa,lv),B=liveSquad(b,fx,pb2,lv);
+        const mm={},tm={};
+        A.P.picks.picks.forEach(p=>{if(p.multiplier>0)mm[p.element]=p.multiplier;});
+        B.P.picks.picks.forEach(p=>{if(p.multiplier>0)tm[p.element]=p.multiplier;});
+        const ptsOf=id=>(A.st[id]?(A.st[id].total_points||0):0)+(A.prov[id]||0);
+        const sw=h2hSwing(mm,tm,ptsOf);
+        const T=teamGwFixtures(fx,gw);
+        const toCome=r=>!playerGwDone(T,(b.els[r.id]||{}).team)&&!((A.st[r.id]||{}).minutes>0);
+        const mineLeft=sw.filter(r=>r.mine>r.theirs&&toCome(r)).length,theirsLeft=sw.filter(r=>r.theirs>r.mine&&toCome(r)).length;
+        const lead=A.tot.total-B.tot.total;
+        const swRow=r=>{const el=b.els[r.id]||{};
+          const who=r.mine>r.theirs?'you ×'+r.mine+(r.theirs?' · them ×'+r.theirs:''):'them ×'+r.theirs+(r.mine?' · you ×'+r.mine:'');
+          return '<div class="dl-row"><span class="dl-grow" style="display:block;text-align:left"><span class="dl-nm">'+esc(el.web_name||('#'+r.id))+'</span>'+
+            '<span class="dl-sub" style="white-space:normal">'+who+' · '+r.pts+' pts'+(toCome(r)?' · to play':'')+'</span></span>'+
+            '<span class="dl-col mono '+(r.net>0?'pos':r.net<0?'neg':'')+'">'+(r.net>0?'+':'')+r.net+'</span></div>';};
+        live='<div style="display:flex;justify-content:center;align-items:baseline;gap:14px;margin-top:12px">'+
+            '<span class="mono" style="font-size:1.6rem;font-weight:800;color:'+(lead>=0?'var(--green)':'var(--text)')+'">'+A.tot.total+'</span>'+
+            '<span class="dl-sub">live</span>'+
+            '<span class="mono" style="font-size:1.6rem;font-weight:800;color:'+(lead<0?'var(--green)':'var(--text)')+'">'+B.tot.total+'</span></div>'+
+          '<div class="dl-sub" style="text-align:center">'+(lead>0?'You lead by '+lead:lead<0?'You trail by '+(-lead):'Level')+
+            ' · your differentials to play: '+mineLeft+' · theirs: '+theirsLeft+'</div>'+
+          (sw.length?'<div class="dl" style="margin-top:10px"><div class="dl-row head"><span class="dl-grow">Players who decide it</span><span class="dl-col">Swing</span></div>'+
+            sw.slice(0,10).map(swRow).join('')+'</div>':'')+
+          '<p class="dl-sub" style="margin:8px 0 0">Live totals include provisional bonus, projected auto-subs and each side\u2019s hit (estimates until FPL confirms them). '+
+          'Shared players at the same multiplier cancel out and are not listed. Source: official FPL picks and live feed, '+
+          new Date(LAST_DATA_T||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.</p>';
+        markLive(fx.some(f=>f.event===gw&&f.started&&!fixtureOver(f)));
+      }
+    }catch(_){}}
     return '<div class="card mb-20"><div class="card-title">Your H2H: GW'+mt.event+(mt.is_knockout?' <span class="badge badge-amber">KO</span>':'')+'</div>'+
       '<div style="display:flex;justify-content:space-between;gap:12px">'+
         '<span class="dl-grow"><span class="dl-nm">'+esc(me.name)+' · you</span><span class="dl-sub">'+esc(me.mgr)+' · '+rec(me.id)+'</span></span>'+
@@ -26563,7 +26922,20 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
     ]);
     const picksArr=pairs.map(p=>(p&&p[0])||null);
     const histArr=pairs.map(p=>(p&&p[1])||null);
-    const eo=leagueEO(picksArr);
+    /* Live totals on the same basis as your own live screens: provisional
+       bonus folded into the feed, and each squad's auto-subs projected by
+       FPL's rules. Without this a rival whose starter blanked read a full
+       sub short all afternoon and then jumped when FPL settled the week. */
+    const stL=statsById(live),TL=teamGwFixtures(fixtures,gw);
+    const provL=provBonusPts(b,stL,fixtures,{picks:[]}).prov;
+    const ctxL={type:id=>(b.els[id]||{}).element_type,mins:id=>(stL[id]||{}).minutes,
+      done:id=>playerGwDone(TL,(b.els[id]||{}).team)};
+    let projSubs=0;
+    const picksProj=picksArr.map(p=>{if(!p)return null;
+      const r=projectAutoSubs(applyAutoSubs(p),ctxL);projSubs+=r.subs.length;return r.picks;});
+    const liveP=liveWithProv(live,provL);
+    const anyProv=Object.keys(provL).some(k=>provL[k]);
+    const eo=leagueEO(picksProj);
     if(!eo.managers){
       const all404=pickFail.length===slice.length&&pickFail.every(st=>st===404);
       return {ok:false,html:'<div class="card mb-20"><div class="card-title">'+cardTitle+'</div>'+
@@ -26579,7 +26951,7 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
     /* Which fifty get loaded is decided by league position; how they are
        ordered on screen is the user's choice. Sorting before the slice
        would quietly change WHICH managers the card is about. */
-    const built=slice.map((r,i)=>managerDetail(r,picksArr[i],live,states,b.els,eo.byId,histArr[i],ftMax,!!(b.cur&&b.cur.finished)))
+    const built=slice.map((r,i)=>managerDetail(r,picksProj[i],liveP,states,b.els,eo.byId,histArr[i],ftMax,!!(b.cur&&b.cur.finished)))
       .filter(Boolean);
     /* ── LIVE POSITIONS, and the three conditions on offering them ──
        1. The whole league has to be here. On a league that runs past
@@ -26857,7 +27229,11 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
     const note='<p class="dl-sub" style="margin:10px 0 0">Percentages are effective ownership '+scope+
       ': the sum of everyone’s multipliers, so a captain counts twice and a benched player counts nothing. '+
       'GW'+gw+'.'+(missing?' '+missing+' manager'+(missing===1?'’s squad':'s’ squads')+' could not be loaded and '+
-      (missing===1?'is':'are')+' excluded.':'')+benchNote+'</p>';
+      (missing===1?'is':'are')+' excluded.':'')+benchNote+
+      ((anyLive&&(anyProv||projSubs))?' Live totals include '+[anyProv?'provisional bonus from live BPS':'',
+        projSubs?projSubs+' projected auto-sub'+(projSubs===1?'':'s'):''].filter(Boolean).join(' and ')+
+        ' (estimates until FPL confirms them).':'')+
+      ' Source: official FPL picks and live feed.</p>';
     return {ok:true,html:'<div class="card mb-20"><div class="card-title">'+cardTitle+'</div>'+nudge+
       '<div class="lg-legend">'+Object.keys(LG_STATE).map(k=>
         '<span><i class="lg-dot lg-'+k+'"></i>'+LG_STATE[k]+'</span>').join('')+'</div>'+

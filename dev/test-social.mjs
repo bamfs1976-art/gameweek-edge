@@ -606,9 +606,16 @@ console.log('• panel wiring: every panel is registered everywhere it needs to 
      the gate now is, or a merge that dropped `tier:'paid'` would read as a
      panel simply having been retired. */
   const LV = new Function('return ' + balanced(html, html.indexOf('const LV_VIEWS='), '[', ']'))();
-  for (const id of ['defcon', 'threats', 'autosubs']) {
+  for (const id of ['defcon', 'threats']) {
     const v = LV.find((x) => x.id === id);
     ok(v && v.tier === 'paid', 'the ' + id + ' live view is still Pro');
+  }
+  /* Auto-subs moved to free on purpose (roadmap Phase 2, agreed with the
+     owner): they are part of your live score. Pinned so the move cannot be
+     reverted by accident either. */
+  {
+    const v = LV.find((x) => x.id === 'autosubs');
+    ok(v && v.tier === 'free', 'the autosubs live view is free');
   }
   ok(LV.some((v) => v.tier !== 'paid'),
     'and the Live panel keeps free views, so it is not a paid panel in disguise');
@@ -787,7 +794,8 @@ console.log('• panel wiring: every panel is registered everywhere it needs to 
     'only one live view is named for defensive contributions (' +
     LV.filter((v) => /defcon/i.test(v.label)).map((v) => v.label).join(', ') + ')');
   const threats = LV.find((v) => v.id === 'threats');
-  ok(threats && threats.label === 'Rank threats', 'the rank-threat view is named for what it does');
+  /* Renamed in Phase 2 to the roadmap's own words. */
+  ok(threats && threats.label === 'Hurting my rank', 'the rank-threat view is named for what it does');
   ok(threats && /Nothing to do with defensive contributions/.test(threats.desc),
     'and its blurb says so, since it is rendered by hydrateDefcon');
   ok(LV.find((v) => v.id === 'defcon').label === 'Your DEFCON',

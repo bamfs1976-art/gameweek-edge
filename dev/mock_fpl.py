@@ -291,6 +291,19 @@ for g in range(2, LAST_SCHEDULED + 1):
                          "kickoff_time": iso(gw_deadline(g) + timedelta(
                              days=1, hours=-3))})
 
+# LIVE_CUR=1 with CUR_EVENT above 1 puts the current round mid-matchday:
+# two matches in play and two still to come, so the live screens (rank
+# estimate, auto-subs, head-to-head) have a live gameweek to draw.
+if CUR_EVENT > 1 and os.environ.get("LIVE_CUR") == "1":
+    cur_fx = [f for f in fixtures if f["event"] == CUR_EVENT]
+    for j, f in enumerate(cur_fx[-4:]):
+        f.update(finished=False, finished_provisional=False, started=j < 2,
+                 minutes=60 if j < 2 else 0,
+                 team_h_score=1 if j < 2 else None, team_a_score=0 if j < 2 else None)
+    for ev in events:
+        if ev["id"] == CUR_EVENT:
+            ev.update(finished=False, data_checked=False)
+
 if PRESEASON:
     # No gameweek is finished or current; GW1 is next, nothing played.
     for ev in events:
@@ -422,6 +435,12 @@ h2h_standings = {"league": {"name": "H2H Test League"}, "standings": {"results":
      "rank": i + 1, "last_rank": i + 2, "matches_won": 6 - i, "matches_drawn": 1,
      "matches_lost": i, "points_for": 500 - i * 10, "total": (6 - i) * 3 + 1}
     for i in range(6)]}}
+h2h_matches = {"has_next": False, "results": [
+    {"id": 900 + k, "event": CUR_EVENT, "is_knockout": False,
+     "entry_1_entry": 100 + 2 * k, "entry_1_name": f"Team {2 * k}", "entry_1_player_name": f"Mgr {2 * k}",
+     "entry_1_points": 0, "entry_2_entry": 101 + 2 * k, "entry_2_name": f"Team {2 * k + 1}",
+     "entry_2_player_name": f"Mgr {2 * k + 1}", "entry_2_points": 0}
+    for k in range(3)]}
 set_piece_notes = {"last_updated": iso(gw_deadline(1) - timedelta(days=1)), "teams": [
     {"id": 1, "notes": [{"info_message": "Fwd is on penalties; Wng takes direct free-kicks.",
                          "source_link": "", "external_link": False}]},
@@ -626,6 +645,11 @@ def route(path):
         return event_status
     if p.startswith("leagues-classic/"):
         return standings
+    # The matches list for a head-to-head league. Without it the
+    # opponent card never rendered under test: the standings were served
+    # for this path too, and they carry no fixture for anyone.
+    if p.startswith("leagues-h2h/") and p.endswith("/matches"):
+        return h2h_matches
     if p.startswith("leagues-h2h/"):
         return h2h_standings
     # The app requests "team/set-piece-notes"; only the bare name was
