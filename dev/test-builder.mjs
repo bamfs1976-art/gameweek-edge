@@ -11,7 +11,9 @@
  *   python3 dev/mock_fpl.py &
  *   SP=/tmp CHROMIUM=/path/to/chrome node dev/test-builder.mjs
  */
-import { chromium } from process.env.PLAYWRIGHT_PKG || 'playwright-core';
+/* A dynamic import: a static `import ... from` takes only a string literal,
+   so the old line here was a SyntaxError and the file never ran. */
+const { chromium } = await import(process.env.PLAYWRIGHT_PKG || 'playwright-core');
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
   args:['--no-sandbox'] });

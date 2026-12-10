@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Gameweek Edge",
   "short_name": "GW Edge",
   "description": "The calm, clear companion that gives Fantasy Premier League managers a measurable edge.",
@@ -10,7 +11,14 @@
   "theme_color": "#0a0c0f",
   "categories": ["sports"],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My Squad", "url": "/squad", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Live", "url": "/liverank", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Transfer Planner", "url": "/transfers", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

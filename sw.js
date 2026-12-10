@@ -22,7 +22,7 @@
    removed; its shell is deliberately NOT listed below, and bumping VERSION
    is what evicts it from the caches of everyone who already had it. */
 
-const VERSION = 'ge-v15';
+const VERSION = 'ge-v16';
 const EFL = '/fantasy-efl/';
 /* Fantasy EFL's six routes and the modules behind them. Listed here rather
    than derived, because addAll() rejects the whole install if a single URL
@@ -79,7 +79,9 @@ const ROTATION = [
   '/vendor/suspension_core.js',
   '/vendor/suspension_scheme.js',
   '/vendor/suspension.js',
-  /* Share cards: the desk's renderer and saver, and our theme on top. */
+  /* Share cards: the desk's renderer and saver, and our theme on top.
+     No longer script tags: index.html loads them on first use
+     (ensureShareKit). Still precached, so a card saves offline. */
   '/vendor/share.js',
   '/vendor/save.js',
   '/lib/gwe-share.js'
@@ -95,6 +97,8 @@ const SHELL = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
   ...EFL_SHELL
 ];

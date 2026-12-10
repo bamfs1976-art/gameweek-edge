@@ -471,9 +471,12 @@ body[data-density="beginner"] .beginner-only{display:block}
 /* Mobile: 44px touch targets on the bottom nav. */
 .bn-item{min-height:44px;min-width:44px}
 @media(max-width:639px){
-  /* Declutter the bar: the wordmark and freshness pill hide, leaving the
-     mark, the gameweek chip, Link team and the overflow menu. */
-  .tb-logo-text,#tb-updated{display:none}
+  /* Declutter the bar: the wordmark hides, leaving the mark, the gameweek
+     chip, the freshness stamp, Link team and the overflow menu. The stamp
+     used to hide here too, which meant a phone, where most visits are,
+     never said how old its numbers were. It stays, reduced to the time. */
+  .tb-logo-text{display:none}
+  .tb-updated .tbu-l{display:none}
 }
 /* Section 7: persistent right rail on large screens (>=1024px) */
 .right-rail{display:none}
@@ -1360,6 +1363,7 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
   text-transform:uppercase;color:var(--green-bright);
 }
 .gw-num{font-family:var(--font-display);font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.gw-num[data-skel],.gw-deadline b[data-skel]{color:var(--text-3)}
 .gw-deadline{font-size:.72rem;color:var(--text-3);margin-top:3px}
 .gw-deadline b{color:var(--amber);font-weight:600}
 .live-dot{
@@ -1539,7 +1543,12 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 @keyframes tbPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}
   70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.tb-updated::before{animation:none}}
-@media(max-width:560px){.tb-updated{display:none}}
+@media(max-width:560px){.tb-updated{font-size:var(--fs-min);gap:4px}}
+/* The smallest phones (320px): the bar cannot hold the mark, the chip with
+   its countdown, the stamp and two buttons. The mark goes, because it only
+   repeats Home, which the bottom bar already has; the deadline countdown and
+   the freshness stamp are the two facts the bar is for. */
+@media(max-width:359px){.tb-logo{display:none}}
 /* ── PHONE CHROME (under 560px) ────────────────────────────
    The rail is the bottom tab bar (five simple-mode panels plus More —
    buildBottomNav reads phoneNav()); the sidebar stays reachable as the
@@ -2034,6 +2043,12 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
   .consent-acts .btn{flex:1;justify-content:center}
 }
 
+/* The install bar borrows the consent bar's frame. It never shows while
+   the consent bar is up (renderInstallBar checks), so the two never stack. */
+.install-bar .consent-txt b{color:var(--text-1)}
+.install-steps{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.install-steps svg{width:15px;height:15px;vertical-align:-2px}
+
 /* ── RESPONSIVE ────────────────────────────────────────── */
 @media(max-width:1080px){
   .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2297,6 +2312,9 @@ body{font-size:14px;line-height:1.5}
   font-variant-numeric:tabular-nums;overflow:hidden}
 .gwchip-gw{color:var(--tab-on);font-weight:800}
 .gwchip-gw b{font-weight:800}
+/* 320px phones: six pixels short of "GW2 · in 3d 7h". Taken from the padding,
+   not the text. Declared here, after .gwchip, so it wins. */
+@media(max-width:359px){.gwchip{max-width:62vw;padding-left:8px;padding-right:8px;gap:5px}}
 .gwchip-sep{color:var(--text-4)}
 .gwchip-dl{overflow:hidden;text-overflow:ellipsis}
 .gwchip-dl b{color:var(--text);font-weight:700}
@@ -3442,9 +3460,16 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
     <div class="sb-gw">
       <div class="gw-row">
         <span class="gw-label"><span class="live-dot"></span>Gameweek</span>
-        <span class="gw-num" id="gw-num">37</span>
+        <!-- NO NUMBER HERE, ever. This used to ship "37" and "Sat 11:00",
+             which every visitor saw until the feed answered, and which
+             stayed on screen for good if it never did. The gameweek and its
+             deadline come from the FPL feed only: paintGwHint fills them on
+             the first frame from the last feed answer this device saw, and
+             hydrateGwStrip from the live one. Until then, a placeholder.
+             dev/test-gw-label.mjs fails if a digit comes back. -->
+        <span class="gw-num" id="gw-num" data-skel aria-label="Gameweek loading">–</span>
       </div>
-      <div class="gw-deadline">Deadline <b id="gw-deadline">Sat 11:00</b></div>
+      <div class="gw-deadline">Deadline <b id="gw-deadline" data-skel>–</b></div>
     </div>
 
     <!-- Navigation -->
@@ -3551,6 +3576,10 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             Search<kbd>⌘K</kbd>
           </button>
+          <button class="tbm-row" id="tbm-install" hidden aria-label="Install Gameweek Edge on this device">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
+            Install app
+          </button>
           <button class="tbm-row" id="density-btn" aria-label="Switch between the essentials and every tool">Depth: Essentials</button>
           <button class="tbm-row" id="refresh-btn" aria-label="Refresh data">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>
@@ -3585,6 +3614,9 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
      it does not trap focus and it does not block the app, because a reader
      who ignores it is choosing no and is entitled to use the site anyway. -->
 <div id="consent-bar" class="consent-bar" role="region" aria-label="Analytics choice" hidden></div>
+<!-- "Add to home screen". Empty until renderInstallBar fills it, on a phone,
+     in a browser tab, once per 30 days at most. See INSTALL. -->
+<div id="install-bar" class="consent-bar install-bar" role="region" aria-label="Install the app" hidden></div>
 
 <!-- ═══ EXPLAIN-THIS-PICK DRAWER ═══ -->
 <div class="xp-drawer" id="xp-drawer" role="dialog" aria-modal="true" aria-label="Why this pick">
@@ -3745,8 +3777,10 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 
 <!-- Native bridge: defines window.GENative. No-op on the web build. -->
 <script src="native.js"></script>
-<!-- Supabase client factory: defines window.GE_SUPABASE. -->
-<script src="auth.js"></script>
+<!-- Supabase client factory (window.GE_SUPABASE) is NOT a tag here any
+     more. It is 212KB that every visit parsed before the app could draw,
+     for an account most visits never touch. initAuth loads it right after
+     the first frame (loadAuthKit). Still precached by sw.js. -->
 <!-- Charting, fuzzy search and keybindings: defines window.uPlot, window.Fuse,
      window.tinykeys. Bundled from node_modules by scripts/build-web.mjs, never
      a CDN, so the shell still works offline and the versions are pinned. The
@@ -3783,9 +3817,10 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
      Edge theme and adapters on top (first-party, lib/). save.js is what
      makes a card reach an iPhone at all: Safari ignores `download` on a
      blob: URL, so every card goes out through PLDSave.file. Precached. -->
-<script src="vendor/share.js"></script>
-<script src="vendor/save.js"></script>
-<script src="lib/gwe-share.js"></script>
+<!-- Loaded on first use, not here: see ensureShareKit. They were three
+     blocking scripts (84KB) in front of the app on every visit, for a
+     button most visits never press. Still precached by sw.js, so a card
+     still saves offline. -->
 <script>
 /* ═══════════════════════════════════════════════════════════
    GAMEWEEK EDGE — Shell logic
@@ -4095,6 +4130,106 @@ function consentBarHtml(){
       '<button type="button" class="btn btn-primary" id="consent-yes">Allow</button>'+
     '</div>';
 }
+/* ── INSTALL: "Add to home screen" ──────────────────────────
+   Two kinds of phone, two prompts.
+   - Chrome and Edge on Android fire beforeinstallprompt. It is held here
+     and replayed from the bar's Install button, so the system dialog only
+     ever opens because someone tapped something.
+   - Safari on iPhone and iPad has no install API at all. The bar says
+     where the button is: Share, then Add to Home Screen.
+   Anything else (desktop, in-app browsers that cannot install, an app
+   already installed, the native shell) gets no bar.
+
+   When it shows: a phone-sized screen, not installed, the consent bar not
+   up, the first-run flow over, at least 20 seconds into the visit, and not
+   dismissed in the last 30 days. Dismissing writes one timestamp, the
+   storage needed to respect the answer and nothing else. The overflow menu
+   keeps an Install row either way, so dismissing is never a dead end. */
+const INSTALL_SNOOZE_MS=30*24*3600e3;
+let INSTALL_EVT=null;
+function installEnv(nav,win){
+  nav=nav||{};win=win||{};
+  const ua=String(nav.userAgent||'');
+  const standalone=!!nav.standalone||!!(win.matchMedia&&win.matchMedia('(display-mode: standalone)').matches);
+  const native=!!(win.GENative&&win.GENative.isNative);
+  /* iPadOS 13+ reports a Mac user agent; touch points tell them apart. */
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&(nav.maxTouchPoints||0)>1);
+  /* Only Safari itself can add to the home screen on iOS 16.3 and below,
+     and the in-app browsers (Facebook, Instagram, Gmail and the rest) never
+     can. Chrome and Firefox on iOS 16.4+ can, from their own share menu. */
+  const inApp=/FBAN|FBAV|Instagram|Line\/|GSA\/|Twitter|LinkedInApp|Snapchat|TikTok/.test(ua);
+  const iosBrowser=ios&&!inApp&&/Safari\//.test(ua);
+  return {standalone,native,ios:iosBrowser};
+}
+function installSnoozed(now){
+  try{const t=+localStorage.getItem('ge-install-dismissed');return t>0&&now-t<INSTALL_SNOOZE_MS&&t-now<5*60e3;}
+  catch(_){return false;}
+}
+function installAvailable(){
+  const env=installEnv(navigator,window);
+  if(env.standalone||env.native)return null;
+  if(INSTALL_EVT)return 'prompt';
+  if(env.ios)return 'ios';
+  return null;
+}
+function installHtml(kind){
+  const share='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const txt=kind==='ios'
+    ?'<b>Put Gameweek Edge on your home screen.</b> It opens full screen and works offline. Tap <span class="install-steps">'+share+' Share,</span> then <b>Add to Home Screen</b>.'
+    :'<b>Install Gameweek Edge.</b> It opens full screen from your home screen and works offline. No app store, no account.';
+  return '<p class="consent-txt">'+txt+'</p><div class="consent-acts">'+
+    (kind==='prompt'?'<button class="btn btn-primary btn-sm" id="install-go">Install</button>':'')+
+    '<button class="btn btn-ghost btn-sm" id="install-no">'+(kind==='ios'?'Got it':'Not now')+'</button></div>';
+}
+function hideInstallBar(){const el=document.getElementById('install-bar');if(el){el.hidden=true;el.innerHTML='';}}
+async function runInstallPrompt(){
+  const e=INSTALL_EVT;if(!e)return false;
+  INSTALL_EVT=null;
+  try{e.prompt();const r=await e.userChoice;track('pwa_install_choice',{outcome:r&&r.outcome});}catch(_){}
+  hideInstallBar();syncInstallRow();
+  return true;
+}
+function syncInstallRow(){
+  const row=document.getElementById('tbm-install');
+  if(row)row.hidden=!installAvailable();
+}
+function renderInstallBar(){
+  const el=document.getElementById('install-bar');
+  if(!el)return;
+  const kind=installAvailable();
+  const phone=window.matchMedia&&window.matchMedia('(max-width: 900px)').matches;
+  const consentUp=(()=>{const c=document.getElementById('consent-bar');return !!c&&!c.hidden;})();
+  const onboarding=typeof onboardActive==='function'&&onboardActive();
+  if(!kind||!phone||consentUp||onboarding||installSnoozed(Date.now())){hideInstallBar();return;}
+  el.innerHTML=installHtml(kind);
+  el.hidden=false;
+  const go=document.getElementById('install-go'),no=document.getElementById('install-no');
+  if(go)go.addEventListener('click',runInstallPrompt);
+  if(no)no.addEventListener('click',()=>{
+    try{localStorage.setItem('ge-install-dismissed',String(Date.now()));}catch(_){}
+    hideInstallBar();
+  });
+}
+function initInstall(){
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();INSTALL_EVT=e;syncInstallRow();
+  });
+  window.addEventListener('appinstalled',()=>{INSTALL_EVT=null;hideInstallBar();syncInstallRow();track('pwa_installed');});
+  const row=document.getElementById('tbm-install');
+  if(row)row.addEventListener('click',async()=>{
+    closeTbMenu();
+    if(await runInstallPrompt())return;
+    if(installAvailable()==='ios'){
+      try{localStorage.removeItem('ge-install-dismissed');}catch(_){}
+      const el=document.getElementById('install-bar');
+      if(el){el.innerHTML=installHtml('ios');el.hidden=false;
+        const no=document.getElementById('install-no');
+        if(no)no.addEventListener('click',()=>{try{localStorage.setItem('ge-install-dismissed',String(Date.now()));}catch(_){}hideInstallBar();});}
+    }
+  });
+  syncInstallRow();
+  setTimeout(renderInstallBar,20000);
+}
 function renderConsentBar(){
   const el=document.getElementById('consent-bar');
   if(!el)return;
@@ -4165,9 +4300,12 @@ function noteData(t){
   const el=document.getElementById('tb-updated');
   if(!el)return;
   const d=new Date(LAST_DATA_T);
-  el.textContent='Data '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  el.title='Newest data fetched '+d.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})+
-    ', cached slices can be a few minutes older. The refresh button forces a refetch.';
+  const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  el.innerHTML='<span class="tbu-l">Updated </span>'+hm;
+  const full='Official FPL feed, newest data fetched '+d.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})+
+    '. Cached slices can be a few minutes older. Refresh data in the menu forces a refetch.';
+  el.title=full;
+  el.setAttribute('aria-label','Data updated '+hm+', from the official FPL feed');
 }
 /* Full request path for an endpoint, via the active pack's proxy. */
 function apiPathFor(path){return apiBase()+GAME.apiPath+path;}
@@ -4288,12 +4426,20 @@ try{setTimeout(()=>pruneCache(Date.now()),4000);}catch(_){}
    writes to localStorage, which fifty squads would fill for nothing; these
    only need to outlive the 45-second live refresh. A failure is never
    stored, so the next call retries. */
+/* In flight, shared: two panels asking for the same squad in the same
+   second make one request, not two. The pending promise sits in MEM beside
+   the value, so clearLiveCache (Refresh) drops it with everything else and
+   the next caller starts a fresh request. A rejected load is not kept. */
 async function memo(key,ttl,loader){
   const k=ck('m:'+key),e=MEM[k],now=Date.now();
   if(cacheOk(e,ttl,now))return e.v;
-  const v=await loader();
-  MEM[k]={t:Math.max(now,CACHE_FLOOR),v};
-  return v;
+  const fk=k+'#inflight';
+  if(MEM[fk])return MEM[fk];
+  const p=Promise.resolve().then(loader).then(v=>{MEM[k]={t:Math.max(now,CACHE_FLOOR),v};return v;});
+  MEM[fk]=p;
+  const done=()=>{if(MEM[fk]===p)delete MEM[fk];};
+  p.then(done,done);
+  return p;
 }
 function cachedPeek(key,ttl){
   const e=MEM[ck(key)];
@@ -4446,10 +4592,19 @@ const loadFixtures =()=>cached('fixtures',FIXTURES_TTL,()=>{
    cache here and at the edge. */
 const LIVE_FIX_TTL=60e3;
 const loadGwFixtures=gw=>cached('fixtures-ev'+gw,LIVE_FIX_TTL,()=>api('fixtures?event='+gw));
-const loadEntry    =id=>api('entry/'+id);
-const loadHistory  =id=>api('entry/'+id+'/history');
-const loadPicks    =(id,gw)=>api('entry/'+id+'/event/'+gw+'/picks');
-const loadLive     =gw=>api('event/'+gw+'/live');
+/* SHORT, MEMORY-ONLY REUSE ACROSS PANELS.
+   These were fetched afresh by every panel that needed them, so moving
+   from My Squad to Fixtures and back downloaded the same picks, live
+   points and history three times. Each now holds for less than the 45
+   second live refresh, so a live screen still gets a new answer on every
+   tick, and Refresh data (clearLiveCache) drops them at once.
+     live points  20s   changes every minute during a match
+     entry, history 40s  live totals and rank move during a match
+     picks        60s   fixed once the deadline has passed */
+const loadEntry    =id=>memo('entry-'+id,40e3,()=>api('entry/'+id));
+const loadHistory  =id=>memo('hist-'+id,40e3,()=>api('entry/'+id+'/history'));
+const loadPicks    =(id,gw)=>memo('picks-'+id+'-'+gw,60e3,()=>api('entry/'+id+'/event/'+gw+'/picks'));
+const loadLive     =gw=>memo('live-'+gw,20e3,()=>api('event/'+gw+'/live'));
 const loadSummary  =id=>cached('sum-'+id,10*60e3,()=>api('element-summary/'+id));
 const loadTransfers=id=>cached('tr-'+id,3*60e3,()=>api('entry/'+id+'/transfers'));
 const loadEventStatus=()=>api('event-status');
@@ -5581,9 +5736,45 @@ function geAuthIdb(op,k,v){
     catch(_){res(null);}
   }):null);
 }
+/* THE ACCOUNT CLIENT, AFTER THE FIRST FRAME.
+   Loaded once, after the first panel has painted, so the account code
+   never holds up the gameweek, the squad or the numbers. AUTH_READY
+   resolves when the client exists (or the load failed), and anything that
+   needs it on a tap (doAuth, doReset) waits on it instead of reporting
+   accounts as unavailable during the first second of a visit. Signed-in
+   state was already asynchronous (getSession is a promise), so nothing
+   that reads SESSION sees a new state. */
+let AUTH_READY=null,AUTH_KIT=null;
+function loadAuthKit(){
+  if(window.GE_SUPABASE)return Promise.resolve(true);
+  /* One load per visit, however many callers race to it. */
+  if(AUTH_KIT)return AUTH_KIT;
+  return AUTH_KIT=new Promise(res=>{
+    const el=document.createElement('script');
+    el.src='/auth.js';el.async=true;
+    el.onload=()=>res(!!window.GE_SUPABASE);el.onerror=()=>res(false);
+    document.head.appendChild(el);
+  });
+}
 function initAuth(){
   detectStorage();
+  if(AUTH_READY)return AUTH_READY;
+  AUTH_READY=new Promise(res=>{
+    const go=()=>loadAuthKit().then(()=>{startAuth();res(!!sb);});
+    /* Two frames: the first panel is in the DOM after init, and painted
+       after the next frame. Then the load starts at once, not on idle,
+       so a returning signed-in user gets their tier back promptly. */
+    try{requestAnimationFrame(()=>requestAnimationFrame(go));}catch(_){setTimeout(go,0);}
+    /* A hidden tab gets no frames; do not leave accounts waiting on one. */
+    setTimeout(()=>{if(!AUTH_KIT)go();},1500);
+  });
+  return AUTH_READY;
+}
+let AUTH_STARTED=false;
+function startAuth(){
+  if(AUTH_STARTED)return;
   if(!window.GE_SUPABASE)return;
+  AUTH_STARTED=true;
   let ls=null;try{ls=window.localStorage;}catch(_){}
   GE_AUTH_STORE=window.indexedDB?geAuthStorage(ls,geAuthIdb):null;
   try{
@@ -5933,6 +6124,7 @@ function friendlyAuthErr(e){
   return msg||'Something went wrong.';
 }
 async function doAuth(mode){
+  if(!sb&&AUTH_READY)await AUTH_READY;
   if(!sb){acctErr('Accounts are unavailable right now.');return;}
   const email=(document.getElementById('acct-email').value||'').trim();
   const pass=document.getElementById('acct-pass').value||'';
@@ -5958,6 +6150,7 @@ async function doAuth(mode){
   finally{btn.disabled=false;btn.textContent=label;}
 }
 async function doReset(){
+  if(!sb&&AUTH_READY)await AUTH_READY;
   if(!sb)return;
   const email=(document.getElementById('acct-email').value||'').trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){acctErr('Enter your email above first.');return;}
@@ -10127,8 +10320,31 @@ function squadStartCard(b,picks,nf){
    anchor everywhere else, and a dismissed sheet reported as cancelled
    rather than downloaded. scripts/check-share.mjs fails the build if a
    bare `a.download=` comes back — that idiom is a dead button on iOS. */
+/* THE SHARE KIT, LOADED WHEN FIRST ASKED FOR.
+   vendor/share.js (the renderer), vendor/save.js (PLDSave) and
+   lib/gwe-share.js (the Gameweek Edge adapters), in that order, because
+   gwe-share.js reads PLDShare on load. One promise for every caller, so two
+   quick taps load the files once; a failure clears it so the next tap
+   retries rather than failing for the rest of the visit. Absolute paths:
+   the shell is served at deep routes (/squad, /players/...), where a
+   relative src would resolve under the route. */
+const SHARE_KIT_SRC=['/vendor/share.js','/vendor/save.js','/lib/gwe-share.js'];
+let SHARE_KIT=null;
+function ensureShareKit(){
+  if(window.GWEShare&&window.PLDSave&&PLDSave.file)return Promise.resolve(true);
+  if(SHARE_KIT)return SHARE_KIT;
+  const load=src=>new Promise((res,rej)=>{
+    const el=document.createElement('script');
+    el.src=src;el.onload=res;el.onerror=()=>rej(new Error('Could not load '+src));
+    document.head.appendChild(el);
+  });
+  SHARE_KIT=SHARE_KIT_SRC.reduce((p,src)=>p.then(()=>load(src)),Promise.resolve())
+    .then(()=>true,()=>{SHARE_KIT=null;return false;});
+  return SHARE_KIT;
+}
 async function saveBlob(blob,name,mime,doneMsg){
   if(!blob){toast('Could not build the file');return 'failed';}
+  await ensureShareKit();
   if(!(window.PLDSave&&PLDSave.file)){toast('Saving is unavailable in this browser');return 'failed';}
   const how=await PLDSave.file(blob,name,mime||'image/png');
   if(how==='share')toast('Shared');
@@ -10142,14 +10358,14 @@ async function saveBlob(blob,name,mime,doneMsg){
    screen said. */
 async function shareTotwCard(){
   const d=window._totw;if(!d){toast('Open the Model XI first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.totwSpec(d);
   track('share_card',{card:'totw',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Team of the Week card downloaded');
 }
 async function shareCaptainCard(){
   const d=window._cap;if(!d){toast('Open Captaincy Lab first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.captainSpec(d);
   track('share_card',{card:'captain',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Captain card downloaded');
@@ -10158,28 +10374,28 @@ async function shareCaptainCard(){
    Gameweek Debrief. Same rule: only what the page has just computed. */
 async function shareReportCard(){
   const d=window._report;if(!d){toast('Open the Manager Report first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.reportSpec(Object.assign({},d,{season:window._reportSeason||null}));
   track('share_card',{card:'report',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Manager Report card downloaded');
 }
 async function shareCompareCard(){
   const d=window._cmp;if(!d||!d.players||d.players.length<2){toast('Pick at least two players to compare first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.compareSpec(d);
   track('share_card',{card:'compare',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Comparison card downloaded');
 }
 async function shareDebriefCard(){
   const d=window._debrief;if(!d){toast('Open the Gameweek Debrief first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.debriefSpec(d);
   track('share_card',{card:'debrief',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Debrief card downloaded');
 }
 async function shareRatingCard(){
   const d=window._rating;if(!d){toast('Rate your squad first');return;}
-  if(!window.GWEShare){toast('Share cards are unavailable');return;}
+  if(!(await ensureShareKit())||!window.GWEShare){toast('Share cards are unavailable');return;}
   const spec=GWEShare.ratingSpec(d);
   track('share_card',{card:'rating',gw:d.gw});
   return saveBlob(await GWEShare.card(spec),spec.filename,'image/png','Squad rating card downloaded');
@@ -31371,6 +31587,50 @@ function refreshIdentity(entry){
 }
 
 /* ── GAMEWEEK STRIP (sidebar) ──────────────────────────── */
+/* THE GAMEWEEK ON THE FIRST FRAME.
+
+   The full bootstrap is a megabyte; parsing it to print one number would
+   cost more than waiting for it. So every time the feed answers, the one
+   fact the header needs (which gameweek, its deadline) is saved on its
+   own, and the next load paints that before anything else runs.
+
+   gwHintValid is what keeps that honest. The hint is only shown while its
+   deadline is still ahead: once the deadline passes, the next gameweek may
+   be the answer and only the feed knows, so the placeholder stays until it
+   says. A stamp from the future (a clock that ran ahead), a hint older than
+   a week, or one saved by a different game pack is ignored the same way. */
+const GW_HINT_KEY='ge-gw-hint';
+const GW_HINT_MAX_AGE=7*24*3600e3;
+function gwHintValid(h,now,gameId){
+  if(!h||typeof h!=='object')return false;
+  if(!(Number.isInteger(h.id)&&h.id>=1&&h.id<=38))return false;
+  if(h.g!==gameId)return false;
+  const dl=Date.parse(h.dl),t=+h.t;
+  if(!(dl>now))return false;
+  if(!(t>0)||t-now>5*60e3||now-t>GW_HINT_MAX_AGE)return false;
+  return true;
+}
+function saveGwHint(ev){
+  try{
+    if(!ev||!ev.id||!ev.deadline_time)return;
+    localStorage.setItem(GW_HINT_KEY,JSON.stringify({id:ev.id,dl:ev.deadline_time,t:Date.now(),g:GAME.id}));
+  }catch(_){/* storage unavailable: the placeholder simply stays a moment longer */}
+}
+function paintGwLabel(id,deadlineIso,fromHint,savedAt){
+  const n=document.getElementById('gw-num'),d=document.getElementById('gw-deadline');
+  if(n){n.textContent=id;n.removeAttribute('data-skel');n.removeAttribute('aria-label');
+    n.title=fromHint?'From the FPL feed, as this device last saw it at '+new Date(savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Checking for an update.':'From the FPL feed';}
+  if(d){d.textContent=fmtDeadline(deadlineIso);d.removeAttribute('data-skel');}
+}
+function paintGwHint(){
+  let h=null;
+  try{h=JSON.parse(localStorage.getItem(GW_HINT_KEY)||'null');}catch(_){}
+  if(!gwHintValid(h,Date.now(),GAME.id))return false;
+  paintGwLabel(h.id,h.dl,true,h.t);
+  const tk=document.getElementById('tk-gw');
+  if(tk&&!/\d/.test(tk.textContent))tk.innerHTML='GW<b>'+h.id+'</b>';
+  return true;
+}
 async function hydrateGwStrip(){
   try{
     const b=await boot();
@@ -31387,9 +31647,15 @@ async function hydrateGwStrip(){
        the next one the moment it is not, which is exactly what this strip
        is for. b.cur remains the fallback for a season that has ended. */
     const gw=b.upcoming||b.cur;
-    document.getElementById('gw-num').textContent=gw.id;
-    document.getElementById('gw-deadline').textContent=fmtDeadline(gw.deadline_time);
-  }catch(_){/* leave the static fallback in place */}
+    paintGwLabel(gw.id,gw.deadline_time,false);
+    saveGwHint(gw);
+    /* The top-bar chip is redrawn by a one-second interval; draw it now
+       rather than up to a second after the data arrived. */
+    try{tickTicker();}catch(_){}
+  }catch(_){
+    /* No feed. The placeholder stays: a guessed gameweek is worse than an
+       honest dash, and the connectivity banner already says why. */
+  }
 }
 
 /* ── NATIVE SHELL INTEGRATION ──────────────────────────── */
@@ -31586,6 +31852,7 @@ function init(){
   sparkWatch();
   applyTheme(storedTheme()||deviceTheme(),!!storedTheme());
   watchDeviceTheme();
+  try{paintGwHint();}catch(_){}
   const home=homePanel();
   currentPanel=home;
   renderPage(home);
@@ -31613,6 +31880,7 @@ function init(){
   /* Connectivity banner (web + native), PWA worker, native shell wiring. */
   initNetwork();
   registerSW();
+  initInstall();
   initVersionWatch();
   initNative();
 

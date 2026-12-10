@@ -38,7 +38,11 @@ assert.ok(/navigator\.canShare/.test(save) && /navigator\.share\(/.test(save), '
 assert.ok(/AbortError/.test(save), 'save.js does not special-case AbortError');
 assert.equal((code.match(/\.download\s*=/g) || []).length, 0,
   'index.html sets a.download directly instead of going through PLDSave — that button does nothing on an iPhone');
-assert.ok(/<script src="vendor\/save\.js">/.test(html), 'index.html does not load vendor/save.js');
+/* A tag, or the on-demand share kit (ensureShareKit), which every save
+   waits for. Either way PLDSave is there before a file leaves the app. */
+assert.ok(/<script src="vendor\/save\.js">/.test(html) ||
+  (/SHARE_KIT_SRC=\[[^\]]*'\/vendor\/save\.js'/.test(code) && /await ensureShareKit\(\)/.test(code)),
+  'index.html does not load vendor/save.js');
 
 /* ---- 2. installable, and padded for the notch and the home indicator --- */
 for (const [needle, why] of [

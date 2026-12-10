@@ -179,8 +179,18 @@ for (const fn of ['matchCard', 'roundCard', 'calendarCard', 'statSheetCard', 'ra
 const index = readFileSync(join(root, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 assert.equal((index.match(/\.download\s*=/g) || []).length, 0,
   'index.html sets a.download directly instead of going through PLDSave — that button does nothing on an iPhone');
-for (const need of ['vendor/share.js', 'vendor/save.js', 'lib/gwe-share.js']) {
-  assert.ok(index.includes('<script src="' + need + '"'), 'index.html does not load ' + need);
+/* Loaded on first use through ensureShareKit, in dependency order, rather
+   than as blocking tags. Either form satisfies this check; the order is
+   what matters, because gwe-share.js reads PLDShare on load. */
+{
+  const kit = index.match(/const SHARE_KIT_SRC=\[([^\]]*)\]/);
+  const order = kit ? (kit[1].match(/'[^']+'/g) || []).map(x => x.slice(2, -1)) : [];
+  for (const need of ['vendor/share.js', 'vendor/save.js', 'lib/gwe-share.js']) {
+    assert.ok(index.includes('<script src="' + need + '"') || order.includes(need), 'index.html does not load ' + need);
+  }
+  if (order.length) assert.deepEqual(order, ['vendor/share.js', 'vendor/save.js', 'lib/gwe-share.js'],
+    'the share kit must load share.js, then save.js, then gwe-share.js');
+  assert.ok(/await ensureShareKit\(\)/.test(index), 'saveBlob and the card builders must wait for the share kit');
 }
 assert.ok(/GWEShare\.(totwSpec|captainSpec|ratingSpec)/.test(index), 'index.html never builds a card through the adapters');
 assert.ok(/GWEShare\.(reportSpec|compareSpec|debriefSpec)/.test(index), 'index.html never builds a view card');
