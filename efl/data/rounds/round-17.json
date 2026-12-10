@@ -12021,5 +12021,167 @@
       "3448": 95
     }
   },
-  "result": null
+  "result": {
+    "gradedAt": "2026-12-10T09:40:49.442Z",
+    "attribution": "clean",
+    "window": {
+      "lastKickoff": "2026-12-09T20:00:00.000Z",
+      "nextRoundKickoff": "2026-12-10T20:00:00.000Z"
+    },
+    "fixtures": {
+      "played": 27,
+      "total": 27
+    },
+    "pointsField": "totalPoints",
+    "clubBasis": "official-points",
+    "crowdClubs": {
+      "ids": [
+        "41",
+        "35"
+      ],
+      "value": 19
+    },
+    "squad": {
+      "players": [
+        {
+          "id": "222340",
+          "name": "V. Johansson",
+          "club": "Stoke City",
+          "position": "GK",
+          "points": 12
+        },
+        {
+          "id": "197394",
+          "name": "A. Collins",
+          "club": "MK Dons",
+          "position": "FWD",
+          "points": null
+        },
+        {
+          "id": "229594",
+          "name": "P. Neumann",
+          "club": "Birmingham City",
+          "position": "DEF",
+          "points": 7
+        },
+        {
+          "id": "443294",
+          "name": "S. McLoughlin",
+          "club": "Blackburn Rovers",
+          "position": "DEF",
+          "points": 7
+        },
+        {
+          "id": "523851",
+          "name": "J. Moylan",
+          "club": "Cardiff City",
+          "position": "MID",
+          "points": 26
+        },
+        {
+          "id": "220336",
+          "name": "C. Lakin",
+          "club": "Barnet",
+          "position": "MID",
+          "points": null
+        },
+        {
+          "id": "552425",
+          "name": "S. Peck",
+          "club": "Sheffield United",
+          "position": "MID",
+          "points": 4
+        }
+      ],
+      "total": 56,
+      "unresolved": 2,
+      "formation": "1-2-3-1"
+    },
+    "captain": {
+      "id": "523851",
+      "points": 26,
+      "rank": 1,
+      "ties": 1,
+      "wasBest": true,
+      "bestPoints": 26,
+      "bestId": "523851",
+      "foregonePerMultiple": 0,
+      "vsOwnMean": 14.8
+    },
+    "clubs": {
+      "basis": "official-points",
+      "total": 8,
+      "perClub": [
+        {
+          "id": "5",
+          "value": 5,
+          "outcome": {
+            "played": 2,
+            "wins": 0,
+            "draws": 1,
+            "losses": 1,
+            "goalsFor": 3,
+            "goalsAgainst": 5,
+            "cleanSheets": 0,
+            "leaguePoints": 1
+          }
+        },
+        {
+          "id": "20",
+          "value": 3,
+          "outcome": {
+            "played": 2,
+            "wins": 0,
+            "draws": 1,
+            "losses": 1,
+            "goalsFor": 2,
+            "goalsAgainst": 5,
+            "cleanSheets": 0,
+            "leaguePoints": 1
+          }
+        }
+      ],
+      "fieldMean": 7.566666666666666,
+      "fieldMeanTwo": 15.133333333333333,
+      "bestTwo": 34,
+      "percentile": 0.2833333333333333
+    },
+    "baselines": {
+      "randomMean": 15.2245,
+      "randomMedian": 14,
+      "randomSamples": 2000,
+      "percentile": 0.99875,
+      "naive": 74,
+      "ceiling": 155,
+      "ceilingFormation": "1-2-3-1",
+      "fieldMean": 2.131452167928424,
+      "fieldMeanSeven": 14.920165175498967
+    },
+    "model": {
+      "n": 1453,
+      "rho": 0.7037716755417316,
+      "topDecileLift": 3.6432988542861278,
+      "byPosition": {
+        "GK": {
+          "n": 150,
+          "rho": 0.7073728225491531
+        },
+        "DEF": {
+          "n": 462,
+          "rho": 0.6757438686936794
+        },
+        "MID": {
+          "n": 473,
+          "rho": 0.7376563780937871
+        },
+        "FWD": {
+          "n": 368,
+          "rho": 0.7538245253600562
+        }
+      }
+    },
+    "universe": {
+      "players": 1453
+    }
+  }
 }
