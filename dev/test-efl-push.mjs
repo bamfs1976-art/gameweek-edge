@@ -147,6 +147,8 @@ Object.assign(process.env, { SUPABASE_URL: 'x', SUPABASE_SERVICE_ROLE_KEY: 'x', 
 {
   const cron = require(join(ROOT, 'netlify/functions/efl-push-cron.js'));
   ok(cron.config.schedule === '*/15 * * * *', 'runs every 15 minutes');
+  const toml = (await import('node:fs')).readFileSync(join(ROOT, 'netlify.toml'), 'utf8');
+  ok(/\[functions\."efl-push-cron"\]\s*\n\s*schedule = "\*\/15 \* \* \* \*"/.test(toml), 'the schedule is declared in netlify.toml, where this site\'s deploys read it');
   const lock = Date.now() + 3 * HOUR - 5 * 60e3;       /* the 3-hour reminder is 5 minutes overdue */
   let fetched = null;
   globalThis.fetch = async (url) => { fetched = url; return { ok: true, json: async () => [{ roundNumber: 21, status: 'upcoming', lockoutDate: new Date(lock).toISOString() }] }; };

@@ -440,6 +440,11 @@
 [functions."alerts-channels"]
   schedule = "@hourly"
 
+# Fantasy EFL push deadline reminders. Declared here because this site's
+# deploys register schedules from netlify.toml, not from exports.config.
+[functions."efl-push-cron"]
+  schedule = "*/15 * * * *"
+
 [functions."push-cron"]
   schedule = "@hourly"
   # The card-ban ladder comes from the same two vendored files the app loads
