@@ -12,6 +12,7 @@ import { readLog, seasonFor, usageCounts, CLUB_SEASON_USES } from './clubs.js';
 import {
   checklist, nextDeadline, countdownText, fmtDeadline, buildIcs, REMIND_OPTIONS, DEFAULT_REMIND
 } from './deadline.js';
+import { pushSupported, pushState, enablePush, disablePush, pushStatusText } from './push.js';
 import {
   esc, mount, initTheme, sourceBanner, errorState, emptyState, fdrCell, homeAwayBadge, fmtDay,
   flagBadge, flagDetail, fdrLegend
@@ -23,6 +24,10 @@ const SQUAD_KEY = 'ge-efl-squad';          /* written by page-home.js */
 const REMIND_KEY = 'ge-efl-reminders';
 
 let snapshot = null;
+/* Push reminder state. Declared up here, before start() runs, because
+   start() reaches setupPush() before the bottom of this module is read. */
+let pushOn = false;
+let pushSel = null;
 
 start();
 
@@ -184,7 +189,11 @@ function setupReminders() {
   const prefs = readPrefs();
   const sel = document.getElementById('rm-when');
   sel.value = prefs.when;
-  sel.addEventListener('change', () => writePrefs({ ...readPrefs(), when: sel.value }));
+  sel.addEventListener('change', () => {
+    writePrefs({ ...readPrefs(), when: sel.value });
+    if (pushOn) setPush(true);   /* a push reminder follows the new time */
+  });
+  setupPush(sel);
   if (prefs.lastRound) {
     document.getElementById('rm-note').textContent =
       `You last added deadlines up to round ${prefs.lastRound}. Download again if the fixture list has changed.`;
@@ -207,4 +216,45 @@ function setupReminders() {
     note.textContent = `Downloaded ${count} reminder${count === 1 ? '' : 's'}, ${REMIND_OPTIONS[when].label}, up to round ${lastRound}. `
       + 'Open the file to add them to your calendar.';
   });
+}
+
+/* ── Push reminder ───────────────────────────────────────── */
+
+
+function showPush(note) {
+  const btn = document.getElementById('pu-toggle');
+  const status = document.getElementById('pu-status');
+  const supported = pushSupported(window);
+  const permission = supported ? Notification.permission : 'default';
+  status.textContent = note || pushStatusText({ supported, permission, on: pushOn, when: pushSel.value });
+  btn.hidden = !supported || permission === 'denied';
+  btn.disabled = false;
+  btn.textContent = pushOn ? 'Turn off push reminder' : 'Turn on push reminder';
+}
+
+async function setPush(on) {
+  const btn = document.getElementById('pu-toggle');
+  btn.disabled = true;
+  try {
+    if (on) await enablePush(pushSel.value); else await disablePush();
+    pushOn = on;
+    showPush();
+  } catch (e) {
+    const why = e && e.message;
+    showPush(why === 'not-configured' ? 'Push reminders are not switched on for this site yet. The calendar file above still works.'
+      : why === 'denied' ? pushStatusText({ supported: true, permission: Notification.permission, on: false })
+      : 'That did not work. Check your connection and try again.');
+  }
+}
+
+async function setupPush(sel) {
+  pushSel = sel;
+  const btn = document.getElementById('pu-toggle');
+  if (pushSupported(window)) {
+    const st = await pushState();
+    pushOn = st.on;
+    if (st.on && st.when && st.when !== sel.value) sel.value = st.when;
+  }
+  btn.addEventListener('click', () => setPush(!pushOn));
+  showPush();
 }

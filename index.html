@@ -28324,6 +28324,10 @@ function urlB64ToUint8(base64){
   const raw=atob(b);const arr=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);return arr;
 }
+/* Shared with Fantasy EFL (efl/app/assets/push.js): what this browser's
+   push subscription carries. {fpl:false} means only Fantasy EFL reminders. */
+function pushScope(){try{const s=JSON.parse(localStorage.getItem('ge-push-scope')||'null');return s&&typeof s==='object'?s:null;}catch(_){return null;}}
+function setPushScope(s){try{localStorage.setItem('ge-push-scope',JSON.stringify(s));}catch(_){}}
 async function getPushSub(){try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription();}catch(_){return null;}}
 async function postSub(sub){
   return fetch(apiBase()+'/api/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -28339,7 +28343,9 @@ async function enablePush(){
     const {key}=await r.json();
     const reg=await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(key)});
-    await postSub(sub);
+    const res=await postSub(sub);
+    let j=null;try{j=res&&res.ok?await res.json():null;}catch(_){}
+    setPushScope({fpl:true,efl:j&&j.efl?j.efl:((pushScope()||{}).efl||false)});
     window.GENative&&GENative.hapticSuccess();
     toast('Push alerts on');
   }catch(e){}
@@ -28347,12 +28353,14 @@ async function enablePush(){
 }
 async function disablePush(){
   try{const sub=await getPushSub();
-    if(sub){await fetch(apiBase()+'/api/push-unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe();}toast('Push alerts off');
+    if(sub){await fetch(apiBase()+'/api/push-unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe();}setPushScope({fpl:false,efl:false});toast('Push alerts off');
   }catch(_){}
   refreshPushUI();
 }
 /* Keep the server's copy of prefs in step when toggles change. */
-async function syncPushPrefs(){try{const sub=await getPushSub();if(sub)await postSub(sub);}catch(_){}}
+/* A browser subscribed only for Fantasy EFL reminders is left alone: a
+   watchlist change must not switch FPL alerts on without being asked. */
+async function syncPushPrefs(){try{const sc=pushScope();if(sc&&sc.fpl===false)return;const sub=await getPushSub();if(sub)await postSub(sub);}catch(_){}}
 
 async function refreshPushUI(){
   const statusEl=document.getElementById('push-status'),btn=document.getElementById('push-toggle');
@@ -28360,7 +28368,9 @@ async function refreshPushUI(){
   if(!pushSupported()){statusEl.textContent='Push isn’t available in this browser. Add the app to your home screen to enable it.';btn.style.display='none';return;}
   if(Notification.permission==='denied'){statusEl.textContent='Notifications are blocked: turn them on in your browser/app settings.';btn.style.display='none';return;}
   const sub=await getPushSub();btn.style.display='';btn.disabled=false;
-  if(sub){statusEl.textContent='Push alerts are on for this device.';btn.textContent='Turn off';btn.onclick=disablePush;}
+  const sc=pushScope();
+  if(sub&&sc&&sc.fpl===false){statusEl.textContent='Only Fantasy EFL deadline reminders are on for this device. Turn on FPL alerts to add price changes, injury flags and FPL deadline reminders.';btn.textContent='Turn on FPL alerts';btn.onclick=enablePush;}
+  else if(sub){statusEl.textContent='Push alerts are on for this device.'+(sc&&sc.efl?' Fantasy EFL deadline reminders are on too, and turning off stops both.':'');btn.textContent='Turn off';btn.onclick=disablePush;}
   else{statusEl.textContent='Get price changes, injury flags and deadline reminders. Even when the app is closed.';btn.textContent='Enable push alerts';btn.onclick=enablePush;}
 }
 
