@@ -89,6 +89,10 @@ console.log('\n• answers: plain sentences, sources and estimates');
     { player: 'Gabriel', team: 'ARS', position: 'DEF', price: 6, projected_points: 5, status: 'available' },
     { player: 'Raya', team: 'ARS', position: 'GK', price: 6, projected_points: 5, status: 'available' }] });
   ok(dd.answer.startsWith('Neither is a captain option') && dd.answer.includes('Gabriel and Raya are left out'), 'no midfielder or forward: says so, picks nobody');
+  const inj = c('fpl_player_projection', 'captain', { gameweek: 15, players: [
+    { player: 'Raya', team: 'ARS', position: 'GK', price: 6, projected_points: 3.3, status: 'available' },
+    { player: 'Saka', team: 'ARS', position: 'MID', price: 9, projected_points: null, status: 'injured' }] });
+  ok(inj.answer.includes('Raya is left out') && inj.answer.includes('Saka has no projection for GW15'), 'gives the reason for each player');
   const nf = c('fpl_player_projection', 'projection', { players: [], not_found: ['Nobody'] });
   ok(nf.answer.includes('Nobody'), 'names it could not find are listed');
   const pr = c('fpl_price_predictions', 'price', { risers: [{ player: 'A', team: 'X', price: 5, probability: 80 }], fallers: [] });

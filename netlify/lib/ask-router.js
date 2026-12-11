@@ -143,7 +143,11 @@ function compose(route, result) {
         const note = left.length ? ' ' + left.join(' and ') + (left.length === 1 ? ' is' : ' are')
           + ' left out: Gameweek Edge picks captains from midfielders and forwards only.' : '';
         if (best) answer = 'On projection, ' + best.player + ' is the stronger captain for ' + gw + '.' + note;
-        else if (left.length) answer = 'Neither is a captain option here.' + note;
+        else {
+          const noProj = ps.filter((p) => capOk(p) && p.projected_points == null).map((p) => p.player);
+          answer = 'Neither is a captain option here.' + note
+            + (noProj.length ? ' ' + noProj.join(' and ') + (noProj.length === 1 ? ' has' : ' have') + ' no projection for ' + gw + '.' : '');
+        }
       }
       return { answer: answer + notFound, lines, estimate: true, source: 'Gameweek Edge points model', link: 'captain' };
     }
