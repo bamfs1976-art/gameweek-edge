@@ -28,6 +28,7 @@
    SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. */
 
 const webpush = require('web-push');
+const { inQuietHours } = require('../lib/alert-rules');
 const { createClient } = require('@supabase/supabase-js');
 const { liveScope, holdVolatile, observe, trackMinutes } = require('../lib/live-events');
 
@@ -255,6 +256,7 @@ exports.handler = async () => {
         : targets.filter((s) => !s.prefs || s.prefs[type === 'correction' ? 'scorer' : type] !== false);
       const url = type === 'captainout' ? '/?panel=captain' : '/?panel=liverank';
       await Promise.allSettled(recip.map(async (s) => {
+        if (inQuietHours(s.prefs, new Date(), type)) return;   /* quiet hours: skipped, not queued */
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

@@ -19,6 +19,12 @@ try{
   if(geTheme!=='light' && geTheme!=='dark')
     geTheme = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', geTheme);
+  /* High contrast: a stored choice wins, else the device's setting. */
+  var geHc = null;
+  try{ geHc = localStorage.getItem('ge-contrast'); }catch(_){}
+  if(geHc!=='high' && geHc!=='normal')
+    geHc = (window.matchMedia && matchMedia('(prefers-contrast: more)').matches) ? 'high' : 'normal';
+  if(geHc==='high') document.documentElement.setAttribute('data-contrast','high');
   var geTc = document.querySelector('meta[name="theme-color"]');
   if(geTc && geTheme==='light') geTc.setAttribute('content','#f4f6f8');
 }catch(_){}
@@ -3415,6 +3421,32 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .mode-seg .seg-b.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 .mode-opt.on b{color:var(--tab-on)}
 
+.dcz{margin-top:16px}.dcz-sum{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+.dcz-list{list-style:none;margin:8px 0 12px;padding:0}
+.dcz-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border)}
+.dcz-lab{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:40px}
+.dcz-btns{display:flex;gap:4px;flex-shrink:0}
+.dcz-note{display:block;font-size:12px;color:var(--text-3)}
+/* High contrast. An opt-in (or the device's "more contrast" setting) for
+   readers who find the grey ramp too faint: every ink step moves to near
+   full contrast, borders get heavier and focus rings get thicker. Colours
+   still mean the same thing, so no chart or badge changes its meaning. */
+[data-contrast="high"]{
+  --text:#ffffff;--text-2:#e6ebf0;--text-3:#d0d7de;--text-4:#b4bec8;
+  --border:#5b6672;--border-2:#76828f;--border-3:#9aa6b2;
+  --bg:#000000;--surface:#05070a;--surface-2:#0b0e12;--surface-3:#12161b;
+  --green:#3cf08f;--green-bright:#6cffad;--amber:#ffc04d;--red:#ff7b7d;--blue:#8cb8ff;
+}
+[data-theme="light"][data-contrast="high"]{
+  --text:#000000;--text-2:#1b232b;--text-3:#262f38;--text-4:#3b4651;
+  --border:rgba(0,0,0,.45);--border-2:rgba(0,0,0,.6);--border-3:rgba(0,0,0,.75);
+  --bg:#ffffff;--surface:#ffffff;--surface-2:#ffffff;--surface-3:#f1f3f5;
+  --green:#0a5c32;--green-bright:#0a5c32;--amber:#6b4108;--red:#a3201c;--blue:#1d4f99;
+}
+[data-contrast="high"] .card{border-width:2px}
+[data-contrast="high"] a:not(.btn){text-decoration:underline;text-underline-offset:2px}
+[data-contrast="high"] :focus-visible{outline:3.5px solid var(--text)!important;outline-offset:3px}
+[data-contrast="high"] .badge{border:1px solid currentColor}
 /* Motion discipline. */
 @media(prefers-reduced-motion:reduce){
   /* Duration alone does not stop an infinite loop repainting every frame:
@@ -3581,6 +3613,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
             Install app
           </button>
           <button class="tbm-row" id="density-btn" aria-label="Switch between the essentials and every tool">Depth: Essentials</button>
+          <button class="tbm-row" id="contrast-btn" aria-label="Turn high contrast on or off" aria-pressed="false">Contrast: Standard</button>
           <button class="tbm-row" id="refresh-btn" aria-label="Refresh data">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>
             Refresh data
@@ -6496,6 +6529,17 @@ function jt(term,label){const def=GLOSSARY[term]||'';
    labels; expert shows everything. Default beginner until a team is linked. */
 function getDensity(){try{return localStorage.getItem('ge-density')||(getMid()?'expert':'beginner');}catch(_){return 'beginner';}}
 function applyDensity(d){if(document.body)document.body.setAttribute('data-density',d);}
+/* High contrast: stored as 'high' or 'normal'. With no choice stored the
+   device's prefers-contrast setting decides, as the head script does. */
+function getContrast(){let v=null;try{v=localStorage.getItem('ge-contrast');}catch(_){}
+  if(v==='high'||v==='normal')return v;
+  return (window.matchMedia&&matchMedia('(prefers-contrast: more)').matches)?'high':'normal';}
+function applyContrast(v){const r=document.documentElement;
+  if(v==='high')r.setAttribute('data-contrast','high');else r.removeAttribute('data-contrast');
+  const b=document.getElementById('contrast-btn');
+  if(b){b.textContent='Contrast: '+(v==='high'?'High':'Standard');b.setAttribute('aria-pressed',v==='high'?'true':'false');}}
+function setContrast(v){try{localStorage.setItem('ge-contrast',v);}catch(_){}applyContrast(v);
+  try{track('contrast_'+v);}catch(_){}}
 /* The Depth control: Essentials (default) or Everything, persisted. */
 function densityLabel(d){return d==='beginner'?'Essentials':'Everything';}
 function setDensity(d){try{localStorage.setItem('ge-density',d);}catch(_){}applyDensity(d);
@@ -6832,6 +6876,8 @@ function wireUXButtons(){
     if(pm&&pm.classList.contains('show')&&typeof closePlayer==='function')closePlayer();});}
   const d=document.getElementById('density-btn');if(d&&!d._w){d._w=1;d.textContent='Depth: '+densityLabel(getDensity());
     d.addEventListener('click',function(){setDensity(getDensity()==='beginner'?'expert':'beginner');});}
+  const hc=document.getElementById('contrast-btn');if(hc&&!hc._w){hc._w=1;applyContrast(getContrast());
+    hc.addEventListener('click',function(){setContrast(getContrast()==='high'?'normal':'high');});}
 }
 (function(){function ux(){applyDensity(getDensity());wireUXButtons();buildRightRail();try{renderSiteLinks();}catch(_){}try{renderConsentBar();}catch(_){}}
   if(document.readyState!=='loading')ux();else document.addEventListener('DOMContentLoaded',ux);
@@ -8944,6 +8990,58 @@ const NEXT_WHY={
   allplayers:'Every player, one table, eleven lenses',
   price:'Tonight’s likely risers and fallers'
 };
+/* ── Dashboard layout ──────────────────────────────────────────
+   Free for everyone: show, hide and reorder the dashboard's sections.
+   Stored on this device as ge-dash {order:[keys],hidden:[keys]}. Keys the
+   app no longer knows are dropped, and new sections join at their default
+   place, so an old saved layout never hides something new by accident. */
+const DASH_SECTIONS=[['board','Scoreboard'],['action','Captain call'],['action2','Transfer and bench calls'],
+  ['xi','Model XI'],['diffs','Differentials'],['live','Live state'],['feed','Signals']];
+const DASH_GRID=['xi','diffs','live'];
+const DASH_EXPERT=['xi','diffs','live','feed'];
+function dashDefaultOrder(mid){const o=DASH_SECTIONS.map(x=>x[0]);
+  return mid?o:['action','board'].concat(o.slice(2));}
+function dashLayout(pref,mid){
+  const known=DASH_SECTIONS.map(x=>x[0]);const def=dashDefaultOrder(mid);
+  const p=pref&&typeof pref==='object'?pref:null;
+  let order=p&&Array.isArray(p.order)?p.order.filter((k,i,a)=>known.includes(k)&&a.indexOf(k)===i):[];
+  def.forEach(k=>{if(!order.includes(k)){const at=def.indexOf(k);
+    /* Slot a missing key in after the nearest default neighbour already placed. */
+    let pos=order.length;for(let j=at-1;j>=0;j--){const n=order.indexOf(def[j]);if(n>=0){pos=n+1;break;}}
+    if(!order.length||at===0)pos=0;order.splice(pos,0,k);}});
+  if(!p||!Array.isArray(p.order)||!p.order.length)order=def.slice();
+  const hidden=p&&Array.isArray(p.hidden)?p.hidden.filter(k=>known.includes(k)):[];
+  return {all:order,order:order.filter(k=>!hidden.includes(k)),hidden,custom:!!(p&&((p.order&&p.order.length)||hidden.length))};}
+function loadDashPref(){try{return JSON.parse(localStorage.getItem('ge-dash')||'null');}catch(_){return null;}}
+function saveDashPref(p){try{if(p)localStorage.setItem('ge-dash',JSON.stringify(p));else localStorage.removeItem('ge-dash');}catch(_){}}
+function dashCustomiser(lay){
+  const nm=Object.fromEntries(DASH_SECTIONS);
+  const rows=lay.all.map((k,i)=>{const on=!lay.hidden.includes(k);
+    return '<li class="dcz-row"><label class="dcz-lab"><input type="checkbox" '+(on?'checked ':'')+
+      'onchange="dashCz(\''+k+'\',\'toggle\')"><span>'+esc(nm[k])+
+      (DASH_EXPERT.includes(k)?'<span class="dcz-note">Shown at Everything depth</span>':'')+'</span></label>'+
+      '<span class="dcz-btns"><button class="btn btn-ghost btn-sm" aria-label="Move '+esc(nm[k])+' up" '+(i===0?'disabled ':'')+
+      'onclick="dashCz(\''+k+'\',\'up\')">\u2191</button><button class="btn btn-ghost btn-sm" aria-label="Move '+esc(nm[k])+' down" '+
+      (i===lay.all.length-1?'disabled ':'')+'onclick="dashCz(\''+k+'\',\'down\')">\u2193</button></span></li>';}).join('');
+  return '<details class="card dcz" id="dash-cust"'+(window._dczOpen?' open':'')+' ontoggle="window._dczOpen=this.open">'+
+    '<summary class="dcz-sum">Customise this page'+(lay.custom?' <span class="badge badge-green">Your layout</span>':'')+'</summary>'+
+    '<p class="muted fs-12">Show, hide or reorder sections. Saved on this device. Free for everyone.</p>'+
+    '<ul class="dcz-list">'+rows+'</ul>'+
+    '<button class="btn btn-ghost btn-sm" onclick="dashCz(null,\'reset\')"'+(lay.custom?'':' disabled')+'>Reset to default</button></details>';}
+function dashCz(k,act){
+  const mid=getMid();const lay=dashLayout(loadDashPref(),mid);
+  let order=lay.all.slice(),hidden=lay.hidden.slice();
+  if(act==='reset'){saveDashPref(null);}
+  else{const i=order.indexOf(k);
+    if(act==='toggle'){hidden=hidden.includes(k)?hidden.filter(x=>x!==k):hidden.concat(k);}
+    else if(act==='up'&&i>0){order.splice(i,1);order.splice(i-1,0,k);}
+    else if(act==='down'&&i>=0&&i<order.length-1){order.splice(i,1);order.splice(i+1,0,k);}
+    saveDashPref({order,hidden});}
+  try{track('dash_customise',{act});}catch(_){}
+  window._dczOpen=true;rerenderDashboard();}
+function rerenderDashboard(){const h=window._dashHost;
+  if(h&&h.isConnected){const y=window.scrollY;Promise.resolve(hydrateDashboard(h)).then(()=>{
+    window.scrollTo(0,y);const c=document.getElementById('dash-cust');if(c)c.scrollIntoView({block:'nearest'});}).catch(()=>{});}}
 function dashNextSteps(mid){
   /* Two contextual next-actions, not a link grid — the More index carries
      the full map. Linked managers plan; unlinked visitors explore. */
@@ -9172,6 +9270,7 @@ function dashBoard(b,fixtures,mid,entry,hist,liveGwPts){
 }
 
 async function hydrateDashboard(host){
+  window._dashHost=host;
   const mid=getMid();
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   const nf=buildNextFix(b,fixtures);
@@ -9526,9 +9625,20 @@ async function hydrateDashboard(host){
      which answers nothing for a newcomer. They get the captain call first:
      the product's answer, before its scoreboard. A linked manager keeps
      the board on top, because there it leads with their own points. */
-  host.innerHTML=hero+(mid?board+q1:q1+board)+q1b+jump+
-    '<div class="quad-grid expert-only">'+q2+q3+q4+'</div>'+q5+
-    dashNextSteps(mid)+trust;
+  /* The reader's own layout, when they have saved one (Customise, below).
+     With no saved layout this rebuilds the page exactly as before. */
+  const secHtml={board,action:q1,action2:q1b,xi:q2,diffs:q3,live:q4,feed:q5};
+  const lay=dashLayout(loadDashPref(),mid);
+  const visJump=jumpSecs.filter(([id])=>lay.order.includes({'sec-xi':'xi','sec-diffs':'diffs','sec-live':'live','sec-signals':'feed'}[id]));
+  const jumpHtml=visJump.length?jump.replace(/<a href[\s\S]*<\/nav>$/,visJump.map(([id,l])=>'<a href="#" onclick="var s=document.getElementById(\''+id+'\');if(s)s.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false">'+l+'</a>').join('')+'</nav>'):'';
+  let body='',grid='',jumped=false;
+  const flush=()=>{if(grid){body+='<div class="quad-grid expert-only">'+grid+'</div>';grid='';}};
+  lay.order.forEach(k=>{
+    if(DASH_GRID.includes(k)||k==='feed'){if(!jumped){flush();body+=jumpHtml;jumped=true;}}
+    if(DASH_GRID.includes(k))grid+=secHtml[k];else{flush();body+=secHtml[k]||'';}
+  });
+  flush();
+  host.innerHTML=hero+body+dashCustomiser(lay)+dashNextSteps(mid)+trust;
   tickTicker();
 }
 
@@ -16770,6 +16880,20 @@ async function hydratePriceMoves(host){
   const estimateIntro='<div class="dl-sub" style="margin-bottom:12px">Likelihood of a price move at the next update'+
       whenTxt+
       ', from net transfers against an ownership-scaled threshold. FPL is not publishing its own progress figure right now, so these are <b>our estimates</b>: its exact algorithm is not public.</div>';
+  /* Your watchlist, in the same bands as the tables below: FPL's own
+     figure when it publishes one, our estimate when it does not, and the
+     card says which. Push alerts for these players are in Alerts. */
+  const wIds=loadWatch().filter(id=>b.els[id]);
+  const watchCard='<div class="card mb-20" id="pr-watch"><div class="card-title">'+svg(ICON.bell,'width="15" height="15"')+' Your watchlist</div>'+
+    (wIds.length
+      ? '<p class="dl-sub" style="margin:0 0 8px">'+(haveOfficial?'Bands from FPL’s own published figure.':'Bands are <b>our estimate</b>: FPL is not publishing its own figure right now.')+
+          ' <a href="/alerts" onclick="openPanel(\'alerts\');return false">Alert me</a> when one moves.</p>'+
+        dlTable(b,wIds.map(id=>b.els[id]),['To a move','Net'],e=>{
+          if(haveOfficial){const mv=fplPriceMove(e);const pct=mv?mv.pct:0;return [priceBarHtml(pct/100)+'<span class="pr-pct '+(pct>=0?'pos':'neg')+'">'+(pct>0?'+':'')+pct.toFixed(1)+'%</span>',fmtK(Math.abs(score(e)))];}
+          const pc=priceChangeProb(e,total);return [priceBarHtml(pc.progress)+'<span class="pr-pct '+(pc.dir==='fall'?'neg':'pos')+'">'+pc.prob+'%</span>',(score(e)>=0?'+':'−')+fmtK(Math.abs(score(e)))];
+        },e=>{if(haveOfficial)return offStatus(e);const pc=priceChangeProb(e,total);return priceChip(priceStatus(pc.prob,'estimate',pc.dir));})
+      : '<p class="dl-sub" style="margin:0">Add players to your watchlist from any player page and their price band shows here. You can also get a push alert when one moves, no account needed.</p>')+
+    '</div>';
   const PR_DIRS=[['both','Rises and falls'],['rise','Rises only'],['fall','Falls only']];
   const posName=p=>p?['','GKP','DEF','MID','FWD'][p]:'All positions';
   const dirName=d=>(PR_DIRS.find(x=>x[0]===d)||PR_DIRS[0])[1];
@@ -16794,6 +16918,7 @@ async function hydratePriceMoves(host){
        list for a reason the reader cannot see looks like a bug. */
     (haveOfficial&&lockedCount?'<p class="dl-sub" style="margin:0 0 10px">'+lockedCount+' player'+(lockedCount===1?' is':'s are')+
       ' locked and cannot move price yet, so '+(lockedCount===1?'that player is':'they are')+' left out.</p>':'')+
+    watchCard+
     '<div id="pr-lists">'+listsHtml()+'</div>'+
     (haveOfficial
       ? '<div class="card mb-20"><div class="card-title">What this number is</div>'+
@@ -19145,8 +19270,8 @@ function loadWatch(){
   return [];
 }
 function saveWatch(a){try{localStorage.setItem('ge-watch',JSON.stringify({season:curSeason(),ids:a}));}catch(_){}}
-function addWatch(id){const a=loadWatch();if(!a.includes(id)){a.push(id);saveWatch(a);cloudWatchAdd(id);toast('Added to watchlist');}}
-function removeWatch(id){saveWatch(loadWatch().filter(x=>x!==id));cloudWatchDel(id);toast('Removed from watchlist');}
+function addWatch(id){const a=loadWatch();if(!a.includes(id)){a.push(id);saveWatch(a);cloudWatchAdd(id);toast('Added to watchlist');syncPushPrefs();}}
+function removeWatch(id){saveWatch(loadWatch().filter(x=>x!==id));cloudWatchDel(id);toast('Removed from watchlist');syncPushPrefs();}
 async function hydrateWatchlist(host){
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   const nf=buildNextFix(b,fixtures);
@@ -20042,6 +20167,19 @@ async function hydrateHeatmap(host){
 }
 
 /* ── Alerts: live feed + local notification preferences ── */
+/* What the push server needs: the switches, quiet hours with this
+   device's time zone, and the watchlist's player ids (no account needed). */
+function pushPrefs(){
+  const p=Object.assign({},loadAlertPrefs());
+  if(p.quiet&&typeof p.quiet==='object'){let tz='Europe/London';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(_){}p.quiet=Object.assign({},p.quiet,{tz});}
+  p.watchIds=loadWatch().map(Number).filter(n=>n>0).slice(0,200);
+  return p;
+}
+/* Quiet hours, the same rule the push server applies (netlify/lib/alert-rules.js). */
+function quietWindowText(q){
+  if(!q||q.on!==true)return 'Off. Alerts arrive at any hour.';
+  return 'On, '+esc(q.from||'22:00')+' to '+esc(q.to||'08:00')+' on this device’s clock. Alerts in that window are skipped, not saved for later'+(q.deadline===false?'.':'. Deadline reminders still get through.');
+}
 function loadAlertPrefs(){try{return JSON.parse(localStorage.getItem('ge-alert-prefs')||'{}');}catch(_){return {};}}
 function setAlertPref(k,v){const p=loadAlertPrefs();p[k]=v;try{localStorage.setItem('ge-alert-prefs',JSON.stringify(p));}catch(_){}}
 async function hydrateAlerts(host){
@@ -20106,9 +20244,23 @@ async function hydrateAlerts(host){
       toggle('injury','Injuries & doubts')+
       toggle('suspension','Suspension risk: a player reaches one yellow from a ban')+
       toggle('deadline','Deadline reminders')+
-      '<div class="dl-sub" style="margin-top:12px">Live alerts and the evening price warning need your team linked. Saved on this device and synced to push when it’s on.</div></div>';
+      '<div class="dl-sub" style="margin:12px 0 8px">Your watchlist</div>'+
+      toggle('watch','Watched players: price changes, likely moves tonight and new fitness flags')+
+      '<div class="dl-sub" style="margin-top:12px">Live alerts and the evening price warning need your team linked. The watchlist needs no team or account. Saved on this device and synced to push when it’s on.</div></div>'+
+    (()=>{const q=Object.assign({on:false,from:'22:00',to:'08:00',deadline:true},prefs.quiet||{});
+      return '<div class="card" id="quiet-card" style="margin-top:20px"><div class="card-title">Quiet hours</div>'+
+        '<label class="alert-tog"><span>No push alerts overnight</span><input type="checkbox" id="q-on"'+(q.on?' checked':'')+'></label>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0">'+
+          '<label class="dl-sub" style="display:flex;gap:6px;align-items:center">From <input class="modal-in" type="time" id="q-from" value="'+esc(q.from)+'" style="width:auto"></label>'+
+          '<label class="dl-sub" style="display:flex;gap:6px;align-items:center">To <input class="modal-in" type="time" id="q-to" value="'+esc(q.to)+'" style="width:auto"></label></div>'+
+        '<label class="alert-tog"><span>Let deadline reminders through</span><input type="checkbox" id="q-dl"'+(q.deadline!==false?' checked':'')+'></label>'+
+        '<p class="dl-sub" id="q-note" style="margin:8px 0 0">'+quietWindowText(q)+'</p></div>';})();
   Array.prototype.forEach.call(host.querySelectorAll('[data-pref]'),cb=>
     cb.addEventListener('change',()=>{setAlertPref(cb.dataset.pref,cb.checked);syncPushPrefs();}));
+  const qSave=()=>{const v=id=>host.querySelector(id);
+    const q={on:v('#q-on').checked,from:v('#q-from').value||'22:00',to:v('#q-to').value||'08:00',deadline:v('#q-dl').checked};
+    setAlertPref('quiet',q);const n=v('#q-note');if(n)n.innerHTML=quietWindowText(q);syncPushPrefs();track('quiet_hours',{on:q.on});};
+  ['#q-on','#q-from','#q-to','#q-dl'].forEach(id=>{const el=host.querySelector(id);if(el)el.addEventListener('change',qSave);});
   refreshPushUI();
   renderChannels();
 }
@@ -28082,7 +28234,7 @@ function urlB64ToUint8(base64){
 async function getPushSub(){try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription();}catch(_){return null;}}
 async function postSub(sub){
   return fetch(apiBase()+'/api/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({subscription:sub.toJSON(),userId:SESSION?SESSION.user.id:null,managerId:getMid()||null,prefs:loadAlertPrefs()})});
+    body:JSON.stringify({subscription:sub.toJSON(),userId:SESSION?SESSION.user.id:null,managerId:getMid()||null,prefs:pushPrefs()})});
 }
 async function enablePush(){
   const btn=document.getElementById('push-toggle');if(btn){btn.disabled=true;btn.textContent='…';}
@@ -30450,6 +30602,27 @@ function projectXI(b,teamId,gamesPlayed){
   });
   return best;
 }
+/* Start-chance bands, on the same tiers as minsBadge (75 and 50), so a
+   player reads the same here as on his card. An estimate, not team news. */
+function startBand(v){
+  v=Number(v)||0;
+  if(v>=75)return {id:'secure',label:'Likely starter',cls:'badge-green'};
+  if(v>=50)return {id:'watch',label:'Rotation risk',cls:'badge-amber'};
+  return {id:'risky',label:'Unlikely to start',cls:'badge-red'};
+}
+/* Days of rest around a club's game in one gameweek: the shortest gap, in
+   days, between that game and the club's nearest other league fixture
+   either side. Under four days is when managers rotate. League fixtures
+   only: the official list has no cup or European games. Pure. */
+const SHORT_REST_DAYS=4;
+function restDays(fixtures,teamId,gw){
+  const mine=(fixtures||[]).filter(f=>f&&f.kickoff_time&&(f.team_h===teamId||f.team_a===teamId))
+    .map(f=>({gw:f.event,t:Date.parse(f.kickoff_time)})).filter(f=>Number.isFinite(f.t)).sort((a,c)=>a.t-c.t);
+  let best=null;
+  mine.forEach((f,i)=>{if(f.gw!==gw)return;
+    [mine[i-1],mine[i+1]].forEach(o=>{if(!o)return;const d=Math.abs(f.t-o.t)/864e5;if(best==null||d<best)best=d;});});
+  return best==null?null:Math.round(best*10)/10;
+}
 let LINEUP_TEAM=null;
 async function hydrateLineups(host){
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
@@ -30465,7 +30638,42 @@ async function hydrateLineups(host){
   const pct=x=>Math.round(x.p*100);
   const cell=x=>'<div class="pp">'+ppFigure(b,x.el)+
     '<span class="pp-nm">'+esc(x.el.web_name)+'</span>'+
-    '<span class="pp-pt">'+pct(x)+'%</span></div>';
+    '<span class="pp-pt" title="'+esc(startBand(pct(x)).label)+'">'+pct(x)+'%'+(startBand(pct(x)).id!=='secure'?' ⚠':'')+'</span></div>';
+  /* The next gameweek this club plays in, and the rest either side. */
+  const nextGw=(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id);
+  const rest=t=>restDays(fixtures,t,nextGw);
+  const restTxt=t=>{const r=rest(t);return r!=null&&r<SHORT_REST_DAYS?r+' days’ rest around GW'+nextGw:'';};
+  /* Your squad, if linked: every player's start chance and band, the doubts
+     first. The question this panel exists to answer for most readers. */
+  let mineCard='';
+  const mid=getMid();
+  if(mid){
+    try{const pk=await loadPicks(mid,b.cur.id);
+      const rows=pk.picks.map(p=>b.els[p.element]).filter(Boolean)
+        .map(e=>({e,v:minutesSecurity(e,gp[e.team])})).sort((a,c)=>a.v-c.v);
+      const risky=rows.filter(r=>startBand(r.v).id!=='secure').length;
+      mineCard='<div class="card mb-20" id="lu-mine">'+cardHead('Your squad: start chances','<span class="dl-sub">'+(risky?risky+' at risk':'all likely to start')+'</span>')+
+        '<div class="dl">'+rows.map(r=>{const bd=startBand(r.v),rt=restTxt(r.e.team);
+          return '<div class="dl-row"><span class="dl-grow" style="display:block"><span class="dl-nm">'+esc(r.e.web_name)+'</span>'+
+            '<span class="dl-sub" style="display:block;white-space:normal"><span class="badge '+bd.cls+'">'+bd.label+'</span> '+teamShort(b,r.e.team)+' · '+posShort(b,r.e.element_type)+
+            (r.e.status&&r.e.status!=='a'?' · '+esc(STATUS_LABEL[r.e.status]||r.e.status)+(r.e.news?': '+esc(r.e.news):''):'')+(rt?' · '+rt:'')+'</span></span>'+
+            '<span class="dl-col mono">'+r.v+'%</span></div>';}).join('')+'</div>'+
+        '<p class="dl-sub" style="margin:8px 0 0">Start chance is an <b>estimate</b> from this season’s starts and minutes, scaled by FPL’s fitness flag. Likely starter 75%+, rotation risk 50 to 74%, unlikely below 50%. Short rest counts league fixtures only. Source: official FPL data, '+(LAST_DATA_T?'fetched '+new Date(LAST_DATA_T).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'this session')+'.</p></div>';
+    }catch(_){}
+  }
+  /* Rotation watch for the chosen club: starters below the secure band, and
+     who is next in line if one drops out. */
+  const xiIds=new Set(proj?proj.xi.map(x=>x.el.id):[]);
+  const shaky=proj?proj.xi.filter(x=>startBand(pct(x)).id!=='secure'):[];
+  const nextIn=b.elements.filter(e=>e.team===t.id&&!xiIds.has(e.id)&&e.status==='a')
+    .map(e=>({el:e,p:minutesSecurity(e,gp[t.id])/100})).filter(x=>x.p>=0.2).sort((a,c)=>c.p-a.p).slice(0,4);
+  const rtClub=restTxt(t.id);
+  const rotCard='<div class="card mb-20" id="lu-rot"><div class="card-title">Rotation watch</div>'+
+    (rtClub?'<p class="dl-sub" style="margin:0 0 8px"><span class="badge badge-amber">Short rest</span> '+esc(t.name)+' have '+rtClub+'. Rotation is more likely.</p>':'')+
+    (shaky.length?'<div class="dl">'+shaky.map(x=>'<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(x.el.web_name)+'</span><span class="dl-sub">'+posShort(b,x.el.element_type)+' · '+startBand(pct(x)).label+'</span></span><span class="dl-col mono">'+pct(x)+'%</span></div>').join('')+'</div>'
+      :'<p class="dl-sub" style="margin:0">Every projected starter is 75%+ to start.</p>')+
+    (nextIn.length?'<div class="dl-sub" style="margin:10px 0 6px;font-weight:600">Next in line</div><div class="dl">'+nextIn.map(x=>'<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(x.el.web_name)+'</span><span class="dl-sub">'+posShort(b,x.el.element_type)+'</span></span><span class="dl-col mono">'+pct(x)+'%</span></div>').join('')+'</div>':'')+
+    '</div>';
   const rowFor=ty=>'<div class="pitch-row">'+(proj?proj.xi.filter(x=>x.el.element_type===ty).map(cell).join(''):'')+'</div>';
   const doubts=b.elements.filter(e=>e.team===t.id&&e.status&&e.status!=='a')
     .sort((a,c)=>(c.minutes||0)-(a.minutes||0)).slice(0,8);
@@ -30473,9 +30681,10 @@ async function hydrateLineups(host){
     ' <span class="badge '+(STATUS_BADGE[e.status]||'badge-grey')+'">'+(STATUS_LABEL[e.status]||e.status)+'</span></span>'+
     '<span class="dl-sub">'+posShort(b,e.element_type)+(e.news?' · '+esc(e.news):'')+'</span></span>'+
     '<span class="dl-col">'+(e.chance_of_playing_next_round==null?'–':e.chance_of_playing_next_round+'%')+'</span></div>').join('');
-  host.innerHTML=
+  host.innerHTML=mineCard+
     '<div class="card mb-20"><div class="card-title">Club</div>'+
       '<select class="modal-in" id="lineup-team" aria-label="Team" style="max-width:280px">'+opts+'</select></div>'+
+    (proj?rotCard:'')+
     (proj
       ? '<div class="grid g-sb mb-20">'+
           '<div class="card"><div class="card-title">'+crest(b,t.id,16)+' '+esc(t.name)+': projected XI '+

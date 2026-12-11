@@ -40,6 +40,8 @@ const { loadRule, justOneFromBan } = require('../lib/suspension');
    written here because this is the one job that already reads the
    bootstrap every hour. Read back by netlify/functions/price-feed.js. */
 const { recordFlow, recordChanges } = require('../lib/price-feed');
+/* Quiet hours and the watchlist, shared with push-live.js. */
+const { inQuietHours, watchIds, watchAlert } = require('../lib/alert-rules');
 
 exports.handler = async () => {
   const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
@@ -150,8 +152,11 @@ exports.handler = async () => {
 
   /* ── Deliver to opted-in subscribers ────────────────────── */
   const { data: subs } = await sb.from('gwedge_push_subs').select('*');
-  let sent = 0;
-  const push = async (s, payload) => {
+  let sent = 0, quiet = 0;
+  const now = new Date();
+  /* Inside a reader's quiet hours the alert is skipped, not queued. */
+  const push = async (s, payload, type) => {
+    if (inQuietHours(s.prefs, now, type)) { quiet++; return; }
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -196,7 +201,7 @@ exports.handler = async () => {
           body = hits.map((x) => (x.up ? '▲ ' : '▼ ') + nm(x.e) + ' → £' + (x.e.now_cost / 10).toFixed(1) + 'm').join('  ');
         }
       }
-      await push(s, { title, body, url: a.url, tag: a.type });
+      await push(s, { title, body, url: a.url, tag: a.type }, a.type);
     }));
   }
 
@@ -210,9 +215,22 @@ exports.handler = async () => {
         title: 'Price watch tonight',
         body: hits.map((x) => x.e.web_name + (x.pc.dir === 'rise' ? ' likely to rise' : ' likely to fall') + ' (~' + x.pc.prob + '%)').join('  '),
         url: '/?panel=price', tag: 'pricerisk'
-      });
+      }, 'pricerisk');
     }));
   }
 
-  return { statusCode: 200, body: 'sent ' + sent + ' notifications across ' + alerts.length + ' alerts' + (priceRisk ? ' + evening price risk' : '') };
+  /* The watchlist: one message per reader about the players they watch,
+     whether or not they own them. No FPL login or linked team needed. */
+  const priceAlert = alerts.find((a) => a.personal);
+  const ev = {
+    changed: priceAlert ? priceAlert.personal.changed : [],
+    risk: priceRisk || [],
+    injured: hadSnapshot ? injured : [],
+  };
+  await Promise.allSettled((subs || []).map(async (s) => {
+    const msg = watchAlert(watchIds(s.prefs), ev, nm);
+    if (msg) await push(s, msg, 'watch');
+  }));
+
+  return { statusCode: 200, body: 'sent ' + sent + ' notifications across ' + alerts.length + ' alerts' + (priceRisk ? ' + evening price risk' : '') + (quiet ? ', ' + quiet + ' held back by quiet hours' : '') };
 };
