@@ -81,6 +81,14 @@ console.log('\n• answers: plain sentences, sources and estimates');
     { player: 'Haaland', team: 'MCI', position: 'FWD', price: 14.5, projected_points: 6.1, status: 'available' },
     { player: 'Salah', team: 'LIV', position: 'MID', price: 13, projected_points: 6.9, status: 'available' }] });
   ok(cmp.answer.includes('Salah is the stronger captain'), 'comparison picks the higher projection');
+  const gk = c('fpl_player_projection', 'captain', { gameweek: 9, players: [
+    { player: 'Raya', team: 'ARS', position: 'GK', price: 6, projected_points: 6.5, status: 'available' },
+    { player: 'Saka', team: 'ARS', position: 'MID', price: 10, projected_points: 5.9, status: 'available' }] });
+  ok(gk.answer.includes('Saka is the stronger captain') && gk.answer.includes('Raya is left out'), 'a keeper with a higher projection is not recommended');
+  const dd = c('fpl_player_projection', 'captain', { gameweek: 9, players: [
+    { player: 'Gabriel', team: 'ARS', position: 'DEF', price: 6, projected_points: 5, status: 'available' },
+    { player: 'Raya', team: 'ARS', position: 'GK', price: 6, projected_points: 5, status: 'available' }] });
+  ok(dd.answer.startsWith('Neither is a captain option') && dd.answer.includes('Gabriel and Raya are left out'), 'no midfielder or forward: says so, picks nobody');
   const nf = c('fpl_player_projection', 'projection', { players: [], not_found: ['Nobody'] });
   ok(nf.answer.includes('Nobody'), 'names it could not find are listed');
   const pr = c('fpl_price_predictions', 'price', { risers: [{ player: 'A', team: 'X', price: 5, probability: 80 }], fallers: [] });
@@ -152,7 +160,8 @@ console.log('\n• Methodology table');
 {
   const { captainCandidate } = require(join(ROOT, 'netlify/functions/mcp.js'));
   ok(!captainCandidate({ status: 'a', element_type: 1 }), 'a fit goalkeeper is not a captain option');
-  ok(captainCandidate({ status: 'a', element_type: 2 }), 'a fit defender is');
+  ok(!captainCandidate({ status: 'a', element_type: 2 }), 'a fit defender is not, matching the site panel');
+  ok(captainCandidate({ status: 'a', element_type: 3 }), 'a fit midfielder is');
   ok(captainCandidate({ status: 'a', element_type: 4 }), 'a fit forward is');
   ok(!captainCandidate({ status: 'd', element_type: 4 }), 'a doubtful forward is not');
   ok(!captainCandidate(null), 'no player: no captain');

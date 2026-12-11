@@ -135,8 +135,15 @@ function compose(route, result) {
         + (p.status !== 'available' ? '. Flag: ' + p.status + (p.news ? ' (' + p.news + ')' : '') : '') + '.');
       let answer = 'Projected points for ' + gw + '.';
       if (route.intent === 'captain' && ps.length >= 2) {
-        const best = ps.filter((p) => p.projected_points != null).sort((a, b) => b.projected_points - a.projected_points)[0];
-        if (best) answer = 'On projection, ' + best.player + ' is the stronger captain for ' + gw + '.';
+        /* Same rule as the site's captain panel: captains come from
+           midfielders and forwards only. */
+        const capOk = (p) => p.position === 'MID' || p.position === 'FWD';
+        const left = ps.filter((p) => !capOk(p)).map((p) => p.player);
+        const best = ps.filter((p) => capOk(p) && p.projected_points != null).sort((a, b) => b.projected_points - a.projected_points)[0];
+        const note = left.length ? ' ' + left.join(' and ') + (left.length === 1 ? ' is' : ' are')
+          + ' left out: Gameweek Edge picks captains from midfielders and forwards only.' : '';
+        if (best) answer = 'On projection, ' + best.player + ' is the stronger captain for ' + gw + '.' + note;
+        else if (left.length) answer = 'Neither is a captain option here.' + note;
       }
       return { answer: answer + notFound, lines, estimate: true, source: 'Gameweek Edge points model', link: 'captain' };
     }

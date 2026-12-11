@@ -222,11 +222,12 @@ function playerRow(el, teams, proj) {
   return row;
 }
 
-/* A captain must be fit (FPL status 'a') and not a goalkeeper. A keeper's
-   clean-sheet points make his projection look steady, but he cannot haul
-   the way an attacker can, so he never belongs on a captain list. */
+/* A captain must be fit (FPL status 'a') and a midfielder or forward, the
+   same rule as the site's captain panel (captainEligible in index.html).
+   Clean-sheet points make a keeper's or defender's projection look steady,
+   but they rarely haul the way an attacker does. */
 function captainCandidate(el) {
-  return !!el && el.status === 'a' && el.element_type !== 1;
+  return !!el && el.status === 'a' && (el.element_type === 3 || el.element_type === 4);
 }
 
 /* Match on the name people actually type. FPL's web_name is the short one
@@ -362,7 +363,7 @@ const TOOLS = [
       }
       return {
         gameweek: proj.gw, deadline: proj.deadline, captains: rows,
-        method: 'Ranked on projected points for the upcoming gameweek only. Goalkeepers are left out. Haul probability is the '
+        method: 'Ranked on projected points for the upcoming gameweek only. Only midfielders and forwards are ranked, as on the site. Haul probability is the '
           + 'chance of 10 or more points, blank probability the chance of 2 or fewer. On a double '
           + 'gameweek the projection covers both matches and the probabilities are omitted, because '
           + 'the model forecasts one match at a time.',
