@@ -222,6 +222,13 @@ function playerRow(el, teams, proj) {
   return row;
 }
 
+/* A captain must be fit (FPL status 'a') and not a goalkeeper. A keeper's
+   clean-sheet points make his projection look steady, but he cannot haul
+   the way an attacker can, so he never belongs on a captain list. */
+function captainCandidate(el) {
+  return !!el && el.status === 'a' && el.element_type !== 1;
+}
+
 /* Match on the name people actually type. FPL's web_name is the short one
    ("Saka"), first/second names carry the rest, and a search that only read
    web_name would miss "Bukayo" and every full name a person writes out. */
@@ -344,7 +351,7 @@ const TOOLS = [
          but an injured or suspended player should not appear on a captain
          list at all, whatever the arithmetic says. */
       const rows = pool
-        .filter((el) => el.status === 'a' && proj.byId.has(el.id))
+        .filter((el) => captainCandidate(el) && proj.byId.has(el.id))
         .map((el) => playerRow(el, teams, proj.byId.get(el.id)))
         .sort((a, b) => b.projected_points - a.projected_points)
         .slice(0, limit);
@@ -355,7 +362,7 @@ const TOOLS = [
       }
       return {
         gameweek: proj.gw, deadline: proj.deadline, captains: rows,
-        method: 'Ranked on projected points for the upcoming gameweek only. Haul probability is the '
+        method: 'Ranked on projected points for the upcoming gameweek only. Goalkeepers are left out. Haul probability is the '
           + 'chance of 10 or more points, blank probability the chance of 2 or fewer. On a double '
           + 'gameweek the projection covers both matches and the probabilities are omitted, because '
           + 'the model forecasts one match at a time.',
@@ -823,3 +830,4 @@ module.exports.priceChangeProb = priceChangeProb;
 /* For ask.js: the same cached bootstrap, so the Ask box and the MCP tools
    read one snapshot rather than two. */
 module.exports.snapshot = snapshot;
+module.exports.captainCandidate = captainCandidate;

@@ -149,5 +149,14 @@ console.log('\n• Methodology table');
   ok(body.includes('bt-table') && body.includes('Ten seasons, every result'), 'the pre-rendered /methodology carries the table');
 }
 
+{
+  const { captainCandidate } = require(join(ROOT, 'netlify/functions/mcp.js'));
+  ok(!captainCandidate({ status: 'a', element_type: 1 }), 'a fit goalkeeper is not a captain option');
+  ok(captainCandidate({ status: 'a', element_type: 2 }), 'a fit defender is');
+  ok(captainCandidate({ status: 'a', element_type: 4 }), 'a fit forward is');
+  ok(!captainCandidate({ status: 'd', element_type: 4 }), 'a doubtful forward is not');
+  ok(!captainCandidate(null), 'no player: no captain');
+}
+
 console.log(`\n${passes} passed, ${fails} failed`);
 if (fails) process.exit(1);
