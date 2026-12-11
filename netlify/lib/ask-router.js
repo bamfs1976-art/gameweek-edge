@@ -98,6 +98,8 @@ function routeQuestion(q, names) {
 
 const n1 = (v) => (v == null || !Number.isFinite(Number(v)) ? '–' : Number(v).toFixed(1));
 const pct = (v) => (v == null ? '–' : Math.round(Number(v)) + '%');
+/* Haul and blank chances arrive as fractions (0.12), not percentages. */
+const frac = (v) => (v == null ? '–' : Math.round(Number(v) * 100) + '%');
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 const HELP = 'I answer from the Gameweek Edge model, so I keep to what it knows. Try: '
@@ -129,7 +131,7 @@ function compose(route, result) {
       if (!ps.length) return { answer: 'I could not find that player.' + notFound, lines: [], estimate: false, source: null, link: null };
       const lines = ps.map((p) => p.player + ' (' + p.team + ', ' + p.position + ', £' + p.price + 'm): '
         + (p.projected_points == null ? 'no fixture in ' + gw : n1(p.projected_points) + ' projected points'
-          + (p.haul_probability != null ? ', ' + pct(p.haul_probability) + ' chance of 10+' : ''))
+          + (p.haul_probability != null ? ', ' + frac(p.haul_probability) + ' chance of 10+' : ''))
         + (p.status !== 'available' ? '. Flag: ' + p.status + (p.news ? ' (' + p.news + ')' : '') : '') + '.');
       let answer = 'Projected points for ' + gw + '.';
       if (route.intent === 'captain' && ps.length >= 2) {
@@ -144,7 +146,7 @@ function compose(route, result) {
       return {
         answer: 'Top captain picks for ' + gw + ' on projected points: ' + cs[0].player + ' leads.',
         lines: cs.slice(0, 5).map((p, i) => (i + 1) + '. ' + p.player + ' (' + p.team + '): ' + n1(p.projected_points) + ' pts'
-          + (p.haul_probability != null ? ', ' + pct(p.haul_probability) + ' haul' : '') + ', ' + p.ownership + '% owned'),
+          + (p.haul_probability != null ? ', ' + frac(p.haul_probability) + ' haul' : '') + ', ' + p.ownership + '% owned'),
         estimate: true, source: 'Gameweek Edge points model', link: 'captain',
       };
     }

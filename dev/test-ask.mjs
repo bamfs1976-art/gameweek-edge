@@ -73,9 +73,10 @@ console.log('\n• answers: plain sentences, sources and estimates');
   ok(start.estimate === true && /minutes model/.test(start.source), 'marked as an estimate with its source');
   ok(c('fpl_start_chance', 'start', { players: [{ player: 'X', team: 'A', start_chance: 60, sixty_minutes_chance: 40 }] }).answer.includes('rotation risk'), 'rotation risk band');
   ok(c('fpl_start_chance', 'start', { players: [{ player: 'X', team: 'A', start_chance: 20, sixty_minutes_chance: 10 }] }).answer.includes('unlikely'), 'unlikely band');
-  const cap = c('fpl_captain_options', 'captain', { gameweek: 9, captains: [{ player: 'Haaland', team: 'MCI', projected_points: 7.84, haul_probability: 31, ownership: 60 }] });
+  const cap = c('fpl_captain_options', 'captain', { gameweek: 9, captains: [{ player: 'Haaland', team: 'MCI', projected_points: 7.84, haul_probability: 0.312, ownership: 60 }] });
   ok(cap.answer.includes('GW9') && cap.answer.includes('Haaland'), 'captain answer names the gameweek and the pick');
   ok(cap.lines[0].includes('7.8 pts'), 'one decimal place');
+  ok(cap.lines[0].includes('31% haul'), 'haul chance is a fraction from the model, shown as a percentage');
   const cmp = c('fpl_player_projection', 'captain', { gameweek: 9, players: [
     { player: 'Haaland', team: 'MCI', position: 'FWD', price: 14.5, projected_points: 6.1, status: 'available' },
     { player: 'Salah', team: 'LIV', position: 'MID', price: 13, projected_points: 6.9, status: 'available' }] });
