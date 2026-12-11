@@ -1,12 +1,12 @@
 {
- "built": "2026-12-11T05:53:30.805Z",
+ "built": "2026-12-11T23:33:22.859Z",
  "round": 19,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-11T05:53:30.805Z",
+  "generatedAt": "2026-12-11T23:33:22.859Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -214,7 +214,7 @@
    "slug": "bolton-wanderers",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 15,
+   "position": 8,
    "points": 0,
    "played": 0,
    "form": [
@@ -293,50 +293,50 @@
     {
      "name": "G. Larrazabal",
      "position": "DEF",
-     "rating": 61.1,
+     "rating": 63.5,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), 5 clean sheets plus 8 attacking returns."
     },
     {
      "name": "M. Conway",
      "position": "DEF",
-     "rating": 60.3,
+     "rating": 62.8,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Sheehan",
      "position": "MID",
-     "rating": 59.7,
+     "rating": 61.5,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "R. Rodrigues",
      "position": "FWD",
-     "rating": 55.5,
+     "rating": 57.4,
      "status": "available",
-     "minutesShare": 85,
-     "summary": "Started 17 of 20 (85%), 5 goals and 3 assists."
+     "minutesShare": 90,
+     "summary": "Started 18 of 20 (90%), 5 goals and 3 assists."
     },
     {
      "name": "S. Iling-Junior",
      "position": "FWD",
-     "rating": 53.5,
+     "rating": 56.1,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "T. Gale",
      "position": "FWD",
-     "rating": 53.2,
+     "rating": 54.9,
      "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -1341,172 +1341,6 @@
      "position": "GK",
      "status": "injured",
      "news": "Thigh Injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
-   "id": "109",
-   "name": "Wrexham",
-   "short": "WRE",
-   "slug": "wrexham",
-   "division": "championship",
-   "divisionName": "the Championship",
-   "position": 10,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "W",
-    "D",
-    "W"
-   ],
-   "rating": 60.9,
-   "summary": "7 points from the last 3, next 3 rated 2.8 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.78
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.55
-    },
-    {
-     "label": "Home matches",
-     "value": 0.75
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 19,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Queens Park Rangers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Stoke City",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Blackburn Rovers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Bolton Wanderers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "A. Patterson",
-     "position": "GK",
-     "rating": 74.8,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "K. Moore",
-     "position": "FWD",
-     "rating": 74.5,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), playing at home."
-    },
-    {
-     "name": "C. Doyle",
-     "position": "DEF",
-     "rating": 73.1,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "B. Whiteman",
-     "position": "MID",
-     "rating": 69.5,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "J. Ekomié",
-     "position": "DEF",
-     "rating": 68.9,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "L. O'Brien",
-     "position": "MID",
-     "rating": 68.4,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "O. Rathbone",
-     "position": "MID",
-     "status": "injured",
-     "news": "Dead Leg injury, expected back 20 Dec"
-    },
-    {
-     "name": "S. Smith",
-     "position": "FWD",
-     "status": "injured",
-     "news": "ACL Knee Injury, expected back 2 May"
-    },
-    {
-     "name": "C. O'Hare",
-     "position": "MID",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 28 Feb"
-    },
-    {
-     "name": "J. Windass",
-     "position": "MID",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 2 Jan"
-    },
-    {
-     "name": "S. Revan",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 2 Jan"
     }
    ],
    "cardRisk": []
@@ -3924,6 +3758,172 @@
    "cardRisk": []
   },
   {
+   "id": "109",
+   "name": "Wrexham",
+   "short": "WRE",
+   "slug": "wrexham",
+   "division": "championship",
+   "divisionName": "the Championship",
+   "position": 11,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "L",
+    "W",
+    "D"
+   ],
+   "rating": 51.6,
+   "summary": "Next 3 rated 2.8 of 5 on average. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.44
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.55
+    },
+    {
+     "label": "Home matches",
+     "value": 0.75
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 19,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Queens Park Rangers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Stoke City",
+       "home": false,
+       "rating": 4
+      },
+      {
+       "opponent": "Blackburn Rovers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Bolton Wanderers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "name": "A. Patterson",
+     "position": "GK",
+     "rating": 75.2,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 21 of 21 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "K. Moore",
+     "position": "FWD",
+     "rating": 74.5,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 21 of 21 (100%), playing at home."
+    },
+    {
+     "name": "C. Doyle",
+     "position": "DEF",
+     "rating": 73.1,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "B. Whiteman",
+     "position": "MID",
+     "rating": 69.6,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "J. Ekomié",
+     "position": "DEF",
+     "rating": 69.1,
+     "status": "available",
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "L. O'Brien",
+     "position": "MID",
+     "rating": 69,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "O. Rathbone",
+     "position": "MID",
+     "status": "injured",
+     "news": "Dead Leg injury, expected back 20 Dec"
+    },
+    {
+     "name": "S. Smith",
+     "position": "FWD",
+     "status": "injured",
+     "news": "ACL Knee Injury, expected back 2 May"
+    },
+    {
+     "name": "C. O'Hare",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 28 Feb"
+    },
+    {
+     "name": "J. Windass",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 2 Jan"
+    },
+    {
+     "name": "S. Revan",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 2 Jan"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "437",
    "name": "Newport County",
    "short": "NPT",
@@ -4606,7 +4606,7 @@
    "slug": "norwich-city",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 14,
+   "position": 15,
    "points": 0,
    "played": 0,
    "form": [
@@ -6402,7 +6402,7 @@
    "slug": "blackburn-rovers",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 12,
+   "position": 13,
    "points": 0,
    "played": 0,
    "form": [
@@ -6592,7 +6592,7 @@
    "slug": "west-ham-united",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 13,
+   "position": 14,
    "points": 0,
    "played": 0,
    "form": [
@@ -9022,7 +9022,7 @@
    "slug": "portsmouth",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 11,
+   "position": 12,
    "points": 0,
    "played": 0,
    "form": [
@@ -9224,7 +9224,7 @@
    "slug": "sheffield-united",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 8,
+   "position": 9,
    "points": 0,
    "played": 0,
    "form": [
@@ -11203,7 +11203,7 @@
    "slug": "queens-park-rangers",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 9,
+   "position": 10,
    "points": 0,
    "played": 0,
    "form": [
