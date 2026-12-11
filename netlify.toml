@@ -445,6 +445,12 @@
 [functions."efl-push-cron"]
   schedule = "*/15 * * * *"
 
+# Live matchday pushes (goals, assists, bonus, defcon, subs). Runs every
+# 2 minutes and exits fast when no fixture is in play. Declared here for the
+# same reason as efl-push-cron: exports.config alone never registered it.
+[functions."push-live"]
+  schedule = "*/2 * * * *"
+
 [functions."push-cron"]
   schedule = "@hourly"
   # The card-ban ladder comes from the same two vendored files the app loads

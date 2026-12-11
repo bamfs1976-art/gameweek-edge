@@ -149,6 +149,17 @@ Object.assign(process.env, { SUPABASE_URL: 'x', SUPABASE_SERVICE_ROLE_KEY: 'x', 
   ok(cron.config.schedule === '*/15 * * * *', 'runs every 15 minutes');
   const toml = (await import('node:fs')).readFileSync(join(ROOT, 'netlify.toml'), 'utf8');
   ok(/\[functions\."efl-push-cron"\]\s*\n\s*schedule = "\*\/15 \* \* \* \*"/.test(toml), 'the schedule is declared in netlify.toml, where this site\'s deploys read it');
+  /* Every function that sets a schedule in code must also have one in
+     netlify.toml with the same value, or it never runs on this site. */
+  const fsm = await import('node:fs');
+  for (const f of fsm.readdirSync(join(ROOT, 'netlify/functions')).filter((n) => n.endsWith('.js'))) {
+    const m = fsm.readFileSync(join(ROOT, 'netlify/functions', f), 'utf8').match(/exports\.config\s*=\s*\{\s*schedule:\s*'([^']+)'/);
+    if (!m) continue;
+    const name = f.replace(/\.js$/, '');
+    const t = toml.match(new RegExp('\\[functions\\."' + name + '"\\]([^\\[]*)'));
+    const ts = t && t[1].match(/schedule\s*=\s*"([^"]+)"/);
+    ok(!!ts && ts[1] === m[1], name + ' has its schedule (' + m[1] + ') in netlify.toml');
+  }
   const lock = Date.now() + 3 * HOUR - 5 * 60e3;       /* the 3-hour reminder is 5 minutes overdue */
   let fetched = null;
   globalThis.fetch = async (url) => { fetched = url; return { ok: true, json: async () => [{ roundNumber: 21, status: 'upcoming', lockoutDate: new Date(lock).toISOString() }] }; };
