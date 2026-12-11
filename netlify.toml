@@ -432,6 +432,10 @@
 [functions."mcp"]
   included_files = ["index.html", "vendor/suspension_core.js", "vendor/suspension_scheme.js"]
 
+# Ask GwE answers from the MCP server's own tools, so it needs the same files.
+[functions."ask"]
+  included_files = ["index.html", "vendor/suspension_core.js", "vendor/suspension_scheme.js"]
+
 # Email and Telegram alerts: deadline reminders and Pro squad flags.
 [functions."alerts-channels"]
   schedule = "@hourly"

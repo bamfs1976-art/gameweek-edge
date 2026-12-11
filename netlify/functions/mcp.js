@@ -599,6 +599,56 @@ const TOOLS = [
     },
   },
   {
+    name: 'fpl_backtest',
+    title: 'Ten seasons of backtest',
+    description: 'How the Gameweek Edge points model scored when replayed over past Fantasy Premier '
+      + 'League seasons, one season at a time, against a simple form baseline. Use it alongside '
+      + 'fpl_model_record when somebody asks whether the model is any good over the long run, not '
+      + 'just this season. Lower error is better.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: { type: 'object', properties: { seasons: { type: 'array', items: { type: 'object' } } }, required: ['seasons'], additionalProperties: true },
+    annotations: READ_ONLY,
+    async run() {
+      /* Static require: esbuild bundles the JSON, so the tool reads the same
+         file the Methodology page reads, built offline by
+         dev/backtest-history.mjs. Nothing is recomputed here. */
+      let bt = null;
+      try { bt = require('../../data/backtest-history.json'); } catch (_) { bt = null; }
+      if (!bt || !Array.isArray(bt.seasons) || !bt.seasons.length) {
+        return toolFailure('The backtest file is not available on this deploy. The published table '
+          + 'is at ' + SITE + '/methodology.');
+      }
+      const r3 = (v) => (v == null ? null : Math.round(v * 1000) / 1000);
+      const seasons = bt.seasons.map((s) => ({
+        season: s.season,
+        data: s.mode === 'shipping' ? 'as shipped (expected-goals inputs)' : 'proxy (no expected-goals data that season)',
+        rows_when_played: s.appear.n,
+        model_error_when_played: r3(s.appear.model),
+        form_error_when_played: r3(s.appear.form),
+        beats_form_when_played: !!s.appear.beatsForm,
+        model_error_all_rows: r3(s.all.model),
+        form_error_all_rows: r3(s.all.form),
+        beats_form_all_rows: !!s.all.beatsForm,
+      }));
+      return {
+        built: bt.built,
+        seasons,
+        pooled_as_shipped: bt.pooled ? {
+          when_played: { rows: bt.pooled.appear.n, model: r3(bt.pooled.appear.model), form: r3(bt.pooled.appear.form) },
+          all_rows: { rows: bt.pooled.all.n, model: r3(bt.pooled.all.model), form: r3(bt.pooled.all.form) },
+        } : undefined,
+        caveat: 'Error is mean absolute error in FPL points per player-gameweek. When the player '
+          + 'plays, the model beat form in ' + seasons.filter((x) => x.beats_form_when_played).length
+          + ' of ' + seasons.length + ' seasons. Counting the games a player missed too, it beat form in '
+          + seasons.filter((x) => x.beats_form_all_rows).length + ' of ' + seasons.length + ': the model '
+          + 'still expects some points from a player who then sits out. Seasons before 2022-23 are a '
+          + 'proxy and are never pooled into the headline.',
+        method: bt.method + ' Full table: ' + SITE + '/methodology.',
+      };
+    },
+  },
+
+  {
     name: 'efl_round_picks',
     title: 'Pick a Fantasy EFL side',
     description: 'The model\'s best legal seven for this round of the OFFICIAL FANTASY EFL game '
@@ -770,3 +820,6 @@ exports.handler = async (event) => {
 module.exports.TOOLS = TOOLS;
 module.exports.SERVER = SERVER;
 module.exports.priceChangeProb = priceChangeProb;
+/* For ask.js: the same cached bootstrap, so the Ask box and the MCP tools
+   read one snapshot rather than two. */
+module.exports.snapshot = snapshot;

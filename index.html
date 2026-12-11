@@ -3427,6 +3427,14 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .dcz-lab{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:40px}
 .dcz-btns{display:flex;gap:4px;flex-shrink:0}
 .dcz-note{display:block;font-size:12px;color:var(--text-3)}
+.bt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:var(--r-md)}
+.bt-table{border-collapse:collapse;min-width:760px;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.bt-table th,.bt-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.bt-table thead th{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+.bt-table th[scope=row]{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:600}
+.bt-table td:nth-child(2){text-align:left}
+.bt-table tfoot th,.bt-table tfoot td{border-top:2px solid var(--border-2);border-bottom:0}
+.bt-best{font-weight:700;color:var(--green)}
 /* High contrast. An opt-in (or the device's "more contrast" setting) for
    readers who find the grey ramp too faint: every ink step moves to near
    full contrast, borders get heavier and focus rings get thicker. Colours
@@ -6883,6 +6891,35 @@ function wireUXButtons(){
   if(document.readyState!=='loading')ux();else document.addEventListener('DOMContentLoaded',ux);
   window.addEventListener('resize',function(){if(!_railBuilt&&railWanted())buildRightRail();});})();
 
+/* ── Ask GwE ─────────────────────────────────────────────
+   A question goes to /api/public/ask, which answers from the same tools the
+   MCP server offers, with no language model and no cost per question
+   (netlify/lib/ask-router.js). Each answer says where its numbers came from,
+   when they were read and whether they are estimates. Null on a network
+   failure, so callers can fall back to the on-device answer. */
+async function askGwe(text){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{const r=await fetch(apiBase()+'/api/public/ask',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({q:String(text||'').slice(0,300)})});
+    if(!r.ok)return null;const j=await r.json();return j&&typeof j.answer==='string'?j:null;
+  }catch(_){return null;}finally{clearTimeout(timer);}
+}
+function askGweWhen(iso){const t=Date.parse(iso);if(!Number.isFinite(t))return '';
+  try{return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(_){return '';}}
+function askGweLink(j){if(!j||!j.link)return '';
+  return j.link.charAt(0)==='/'?'<a href="'+esc(j.link)+'">Open \u2192</a>'
+    :'<a href="#" onclick="openPanel(\''+esc(j.link)+'\');return false">Open \u2192</a>';}
+function askGweHtml(j){
+  const src=j.source?'<span class="ask-src">'+esc(j.source)+(j.refreshed?' \u00b7 read '+askGweWhen(j.refreshed):'')+
+    (j.estimate?' \u00b7 <b>estimate</b>':'')+'</span>':'';
+  return '<p style="margin:0 0 6px">'+esc(j.answer)+'</p>'+
+    ((j.lines||[]).length?'<ul style="margin:0 0 6px;padding-left:16px">'+j.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+
+    src+(j.link?'<span class="ask-src">'+askGweLink(j)+'</span>':'');}
+/* The same answer as chat markdown for the Scout thread. */
+function askGweMd(j){
+  return j.answer+((j.lines||[]).length?'\n\n'+j.lines.map(l=>'- '+l).join('\n'):'')+
+    (j.source?'\n\nSource: '+j.source+(j.refreshed?', read '+askGweWhen(j.refreshed):'')+(j.estimate?'. These are estimates.':'.'):'');}
+
 /* ── Section 7: persistent right rail (>=1024px, iPad landscape / desktop) ──
    Ask-the-model stub, a captain-leverage comparator and recent model calls. */
 let _railBuilt=false;
@@ -6891,16 +6928,16 @@ async function buildRightRail(){
   if(_railBuilt||!railWanted())return;_railBuilt=true;
   const rail=document.createElement('aside');rail.className='right-rail';rail.id='right-rail';rail.setAttribute('aria-label','Model tools');
   rail.innerHTML=
-    '<div class="rr-card"><div class="rr-h">Ask the model</div>'+
-      '<div class="rr-ask-in"><input id="rr-ask-q" type="text" placeholder="captain? transfer? fixtures?" aria-label="Ask the model"><button class="btn btn-cta btn-sm" id="rr-ask-go">Ask</button></div>'+
-      '<div class="rr-ask-out" id="rr-ask-out">Ask about captaincy, transfers, differentials, fixtures or prices.</div></div>'+
+    '<div class="rr-card"><div class="rr-h">Ask GwE</div>'+
+      '<div class="rr-ask-in"><input id="rr-ask-q" type="text" placeholder="Will Saka start?" aria-label="Ask Gameweek Edge a question"><button class="btn btn-cta btn-sm" id="rr-ask-go">Ask</button></div>'+
+      '<div class="rr-ask-out" id="rr-ask-out" aria-live="polite">Ask about a player, captaincy, start chances, prices, bans, the model\u2019s record or Fantasy EFL.</div></div>'+
     '<div class="rr-card" id="rr-cap"><div class="rr-h">Captain leverage</div><div class="dl-sub">Loading…</div></div>'+
     '<div class="rr-card" id="rr-recent"><div class="rr-h">Recent model calls</div><div class="dl-sub">Loading…</div></div>';
   document.body.appendChild(rail);
   const go=document.getElementById('rr-ask-go'),q=document.getElementById('rr-ask-q'),out=document.getElementById('rr-ask-out');
   const ask=async function(){const text=(q.value||'').trim();if(!text)return;out.textContent='…';
-    try{const r=await fetch(apiBase()+'/api/public/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text})});
-      const j=await r.json();out.textContent=j.answer||'–';}catch(_){out.textContent='Could not reach the model right now.';}};
+    const j=await askGwe(text);
+    out.innerHTML=j?askGweHtml(j):'Could not reach the model right now.';track('ask_gwe',{where:'rail',intent:j&&j.intent});};
   go.addEventListener('click',ask);q.addEventListener('keydown',function(e){if(e.key==='Enter')ask();});
   try{
     const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
@@ -9643,6 +9680,51 @@ async function hydrateDashboard(host){
 }
 
 /* ── Methodology: how the numbers are made, in plain English ── */
+/* The ten-season backtest as a full table, for the Methodology page and
+   its pre-rendered copy (scripts/seo/prerender.mjs evaluates this same
+   function, so a crawler and a reader see one table). Pure: data in, HTML
+   out. It shows both cuts, "when the player played" and "every row", because
+   the model wins the first and loses the second in recent seasons, and a
+   table that showed only the flattering one would not be a backtest. */
+function backtestTable(bt){
+  if(!bt||!Array.isArray(bt.seasons)||!bt.seasons.length)return '';
+  const f3=v=>v==null||!isFinite(v)?'\u2013':Number(v).toFixed(3);
+  const n=v=>v==null?'\u2013':Number(v).toLocaleString('en-GB');
+  const best=(m,f)=>m!=null&&f!=null&&m<f;
+  const yes=b=>b?'<span class="badge badge-green">Yes</span>':'<span class="badge badge-red">No</span>';
+  const ss=bt.seasons.slice().reverse();
+  const rows=ss.map(s=>'<tr><th scope="row">'+esc(s.season)+'</th>'+
+    '<td>'+(s.mode==='shipping'?'<span class="badge badge-green">As shipped</span>':'<span class="badge badge-amber">Proxy</span>')+'</td>'+
+    '<td>'+n(s.appear.n)+'</td>'+
+    '<td'+(best(s.appear.model,s.appear.form)?' class="bt-best"':'')+'>'+f3(s.appear.model)+'</td>'+
+    '<td'+(best(s.appear.form,s.appear.model)?' class="bt-best"':'')+'>'+f3(s.appear.form)+'</td>'+
+    '<td>'+f3(s.appear.ppg)+'</td><td>'+yes(s.appear.beatsForm)+'</td>'+
+    '<td>'+n(s.all.n)+'</td>'+
+    '<td'+(best(s.all.model,s.all.form)?' class="bt-best"':'')+'>'+f3(s.all.model)+'</td>'+
+    '<td'+(best(s.all.form,s.all.model)?' class="bt-best"':'')+'>'+f3(s.all.form)+'</td>'+
+    '<td>'+yes(s.all.beatsForm)+'</td></tr>').join('');
+  const p=bt.pooled;
+  const foot=p&&p.appear&&p.all?'<tfoot><tr><th scope="row">Pooled</th><td>As shipped only</td>'+
+    '<td>'+n(p.appear.n)+'</td><td'+(best(p.appear.model,p.appear.form)?' class="bt-best"':'')+'>'+f3(p.appear.model)+'</td>'+
+    '<td'+(best(p.appear.form,p.appear.model)?' class="bt-best"':'')+'>'+f3(p.appear.form)+'</td><td>'+f3(p.appear.ppg)+'</td><td>'+yes(p.appear.beatsForm)+'</td>'+
+    '<td>'+n(p.all.n)+'</td><td'+(best(p.all.model,p.all.form)?' class="bt-best"':'')+'>'+f3(p.all.model)+'</td>'+
+    '<td'+(best(p.all.form,p.all.model)?' class="bt-best"':'')+'>'+f3(p.all.form)+'</td><td>'+yes(p.all.beatsForm)+'</td></tr></tfoot>':'';
+  const wp=ss.filter(s=>s.appear.beatsForm).length,wa=ss.filter(s=>s.all.beatsForm).length;
+  const lost=ss.filter(s=>!s.all.beatsForm).map(s=>s.season);
+  return '<p class="dl-sub" style="margin:0 0 10px;font-size:13px;line-height:1.55"><b>When the player played, the model beat a form baseline in '+wp+' of '+ss.length+' seasons. '+
+      'Counting every row, including games a player missed, it won '+wa+' of '+ss.length+'.</b>'+
+      (lost.length?' It lost '+esc(lost.join(', '))+' on that count: the model still expects a few points from a player who then sits out, and form does not.':'')+'</p>'+
+    '<div class="bt-wrap" tabindex="0" role="region" aria-label="Backtest by season. Scrolls sideways on a small screen.">'+
+    '<table class="bt-table" data-export><caption class="sr-only">Mean absolute error in FPL points per player-gameweek, by season. Lower is better.</caption>'+
+    '<thead><tr><th scope="col">Season</th><th scope="col">Data</th>'+
+      '<th scope="col">Rows, played</th><th scope="col">Model</th><th scope="col">Form baseline</th><th scope="col">PPG baseline</th><th scope="col">Model beats form</th>'+
+      '<th scope="col">Rows, all</th><th scope="col">Model, all</th><th scope="col">Form baseline, all</th><th scope="col">Beats form, all</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody>'+foot+'</table></div>'+
+    '<p class="dl-sub" style="margin:10px 0 0;font-size:12px;line-height:1.5">Mean absolute error in FPL points per player-gameweek: lower is better, and the better of model and form is in bold. '+
+      'Walk-forward with no lookahead: each gameweek is forecast from the gameweeks before it only. Fixture difficulty is held neutral, so this grades the points core, not the fixture model. '+
+      '<b>Proxy</b> seasons predate expected-goals data, so the same model was fed actual goals and assists instead. They show the shape and are never pooled into the headline. '+
+      'Source: data/backtest-history.json, built '+esc(bt.built||'offline')+' by dev/backtest-history.mjs. Export it as CSV from the menu.</p>';
+}
 async function hydrateMethodology(host){
   const sec=(t,body)=>sectionCard({cls:'mb-20',title:t,body});
   const p=t=>'<p class="dl-sub" style="margin:0 0 8px;font-size:13px;line-height:1.55">'+t+'</p>';
@@ -9653,6 +9735,7 @@ async function hydrateMethodology(host){
     sec('Backtest',
       p('The fit is validated on held-out 2025/26 results: ranked probability score <b>0.2126</b> against 0.2133 for the unweighted fit. Small edges, honestly reported. The full method and code live in the open PL Simulator repository.')+
       p('Since the season started, the Match Centre grades every pre-match forecast against the real result, including the misses, and the dashboard’s trust strip totals it up. When the model is wrong, you see it.'))+
+    '<div class="card mb-20" id="bt-method"><div class="card-title">Ten seasons, every result</div>'+skel(4)+'</div>'+
     sec('Player expected points (xP)',
       p('A player’s xP for a fixture blends the official expected-involvement rates (xG, xA per 90), minutes security (starts, availability flags), position-specific scoring including the defensive-contribution rules, and the team-level match forecast. A striker facing a leaky defence at home projects higher than the same striker away to the champions. Tap any xP number in the app for its workings.'))+
     sec('Price-change estimate',
@@ -9663,6 +9746,11 @@ async function hydrateMethodology(host){
       p('Match Centre with model verdicts · per-gameweek GW Debrief · suspension watch and push alert · personalised price alerts + evening risk warning · set-piece and start-likelihood chips · sortable transfer targets · shareable gameweek card · terminal redesign.'))+
     sec('Questions, answered',FAQ.map(f=>'<details class="faq-d"><summary>'+esc(f.q)+'</summary>'+p(esc(f.a))+'</details>').join(''))+
     '<p class="dl-sub">Questions or spot an error? The whole app is built to be checked. Tell us and we’ll fix it.</p>';
+  /* The backtest table, from the same file the accountability panel reads. */
+  const bt=await loadBacktest().catch(()=>null);
+  const slot=host.querySelector('#bt-method');
+  if(slot)slot.innerHTML='<div class="card-title">Ten seasons, every result</div>'+(backtestTable(bt)||
+    '<p class="dl-sub">The backtest table could not be loaded just now. It is built from data/backtest-history.json.</p>');
 }
 
 /* ── /design: the editorial primitives, demoed in one place.
@@ -25974,20 +26062,25 @@ async function sendAsk(text){
     if(a)ASK_MSGS.push({role:'assistant',content:a,local:true});
     else ASK_MSGS.push({role:'assistant',content:'I can help with captaincy, transfers, differentials, value, defence and fixtures. Try one of those.',local:true});
   }catch(_){ASK_MSGS.push({role:'assistant',content:'Sorry: I couldn’t answer just then. Please try again in a moment.'});}};
+  /* Ask GwE first: it answers from the model's own tools, with the source
+     and time. The on-device engine covers what Ask GwE does not. */
+  const grounded=async()=>{const g=await askGwe(text);
+    if(g&&g.grounded){ASK_MSGS.push({role:'assistant',content:askGweMd(g),local:true});track('ask_gwe',{where:'scout',intent:g.intent});return true;}
+    local();return false;};
   try{
     context=await askContext();
     const token=aiToken();
-    if(!token){                                      /* signed out: the local engine still answers */
-      local();
-      ASK_MSGS.push({role:'assistant',content:'_The reply above comes from the free on-device model. Log in and your first answer from the AI scout is free._',local:true});
+    if(!token){                                      /* signed out: Ask GwE first, then the local engine */
+      if(!(await grounded())){
+        ASK_MSGS.push({role:'assistant',content:'_The reply above comes from the free on-device model. Log in and your first answer from the AI scout is free._',local:true});}
     }else{
     track('ai_call',{task:'ask'});
     const r=await fetch(apiBase()+'/api/ai',{method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
       body:JSON.stringify({task:'ask',messages:ASK_MSGS.slice(-10),context})});
-    if(r.status===503||r.status===401)local();       /* no key / session expired: fall back to our own engine */
+    if(r.status===503||r.status===401)await grounded();       /* no key / session expired: fall back to our own engine */
     else if(r.status===403||r.status===429){
-      const msg=await aiErrText(r);local();
+      const msg=await aiErrText(r);await grounded();
       if(msg)ASK_MSGS.push({role:'assistant',content:'_'+msg+'_',local:true});
       /* The free AI answer is spent: show what The Edge adds, once a session. */
       if(r.status===403&&!window.__GE_UPSOLD){window.__GE_UPSOLD=1;try{openUpgrade();}catch(_){}}
@@ -26000,7 +26093,7 @@ async function sendAsk(text){
       }}
     }
   }catch(e){
-    if(context)local();                              /* network hiccup: still answer locally */
+    if(context)await grounded();                              /* network hiccup: still answer locally */
     else ASK_MSGS.push({role:'assistant',content:'Sorry: I couldn’t answer just then. Please try again in a moment.'});
   }
   finally{ASK_PENDING=false;renderAskThread();}

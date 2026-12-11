@@ -13,6 +13,23 @@
    writes, and the FAQ is the landing page's. Nothing is restated here. */
 import { evalLiteral, esc, describe, SITE } from './routes.mjs';
 import { sliceBalanced } from '../extract-engine.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+/* The backtest table on /methodology, drawn by the app's own backtestTable()
+   from the same data file, so the crawler's copy and the reader's match. */
+export function backtestSection(html, bt) {
+  const i = html.indexOf('function backtestTable(bt){');
+  if (i < 0 || !bt) return '';
+  const src = sliceBalanced(html, i, '{', '}');
+  const fn = new Function('esc', 'return (' + src + ');')(esc);
+  return fn(bt);
+}
+const BACKTEST = (() => {
+  try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'backtest-history.json'), 'utf8')); }
+  catch (_) { return null; }
+})();
 
 const unquote = (lit) => new Function('return ' + lit)();
 
@@ -70,7 +87,9 @@ export function routeBody(id, html, landing) {
   if (id === 'methodology') {
     const secs = methodologySections(html);
     const faq = appFaq(html);
+    const bt = backtestSection(html, BACKTEST);
     return secs.map((s) => card(s.title, s.paras.map(para).join(''))).join('') +
+      (bt ? card('Ten seasons, every result', bt) : '') +
       card('Questions, answered', faq.map((f) => '<details class="faq-d"><summary>' + esc(f.q) + '</summary>' + para(esc(f.a)) + '</details>').join(''));
   }
   if (id === 'design') {

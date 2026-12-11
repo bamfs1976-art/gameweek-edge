@@ -1,39 +1,60 @@
-/* Gameweek Edge — "Ask the model" (public stub).
-   The right-rail Ask box POSTs a short question here. For now this returns a
-   canned, deterministic answer that points the manager at the right panel —
-   no auth, no LLM call, no data leakage. A later iteration can swap the body
-   for a grounded model call. */
+/* Gameweek Edge — Ask GwE. POST /api/public/ask  { q: "Will Saka start?" }
+
+   Answers a plain question from the same tools the MCP server offers
+   (netlify/functions/mcp.js), so the Ask box and an assistant connected
+   over MCP give the same numbers. No language model is called and nothing
+   is paid for per question: netlify/lib/ask-router.js picks one tool from
+   the words in the question and turns its output into a few sentences.
+
+   Every answer carries where its numbers come from, when the feed was read
+   and whether they are estimates. When the question is outside what the
+   tools cover, it says so and suggests what to ask, rather than guessing.
+
+   Public and unauthenticated, like the MCP server: everything it returns is
+   already on the site. The question is not stored. */
+
+const { TOOLS, snapshot } = require('./mcp.js');
+const { routeQuestion, compose } = require('../lib/ask-router.js');
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
+  'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-/* Route the question to a helpful pointer by keyword. */
-function answer(q) {
-  const s = String(q || '').toLowerCase();
-  if (/captain|armband|triple/.test(s))
-    return 'Captaincy lives on the dashboard "This Week · Action" row and the Scout panel — it ranks the top picks by expected points with a floor→ceiling band and the margin over the next-best.';
-  if (/transfer|sell|buy|wildcard|free hit|chip/.test(s))
-    return 'Transfers and chips are on the Planner: the Transfer Solver ranks moves by cumulative xP over the horizon, and the Fixture Planner flags the fixture-swing Free Hit / Wildcard windows.';
-  if (/differential|template|owned|ownership/.test(s))
-    return 'Differentials (under 15% owned, non-premium, ranked by projection) are on the Players area; The Template shows the most-owned core.';
-  if (/fixture|fdr|easy|hard|run/.test(s))
-    return 'Fixture difficulty is on the Planner: an 8-to-15-gameweek FDR grid with our model, the official FPL rating, rotation pairs and each team’s fixture purple patch.';
-  if (/price|rise|fall/.test(s))
-    return 'Price moves are on the Prices panel — likely risers and fallers tonight from an ownership-scaled net-transfer threshold.';
-  return 'Every call on the dashboard is explained: tap a jargon term for its definition, or the "?" on a Model XI row for why that player is picked. Ask about captaincy, transfers, differentials, fixtures or prices.';
+/* The player names to match a question against. The FPL bootstrap only:
+   an EFL question routes on its words, not on a player name. */
+async function playerNames() {
+  try {
+    const { boot } = await snapshot();
+    return (boot.elements || []).map((el) => ({ name: el.web_name, id: el.id }));
+  } catch (_) { return []; }
+}
+
+async function answerQuestion(q, deps) {
+  const names = await deps.names();
+  const route = routeQuestion(q, names);
+  let result = null;
+  if (route.tool) {
+    const tool = deps.tools.find((t) => t.name === route.tool);
+    try { result = tool ? await tool.run(route.args || {}) : null; }
+    catch (err) { result = { isError: true, content: [{ type: 'text', text: 'The model could not answer that just now: ' + String((err && err.message) || err) }] }; }
+  }
+  const out = compose(route, result);
+  return { ...out, intent: route.intent, tool: route.tool || null, refreshed: new Date().toISOString(), grounded: !!route.tool };
 }
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: CORS, body: 'Method Not Allowed' };
   let q = '';
-  try { q = (JSON.parse(event.body || '{}').q || '').slice(0, 300); } catch (_) {}
+  try { q = String(JSON.parse(event.body || '{}').q || '').slice(0, 300); } catch (_) { /* empty question */ }
+  const body = await answerQuestion(q, { names: playerNames, tools: TOOLS });
   return {
     statusCode: 200,
-    headers: { ...CORS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ answer: answer(q), stub: true })
+    headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    body: JSON.stringify(body),
   };
 };
+
+module.exports.answerQuestion = answerQuestion;
