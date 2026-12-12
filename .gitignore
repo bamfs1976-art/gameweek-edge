@@ -34,3 +34,6 @@ graphify-out/
 
 # Article team work files (fact sheets, scratch)
 .agent-work/
+
+# Rank-odds backtest cache: raw manager histories with entry ids (dev/rank-odds-sample.mjs).
+dev/.rank-odds-cache/
