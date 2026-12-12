@@ -10013,7 +10013,9 @@ async function hydrateGwhistory(host){
       '<div class="dl-sub" style="margin-top:6px">Squad value at each deadline'+(curvePts.length?', £'+curvePts[curvePts.length-1].bank.toFixed(1)+'m in the bank now':'')+'.</div></div>'+
     '</div>';
   const proWrap=(id,inner,why)=>{const sec=reportSection(id);return sec&&sec.tier==='paid'&&!isPro()?proLockWrap(inner,null,why):inner;};
+  const oddsSec=reportSection('rankodds');
   host.innerHTML=tiles+shape+curves+chart+rankChart+
+    (oddsSec&&capsMet(oddsSec.needs)?'<div class="card mb-20" id="rank-odds"><div class="card-title">'+esc(oddsSec.label)+'</div>'+skel(3)+'</div>':'')+
     '<div class="card mb-20"><div class="card-title">Ownership profile</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">How template or how differential the starting eleven has been, week by week, on today’s ownership figures.</p>'+
       '<div id="own-report" style="margin-top:4px">'+skel(3)+'</div></div>'+
@@ -10038,7 +10040,152 @@ async function hydrateGwhistory(host){
      both. */
   window._srTransfersP=genTransferReport();
   genSeasonDepth(b,hist,cur);
+  hydrateRankOdds(b,hist).catch(()=>{const el=document.getElementById('rank-odds');
+    if(el)el.innerHTML='<div class="card-title">Rank odds</div><p class="dl-sub" style="margin:0">The overall standings could not be read from FPL just now, so there are no odds this time. Try again in a minute.</p>';});
 }
+
+/* ── Rank odds ─────────────────────────────────────────────
+   The chance of finishing the season inside the top 1k, 10k, 100k and 1M,
+   from finished gameweeks only. The maths is lib/rank-odds.js, loaded on
+   first use: the same file dev/backtest-rank-odds.mjs graded, results in
+   data/rank-odds-backtest.json. Free: this week's odds. Pro: how they moved
+   week by week (REPORT_SECTIONS 'rankoddsweekly').
+
+   THREE THINGS IT REFUSES TO DO.
+   1. Show before GW8. Forecasts from GW5-7 missed far more often in the
+      backtest; from GW8 they beat "you stay where you are".
+   2. Show for a late joiner. The model was graded on managers with every
+      gameweek, and a late joiner's total covers fewer weeks than the line's.
+   3. Read the lines mid-gameweek. Once the next deadline passes the overall
+      standings start moving, so it uses the reading it saved after the last
+      settled gameweek, and says so, rather than mix a live total into a
+      settled forecast.
+
+   THE LINES. This week's come from the official overall league (314), one
+   standings page per line. Past weeks come from the rebuilt cut-offs in the
+   backtest file (from a 495-manager sample, which matched the official
+   lines exactly at GW14), topped up by readings this device saved. A
+   reading is scoped to the season by GW1's deadline, so a new season never
+   inherits last season's lines. */
+const RKO_LINES=[1000,10000,100000,1000000];
+const RKO_FIRST_GW=8;
+const RKO_OVERALL=314;   // FPL's Overall league: every manager, ranked
+let RKO_LIB=null;
+function ensureRankOdds(){
+  if(window.GERankOdds)return Promise.resolve(true);
+  if(RKO_LIB)return RKO_LIB;
+  RKO_LIB=new Promise((res,rej)=>{
+    const el=document.createElement('script');
+    el.src='/lib/rank-odds.js';el.onload=()=>res(true);el.onerror=()=>rej(new Error('Could not load /lib/rank-odds.js'));
+    document.head.appendChild(el);
+  }).catch(()=>{RKO_LIB=null;return false;});
+  return RKO_LIB;
+}
+function rkoLineName(R){return 'Top '+(R>=1e6?R/1e6+'M':R/1e3+'k');}
+function rkoStoreKey(b){return 'ge-rko-cuts-'+String((b.events[0]||{}).deadline_time||'').slice(0,10);}
+function rkoStored(b){try{return JSON.parse(localStorage.getItem(rkoStoreKey(b))||'{}')||{};}catch(_){return {};}}
+function rkoSave(b,gw,cuts){
+  try{const all=rkoStored(b);all[gw]=Object.assign({},cuts,{at:new Date().toISOString()});
+    localStorage.setItem(rkoStoreKey(b),JSON.stringify(all));}catch(_){}
+}
+async function rkoReadLines(gw){
+  const cuts={};
+  await Promise.all(RKO_LINES.map(async R=>{
+    const d=await cached('rko-'+gw+'-'+R,6*3600e3,()=>api('leagues-classic/'+RKO_OVERALL+'/standings?page_standings='+Math.ceil(R/50)));
+    const rows=(d&&d.standings&&d.standings.results)||[];
+    /* Ties share a rank, so take the last manager at or above the line. */
+    const inside=rows.filter(r=>r.rank<=R);
+    const row=inside.length?inside.reduce((a,r)=>r.rank>=a.rank?r:a):rows[0];
+    if(row&&Number.isFinite(row.total))cuts[R]=row.total;
+  }));
+  if(Object.keys(cuts).length!==RKO_LINES.length)throw new Error('incomplete standings');
+  return cuts;
+}
+async function rkoPastLines(b){
+  let rebuilt={};
+  try{
+    const bt=await cached('rko-backtest',24*3600e3,async()=>{
+      const r=await fetch(apiBase()+'/data/rank-odds-backtest.json',{headers:{'Accept':'application/json'}});
+      if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+    /* Only this season's file: built after this season's GW1 deadline. */
+    const gw1=Date.parse((b.events[0]||{}).deadline_time||'');
+    if(bt&&bt.rebuilt_cutoffs&&Date.parse(bt.built)>gw1)rebuilt=bt.rebuilt_cutoffs;
+  }catch(_){}
+  const out={};
+  for(const g of Object.keys(rebuilt))out[g]={cuts:rebuilt[g],src:'rebuilt'};
+  const mine=rkoStored(b);
+  for(const g of Object.keys(mine)){const c={};RKO_LINES.forEach(R=>{if(Number.isFinite(mine[g][R]))c[R]=mine[g][R];});
+    if(Object.keys(c).length===RKO_LINES.length)out[g]={cuts:c,src:'official',at:mine[g].at};}
+  return out;
+}
+function rkoOpen(){window._rkoScroll=true;openPanel('gwreport');}
+async function hydrateRankOdds(b,hist){
+  const host=document.getElementById('rank-odds');if(!host)return;
+  const title='<div class="card-title">Rank odds <span class="badge badge-grey">Estimate</span></div>';
+  const settled=b.events.filter(e=>e.finished&&e.data_checked).map(e=>e.id);
+  const lastGw=settled.length?Math.max(...settled):0;
+  const seasonLen=b.events.length;
+  const cur=(hist.current||[]).filter(g=>g&&g.event<=lastGw);
+  const say=t=>{host.innerHTML=title+'<p class="dl-sub" style="margin:0">'+t+'</p>';};
+  if(lastGw<RKO_FIRST_GW){say('Your odds of finishing inside the top 1k, 10k, 100k and 1M appear here once GW'+RKO_FIRST_GW+' is final. Before then, form is too noisy to call: in our backtest, forecasts from earlier weeks missed far more often.');return;}
+  if(lastGw>=seasonLen){say('The season is over, so there is nothing left to forecast. Your final rank is in the chart above.');return;}
+  if(!cur.length||cur[0].event!==1){say('Rank odds need every gameweek of your season, and your history starts at GW'+(cur.length?cur[0].event:'–')+'. The model was only tested on managers with a full season, so it gives no figure rather than a shaky one.');return;}
+  if(!(await ensureRankOdds())){say('The rank odds model could not be loaded just now. Try again in a minute.');return;}
+  const avgByGw={};b.events.forEach(e=>avgByGw[e.id]=e.average_entry_score||0);
+  const next=b.events.find(e=>e.id===lastGw+1);
+  const moving=!!(next&&Date.parse(next.deadline_time)<=Date.now());
+  const past=await rkoPastLines(b);
+  let lines=null,when=null,src='official';
+  if(!moving){
+    lines=await rkoReadLines(lastGw);when=new Date().toISOString();rkoSave(b,lastGw,lines);
+    past[lastGw]={cuts:lines,src:'official',at:when};
+  }else if(past[lastGw]){lines=past[lastGw].cuts;when=past[lastGw].at||null;src=past[lastGw].src;}
+  if(!lines){say('GW'+(lastGw+1)+' is under way, so the overall standings are moving and the lines cannot be read cleanly. Your odds return once GW'+(lastGw+1)+' is final.');return;}
+  const R=window.GERankOdds;
+  const odds=R.oddsAt(lastGw,cur,avgByGw,lines,seasonLen).filter(o=>o.p!=null);
+  const rows=odds.map(o=>{const d=R.display(o.p);
+    const gap=o.gap===0?'You are level with it.':'You are '+fmtNum(Math.abs(o.gap))+' pts '+(o.gap>0?'ahead.':'behind.');
+    const col=d.label==='Likely'?'var(--green-bright)':d.label==='Toss-up'?'var(--amber)':'var(--text-3)';
+    return '<div style="padding:10px 0;border-top:1px solid var(--border)">'+
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>'+rkoLineName(o.line)+'</b>'+
+        '<span class="mono"><b>'+d.text+'</b> · '+d.label+'</span></div>'+
+      '<div role="img" aria-label="'+rkoLineName(o.line)+': '+d.text+', '+d.label+'" style="height:6px;border-radius:3px;background:var(--surface-3);margin:6px 0;overflow:hidden">'+
+        '<div style="height:100%;width:'+d.pct+'%;background:'+col+'"></div></div>'+
+      '<div class="dl-sub">Line now '+fmtNum(o.cutoff)+' pts. '+gap+'</div></div>';
+  }).join('');
+  const left=seasonLen-lastGw;
+  const stamp=when?(src==='official'?'official overall standings, read '+timeAgo(when):'lines rebuilt from our sample'):'lines rebuilt from our sample';
+  /* Pro: the same forecast for every past week the lines are known. */
+  const weeks=Object.keys(past).map(Number).filter(g=>g>=RKO_FIRST_GW&&g<=lastGw).sort((a,b2)=>a-b2);
+  let weekly='';
+  if(weeks.length>1){
+    const grid=weeks.map(g=>({g,o:R.oddsAt(g,cur,avgByGw,past[g].cuts,seasonLen)||[]}));
+    const table='<div class="bt-wrap" tabindex="0" role="region" aria-label="Rank odds by gameweek. Scrolls sideways on a small screen.">'+
+      '<table class="bt-table" style="width:100%"><caption class="sr-only">Your chance of finishing inside each rank line, as it stood after each gameweek</caption>'+
+      '<thead><tr><th scope="col" style="text-align:left">Line</th>'+weeks.map(g=>'<th scope="col" style="text-align:right">GW'+g+'</th>').join('')+'</tr></thead><tbody>'+
+      RKO_LINES.map(L=>'<tr><th scope="row" style="text-align:left;white-space:nowrap">'+rkoLineName(L)+'</th>'+grid.map(c=>{const o=c.o.find(x=>x.line===L);const d=o&&R.display(o.p);
+        return '<td class="mono" style="text-align:right;white-space:nowrap">'+(d?d.text:'–')+'</td>';}).join('')+'</tr>').join('')+
+      '</tbody></table></div>'+
+      '<p class="dl-sub" style="margin:8px 0 0">Each column is the forecast as it stood after that gameweek. Past lines are rebuilt from a 495-manager sample that matched the official lines exactly at GW14. Lines this device read itself come from the official standings.</p>';
+    const sec=reportSection('rankoddsweekly');
+    weekly='<div style="margin-top:14px"><div class="card-title" style="font-size:var(--fs-sm,13px)">'+esc(sec?sec.label:'Week by week')+(sec&&sec.tier==='paid'?' <span class="badge badge-amber">Pro</span>':'')+'</div>'+
+      (sec&&sec.tier==='paid'&&!isPro()?proLockWrap(table,null,'Pro shows how your odds moved, week by week.'):table)+'</div>';
+  }
+  host.innerHTML=title+
+    '<p class="dl-sub" style="margin:0 0 6px">Your chance of finishing the season inside each overall rank line, from your first '+lastGw+' gameweeks, with '+left+' to play.</p>'+
+    rows+
+    '<p class="dl-sub" style="margin:10px 0 0">Estimate, rounded to 5%. Source: your FPL history and the '+stamp+', after GW'+lastGw+'. '+
+      'Tested on 495 managers this season: forecasts made from GW8 to GW11 beat “you stay on the side of the line you are on now”.</p>'+
+    '<details style="margin-top:8px"><summary class="dl-sub" style="cursor:pointer">How this works</summary>'+
+      '<p class="dl-sub" style="margin:6px 0 0">Each week you score the gameweek average plus a margin. The line grows the same way, so the average cancels and only margins count. '+
+      'Your future margin comes from your past margins, your spread of scores sets how far that can swing, and the line’s past pace sets how fast it moves. Chips are left out: over a season they move you and the line alike. '+
+      'It is a formula, not a simulation, and it has been right about as often as it says from 0% to 60%. Above that it is a little cautious: leaders hold on slightly more often than it expects.</p></details>'+
+    weekly;
+  if(window._rkoScroll){window._rkoScroll=false;
+    const motionOk=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    host.scrollIntoView({behavior:motionOk?'smooth':'auto',block:'start'});}
+}
+
 function genSeasonNarrative(){
   const mid=repMid();
   return runAI('season',()=>window._seasonJson||{},'ai-season',
@@ -13773,7 +13920,7 @@ function repNav(step){
    look identical to a panel having been retired. The Live hub learned this
    the same way, which is why LV_VIEWS carries its tiers as data.
    KEEP ON ONE LINE — the test reads it with a balanced-bracket scan. */
-const REPORT_SECTIONS=[{id:'debrief',label:'This gameweek',tier:'free'},{id:'season',label:'Your season',tier:'free',needs:['seasonHistory']},{id:'chips',label:'Chip effectiveness',tier:'paid'},{id:'decisions',label:'Decision timeline',tier:'paid'},{id:'narrative',label:'Season narrative',tier:'paid'},{id:'clubbias',label:'Club loyalty',tier:'free'}];
+const REPORT_SECTIONS=[{id:'debrief',label:'This gameweek',tier:'free'},{id:'season',label:'Your season',tier:'free',needs:['seasonHistory']},{id:'chips',label:'Chip effectiveness',tier:'paid'},{id:'decisions',label:'Decision timeline',tier:'paid'},{id:'narrative',label:'Season narrative',tier:'paid'},{id:'clubbias',label:'Club loyalty',tier:'free'},{id:'rankodds',label:'Rank odds',tier:'free',needs:['seasonHistory']},{id:'rankoddsweekly',label:'Rank odds, week by week',tier:'paid',needs:['seasonHistory']}];
 function reportSection(id){return REPORT_SECTIONS.filter(x=>x.id===id)[0]||null;}
 function reportShell(host,debriefHtml){
   const sec=reportSection('season');
@@ -21229,6 +21376,7 @@ async function hydrateLiveRank(host){
         :kpi('Still to Play',toPlay,playing+' playing now','var(--blue)'))+
       kpi('Completed',done+'/'+xi.length,'counting players · '+toPlay+' to play','var(--purple)')+
     '</div>'+
+    '<p class="dl-sub" style="margin:-8px 0 16px">Where could your season finish? <a href="#gwreport" onclick="rkoOpen();return false" style="color:var(--green-bright)">See your rank odds \u2192</a></p>'+
     howCard+
     whatIfCard+
     liveOddsCard(b,fixtures)+

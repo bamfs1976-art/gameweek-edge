@@ -22,7 +22,7 @@
    removed; its shell is deliberately NOT listed below, and bumping VERSION
    is what evicts it from the caches of everyone who already had it. */
 
-const VERSION = 'ge-v17';
+const VERSION = 'ge-v18';
 const EFL = '/fantasy-efl/';
 /* Fantasy EFL's six routes and the modules behind them. Listed here rather
    than derived, because addAll() rejects the whole install if a single URL
@@ -85,7 +85,9 @@ const ROTATION = [
      (ensureShareKit). Still precached, so a card saves offline. */
   '/vendor/share.js',
   '/vendor/save.js',
-  '/lib/gwe-share.js'
+  '/lib/gwe-share.js',
+  /* Rank odds maths, loaded by the Manager Report on first use. */
+  '/lib/rank-odds.js'
 ];
 const SHELL = [
   '/',

@@ -1,5 +1,5 @@
 /*
- * Rank odds maths (netlify/lib/rank-odds.js).
+ * Rank odds maths (lib/rank-odds.js).
  *
  *   1. normCdf matches known values and is symmetric.
  *   2. cutoffAt interpolates in log rank, hits exact ranks and never
@@ -8,16 +8,24 @@
  *      50%, a lead raises the chance, fewer weeks left sharpen it, the season
  *      end is 0 or 1, and the noise floor stops three steady weeks reading
  *      as certainty.
+ *   4. display rounds to 5%, never says 0% or 100%, and its label agrees
+ *      with the figure it shows.
+ *   5. oddsAt rebuilds any past week from the same history rows, ignoring
+ *      later weeks.
+ *   6. The page wiring: free card, Pro week-by-week, GW8 gate, late joiners
+ *      refused, the Live rank link, the shared file precached, and the
+ *      frozen defaults matching the committed backtest.
  *
  * Run: node dev/test-rank-odds.mjs   (wired into npm test)
  */
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { normCdf, cutoffAt, rankOdds } = require(join(ROOT, 'netlify/lib/rank-odds.js'));
+const { normCdf, cutoffAt, rankOdds, display, oddsAt, DEFAULTS } = require(join(ROOT, 'lib/rank-odds.js'));
 
 let passes = 0, fails = 0;
 const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('  ✗ ' + msg); } };
@@ -61,6 +69,48 @@ ok(rankOdds({ ...base, cutoff: null }, P) === null, 'no cut-off: no answer');
 const noForm = rankOdds({ ...base, total: 700, cutoff: 700 }, { ...P, kappa: 0 }).p;
 const withForm = rankOdds({ ...base, total: 700, cutoff: 700 }, { ...P, kappa: 1 }).p;
 ok(withForm > noForm, 'strong form raises the chance when kappa lets it');
+
+console.log('display');
+ok(display(0.62).text === '60%' && display(0.62).label === 'Toss-up', '62% shows as 60%, a toss-up');
+ok(display(0.66).text === '65%' && display(0.64).label === display(0.66).label, '64% and 66% both read 65% with one label');
+ok(display(0.7).label === 'Likely' && display(0.3).label === 'Long shot', 'labels at 70% and 30%');
+ok(display(0.001).text === 'under 5%' && display(0.999).text === 'over 95%', 'never 0% or 100%');
+ok(display(0.001).pct > 0 && display(0.999).pct < 100, 'bar never empty or full');
+ok(display(null) === null && display(NaN) === null, 'no number, no display');
+
+console.log('oddsAt');
+const rows = [];
+let tot = 0;
+for (let g = 1; g <= 12; g++) { const pts = 60 + (g % 3) * 5; tot += pts - (g === 4 ? 4 : 0);
+  rows.push({ event: g, points: pts, event_transfers_cost: g === 4 ? 4 : 0, total_points: tot }); }
+const avgByGw = Object.fromEntries(rows.map((r) => [r.event, 50]));
+const cuts = { 1000: 800, 10000: 760 };
+const at10 = oddsAt(10, rows, avgByGw, cuts, 38);
+const direct = rankOdds({ margins: rows.slice(0, 10).map((r) => r.points - r.event_transfers_cost - 50),
+  total: rows[9].total_points, cutoff: 760, avgSum: 500, left: 28 });
+ok(at10.length === 2 && at10[0].line === 1000 && at10[1].line === 10000, 'one answer per line, in order');
+ok(near(at10[1].p, direct.p, 1e-12), 'matches rankOdds with hits taken off and later weeks ignored');
+ok(at10[1].gap === rows[9].total_points - 760, 'gap is total minus the line');
+ok(oddsAt(13, rows, avgByGw, cuts, 38) === null, 'a week not in the history gives null');
+ok(oddsAt(10, rows, avgByGw, { 1000: null }, 38)[0].p === null, 'a missing line gives no figure');
+
+console.log('page wiring');
+const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const rsLine = html.slice(html.indexOf('const REPORT_SECTIONS='), html.indexOf('\n', html.indexOf('const REPORT_SECTIONS=')));
+ok(/\{id:'rankodds',label:'Rank odds',tier:'free'/.test(rsLine), 'this week\'s rank odds are free');
+ok(/\{id:'rankoddsweekly',[^}]*tier:'paid'/.test(rsLine), 'the week-by-week history is Pro');
+ok(/const RKO_FIRST_GW=8;/.test(html), 'shown from GW8, where the backtest beat the baseline');
+ok(/cur\[0\]\.event!==1/.test(html), 'late joiners get no figure');
+ok(/moving=!!\(next&&Date\.parse\(next\.deadline_time\)<=Date\.now\(\)\)/.test(html), 'lines are not read once the next deadline passes');
+ok((html.match(/R\.display\(/g) || []).length >= 2, 'both the card and the weekly table show odds through display(), rounded');
+ok(/onclick="rkoOpen\(\);return false"/.test(html), 'Live rank links to the card');
+ok(/Estimate, rounded to 5%\. Source:/.test(html), 'the card names its source and says it is an estimate');
+const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+ok(sw.includes("'/lib/rank-odds.js'"), 'the shared maths file is precached');
+const bt = JSON.parse(readFileSync(join(ROOT, 'data/rank-odds-backtest.json'), 'utf8'));
+ok(Object.keys(bt.params).every((k) => bt.params[k] === DEFAULTS[k]), 'frozen defaults match the committed backtest');
+ok(bt.test.near_line.model.brier < bt.test.near_line.stay_baseline.brier, 'the committed backtest beats the stay-put baseline near the line');
+ok(!/"entry"|"player_name"|"entry_name"/.test(JSON.stringify(bt)), 'the committed backtest holds no ids or names');
 
 console.log(passes + ' passed, ' + fails + ' failed');
 if (fails) process.exit(1);

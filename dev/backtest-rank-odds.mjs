@@ -1,5 +1,5 @@
 /*
- * Rank odds, step 2: grade netlify/lib/rank-odds.js against what happened.
+ * Rank odds, step 2: grade lib/rank-odds.js against what happened.
  *
  * Reads the stratified sample from dev/rank-odds-sample.mjs and asks, for
  * each manager, origin gameweek k and later gameweek G: "standing at k, what
@@ -32,7 +32,7 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { cutoffAt, rankOdds } = require(join(ROOT, 'netlify/lib/rank-odds.js'));
+const { cutoffAt, rankOdds } = require(join(ROOT, 'lib/rank-odds.js'));
 const SAMPLE = join(ROOT, 'dev/.rank-odds-cache/sample.json');
 if (!existsSync(SAMPLE)) { console.log('No sample yet: run node dev/rank-odds-sample.mjs first.'); process.exit(0); }
 const S = JSON.parse(readFileSync(SAMPLE, 'utf8'));
@@ -105,14 +105,17 @@ const stay = (r) => (r.inNow ? 0.9 : 0.1);
 
 /* ── 4. tune on early targets only ───────────────────────────────────── */
 let best = null;
-for (const kappa of [0, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.2])
-  for (const lambda of [0.4, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5])
-    for (const sigmaFloor of [6, 8, 10, 12, 15, 18, 22, 26]) {
-      const params = { kappa, lambda, sigmaFloor };
+for (const kappa of [0.25, 0.4, 0.6, 0.8, 1])
+  for (const lambda of [0.6, 0.8, 1, 1.25, 1.5])
+    for (const sigmaFloor of [8, 10, 15, 20, 26])
+      for (const levelDoubt of [0, 0.25, 0.5, 1]) {
+      const params = { kappa, lambda, sigmaFloor, levelDoubt };
       const s = score(TUNE.filter((r) => r.near), model(params)).logloss;
       if (!best || s < best.s) best = { s, params };
     }
 const P = best.params;
+const D = require(join(ROOT, 'lib/rank-odds.js')).DEFAULTS;
+const frozen = Object.keys(P).every((key) => P[key] === D[key]);
 
 /* ── 5. grade on the held-out final gameweek ─────────────────────────── */
 function bins(rows, prob, weighted) {
@@ -132,7 +135,7 @@ const report = {
   rebuild_check: REAL_NOW && Object.fromEntries(LINES.map((R) => [R, { real: REAL_NOW[R], rebuilt: Math.round(cut[LAST][R]) }])),
   test: {
     whole_game: { model: score(TEST, model(P)), stay_baseline: score(TEST, stay) },
-    near_line: { model: score(near, model(P)), stay_baseline: score(near, stay), no_form: score(near, model({ ...P, kappa: 0, lambda: 0 })) },
+    near_line: { model: score(near, model(P)), stay_baseline: score(near, stay), no_form: score(near, model({ ...P, kappa: 0, lambda: 0 })), full_level_doubt: score(near, model({ ...P, levelDoubt: 1 })) },
     by_origin_near_line: Object.fromEntries([...new Set(near.map((r) => r.k))].map((k) => {
       const rows = near.filter((r) => r.k === k);
       return ['GW' + k, { model: score(rows, model(P)), stay_baseline: score(rows, stay) }];
@@ -149,11 +152,11 @@ writeFileSync(join(ROOT, 'data/rank-odds-backtest.json'), JSON.stringify(report,
 
 const f = (x) => x.toFixed(3);
 console.log('Rank odds backtest: ' + S.managers.length + ' managers, GW' + FIRST_ORIGIN + '-GW' + (LAST - MIN_AHEAD) + ' origins, graded at GW' + LAST);
-console.log('Params tuned on targets up to GW' + TUNE_MAX + ': ' + JSON.stringify(P));
+console.log('Params tuned on targets up to GW' + TUNE_MAX + ': ' + JSON.stringify(P) + (frozen ? ' (match the frozen defaults)' : ' (DIFFER from the frozen defaults in lib/rank-odds.js)'));
 if (REAL_NOW) for (const R of LINES) console.log('  cut-off ' + R + ': real ' + REAL_NOW[R] + ', rebuilt ' + Math.round(cut[LAST][R]));
 const t = report.test;
 console.log('Whole game  Brier ' + f(t.whole_game.model.brier) + ' vs stay ' + f(t.whole_game.stay_baseline.brier) + '   log loss ' + f(t.whole_game.model.logloss) + ' vs ' + f(t.whole_game.stay_baseline.logloss));
-console.log('Near line   Brier ' + f(t.near_line.model.brier) + ' vs stay ' + f(t.near_line.stay_baseline.brier) + ' vs no-form ' + f(t.near_line.no_form.brier) + '   (n=' + t.near_line.model.n + ')');
+console.log('Near line   Brier ' + f(t.near_line.model.brier) + ' vs stay ' + f(t.near_line.stay_baseline.brier) + ' vs no-form ' + f(t.near_line.no_form.brier) + ' vs full doubt ' + f(t.near_line.full_level_doubt.brier) + '   (n=' + t.near_line.model.n + ')');
 for (const [k, v] of Object.entries(t.by_origin_near_line)) console.log('  from ' + k + ': Brier ' + f(v.model.brier) + ' vs stay ' + f(v.stay_baseline.brier) + ' (n=' + v.model.n + ')');
 for (const [R, v] of Object.entries(t.by_line_near)) console.log('  top ' + R + ': Brier ' + f(v.model.brier) + ' vs stay ' + f(v.stay_baseline.brier) + ' (n=' + v.model.n + ')');
 console.log('Reliability near the line (said -> happened):');
