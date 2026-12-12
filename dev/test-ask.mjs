@@ -171,5 +171,49 @@ console.log('\n• Methodology table');
   ok(!captainCandidate(null), 'no player: no captain');
 }
 
+console.log('\n• differentials, best players and set-piece takers');
+{
+  const C = ['Arsenal', 'Man City', 'Spurs', 'Brighton'];
+  const r = (q) => R.routeQuestion(q, NAMES.concat([{ name: 'Arsenal', id: 99 }]), C);
+  const a = r("Who takes Arsenal's penalties?");
+  ok(a.tool === 'fpl_set_piece_takers' && a.args.team === 'Arsenal' && a.args.duty === 'penalties', 'club and duty both read from the question');
+  ok(r('who is on corners for man city').args.team === 'Man City', 'a lower-case club name is found');
+  ok(r('who takes tottenham pens').args.team === 'Spurs', '"Tottenham" finds FPL\'s "Spurs"');
+  ok(!('team' in r('who takes penalties').args), 'no club named: all clubs');
+  const d = r('cheap midfield differentials under 6m');
+  ok(d.tool === 'fpl_differentials' && d.args.position === 'MID' && d.args.max_price === 6, 'differentials take a position and a price');
+  const b = r('Best defenders under £5m?');
+  ok(b.tool === 'fpl_best_players' && b.args.position === 'DEF' && b.args.max_price === 5, '"best defenders under £5m" ranks defenders under £5.0m');
+  ok(r('top forwards this week').args.position === 'FWD', 'strikers, forwards: the same position');
+  ok(r('Is Saka the best pick?').tool === 'fpl_player_projection', 'a named player stays a question about that player');
+  ok(r('best captain this week').tool === 'fpl_captain_options', 'a captain question still goes to captaincy');
+  ok(r('Will Saka start?').tool === 'fpl_start_chance', 'start questions are unchanged');
+  const d5 = r('differentials under 5%');
+  ok(d5.tool === 'fpl_differentials' && d5.args.max_ownership === 5 && !('max_price' in d5.args), '"under 5%" is ownership, never £5m');
+  ok(r('best value picks right now?').intent === 'help', 'value-per-£m questions are left to the on-device Scout');
+  ok(r('cheap defenders').intent === 'help', '"cheap" is the Scout\'s value answer, not a points ranking');
+  ok(r('who has the best fixtures').intent === 'help', 'fixture questions are left to the Scout');
+  ok(r('differentials for my team').intent === 'help', 'a question about the reader\'s own squad goes to the Scout, which knows the squad');
+  ok(r('top 10 midfielders').tool === 'fpl_best_players' && r('top 10 midfielders').args.position === 'MID', '"top 10" is not read as a price');
+  ok(R.priceOf('under 25m') === null && R.priceOf('below 4.5') === 4.5, 'a price outside FPL\'s range is ignored');
+
+  const c = (tool, args, result) => R.compose({ tool, intent: 'x', args }, result);
+  const sp = c('fpl_set_piece_takers', { team: 'Arsenal', duty: 'penalties' }, { clubs: [{ club: 'Arsenal',
+    penalties: { first_choice: 'Saka', first_fit: 'Gyokeres', order: [{ order: 1, player: 'Saka', status: 'injured' }, { order: 2, player: 'Gyokeres', status: 'available' }] } }] });
+  ok(/Gyokeres is first in line/.test(sp.answer), 'the answer names who takes it this week');
+  ok(/Saka \(injured\), so Gyokeres/.test(sp.lines[0]), 'and says why the listed first choice is passed over');
+  ok(sp.estimate === false && sp.source === 'Official FPL set-piece order', 'an official list is not marked as an estimate');
+  const rows = [{ player: 'Mbeumo', team: 'MUN', position: 'MID', price: 8, ownership: 9.1, projected_points: 5.6 }];
+  const df = c('fpl_differentials', {}, { gameweek: 16, players: rows, filters: { max_ownership: 15, max_price: 10 } });
+  ok(/Best differentials under £10.0m for GW16/.test(df.answer) && /under 15% owned/.test(df.answer), 'the differential answer states its limits');
+  ok(df.estimate === true && df.link === 'diffs', 'is marked as an estimate and opens the Differentials view');
+  const bp = c('fpl_best_players', {}, { gameweek: 16, players: rows, filters: { position: 'MID', max_price: 8 } });
+  ok(/Best midfielders at £8.0m or less for GW16/.test(bp.answer), 'the best-players answer names the position and price');
+  ok(/5\.6 pts, 9\.1% owned/.test(bp.lines[0]), 'each line carries points and ownership');
+  const sp2 = c('fpl_set_piece_takers', { team: 'Spurs', duty: 'corners' }, { clubs: [{ club: 'Spurs', corners: { first_choice: 'Porro', first_fit: 'Porro', order: [] } }] });
+  ok(/for Spurs' corners/.test(sp2.answer), 'a club ending in s takes an apostrophe only');
+  ok(/Arsenal's penalties/.test(R.HELP), 'the help text shows the new questions');
+}
+
 console.log(`\n${passes} passed, ${fails} failed`);
 if (fails) process.exit(1);

@@ -215,6 +215,81 @@ section('fpl_start_chance answers from the learned minutes model');
   } finally { globalThis.fetch = realFetch; }
 }
 
+section('fpl_differentials, fpl_best_players and fpl_set_piece_takers');
+{
+  const fn = require(join(ROOT, 'netlify', 'functions', 'mcp.js'));
+  const boot = JSON.parse(readFileSync(join(ROOT, 'dev', 'fixtures', 'fpl-mock-bootstrap.json'), 'utf8'));
+  const fixtures = JSON.parse(readFileSync(join(ROOT, 'dev', 'fixtures', 'fpl-mock-fixtures.json'), 'utf8'));
+
+  /* The pure rules first, on hand-built players. */
+  const el = (o) => ({ status: 'a', selected_by_percent: '5', now_cost: 60, ...o });
+  ok(fn.isDifferential(el({})), 'a fit £6.0m player at 5% owned is a differential');
+  ok(!fn.isDifferential(el({ selected_by_percent: '15' })), 'at 15% owned he is not: the limit is "under 15%", as on the site');
+  ok(!fn.isDifferential(el({ now_cost: 100 })), 'at £10.0m he is not: the limit is "under £10.0m", as on the site');
+  ok(!fn.isDifferential(el({ status: 'd' })), 'a doubtful player is not offered as a differential');
+  ok(fn.isDifferential(el({ selected_by_percent: '4' }), 5, 7) && !fn.isDifferential(el({ selected_by_percent: '6' }), 5, 7),
+    'the caller can tighten the ownership limit');
+
+  const sp = fn.setPieceTakers([
+    { team: 1, web_name: 'Saka', status: 'i', penalties_order: 1 },
+    { team: 1, web_name: 'Gyokeres', status: 'a', penalties_order: 2 },
+    { team: 1, web_name: 'Odegaard', status: 'a', penalties_order: 3, corners_and_indirect_freekicks_order: 1 },
+    { team: 2, web_name: 'Other', status: 'a', penalties_order: 1 },
+  ], 1, ['penalties', 'corners', 'free_kicks']);
+  ok(sp.penalties.first_choice === 'Saka' && sp.penalties.first_fit === 'Gyokeres',
+    'an injured first choice is named, and the first fit taker beside him');
+  ok(sp.penalties.order.map((p) => p.player).join() === 'Saka,Gyokeres,Odegaard', 'the order is the listed order, one club only');
+  ok(sp.corners.first_fit === 'Odegaard', 'each duty is read from its own field');
+  ok(sp.free_kicks.first_choice === null && sp.free_kicks.order.length === 0, 'a duty with no listed taker says so rather than guessing');
+
+  /* Then the tools, end to end, against the mock feed with set-piece orders added. */
+  const b = JSON.parse(JSON.stringify(boot));
+  const t1 = b.elements.filter((e) => e.team === b.teams[0].id);
+  for (const e of t1) e.penalties_order = null;   /* the mock lists its own taker; start clean */
+  t1[0].penalties_order = 1; t1[0].status = 'i'; t1[1].penalties_order = 2;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const body = u.endsWith('bootstrap-static/') ? b : u.endsWith('fixtures/') ? fixtures : null;
+    if (!body) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  fn._clearCache();
+  const callTool = async (name, args) => {
+    const res = await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1,
+      method: 'tools/call', params: { name, arguments: args } }) });
+    return JSON.parse(res.body).result;
+  };
+  try {
+    const d = await callTool('fpl_differentials', { limit: 5 });
+    ok(!d.isError, 'fpl_differentials runs: ' + (d.isError ? d.content[0].text : 'ok'));
+    const dp = (d.structuredContent && d.structuredContent.players) || [];
+    ok(dp.length > 0 && dp.length <= 5, 'and returns at most the limit (' + dp.length + ')');
+    ok(dp.every((p) => p.ownership < 15 && p.price < 10 && p.status === 'available'), 'every row meets the site\'s differential rule');
+    ok(dp.every((p, i) => i === 0 || dp[i - 1].projected_points >= p.projected_points), 'best projection first');
+
+    const bp = await callTool('fpl_best_players', { position: 'DEF', max_price: 5 });
+    ok(!bp.isError, 'fpl_best_players runs: ' + (bp.isError ? bp.content[0].text : 'ok'));
+    const rows = (bp.structuredContent && bp.structuredContent.players) || [];
+    ok(rows.length > 0 && rows.every((p) => p.position === 'DEF' && p.price <= 5), 'defenders at or under £5.0m only');
+    ok(rows.every((p) => p.status === 'available'), 'doubtful and injured players are left out by default');
+    ok(/upcoming gameweek only/.test(bp.structuredContent.method), 'the method says the horizon is one gameweek');
+
+    const s1 = await callTool('fpl_set_piece_takers', { team: b.teams[0].short_name, duty: 'penalties' });
+    ok(!s1.isError, 'fpl_set_piece_takers runs: ' + (s1.isError ? s1.content[0].text : 'ok'));
+    const c = s1.structuredContent.clubs;
+    ok(c.length === 1 && c[0].club === b.teams[0].name, 'a short code finds the one club');
+    ok(c[0].penalties.first_choice === t1[0].web_name && c[0].penalties.first_fit === t1[1].web_name,
+      'the injured first choice and the fit second choice both come back');
+    ok(!('corners' in c[0]), 'a named duty returns that duty only');
+    ok(/members/.test(s1.structuredContent.method), 'the paid confidence rating is named as left out, not leaked');
+    const all = await callTool('fpl_set_piece_takers', {});
+    ok(all.structuredContent.clubs.length === b.teams.length, 'with no club named, every club comes back');
+    const none = await callTool('fpl_set_piece_takers', { team: 'Nowhere Rovers' });
+    ok(none.isError, 'an unknown club is an error that says how to name one');
+  } finally { globalThis.fetch = realFetch; }
+}
+
 /* ── 4. The production bundle ─────────────────────────
    Netlify builds these functions with esbuild, and this one now imports the
    Fantasy EFL model, which is an ES module while the function is CommonJS.

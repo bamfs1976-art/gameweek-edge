@@ -237,6 +237,10 @@ return is already public. Two games, and the prefix says which:
 | `fpl_start_chance` | chance a named player starts, plays 60 minutes and plays at all, with the reasons, from the learned minutes model |
 | `fpl_suspension_watch` | who is one booking from a ban, and how long |
 | `fpl_model_record` | the model's own graded accuracy, so the answer to "why trust this" is evidence |
+| `fpl_backtest` | the model against form over ten past seasons, losses included |
+| `fpl_differentials` | fit players under 15% owned and under £10.0m (both adjustable), ranked by next gameweek's projection, the same rule as the site's Differentials view |
+| `fpl_best_players` | the top projected players for next gameweek, by position and maximum price |
+| `fpl_set_piece_takers` | penalty, free-kick and corner order per club from the official FPL fields, and the first fit taker |
 | `efl_round_picks` | a legal Fantasy EFL seven for this round, the captain, the two club picks and a Max Captain read |
 | `efl_rate_squad` | rates the EFL side you already hold and names the single change worth making |
 

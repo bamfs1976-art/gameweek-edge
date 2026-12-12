@@ -242,6 +242,63 @@ function findPlayers(boot, query) {
   return boot.elements.filter((el) => full(el).includes(q));
 }
 
+
+/* ── shared filters for the ranking tools ────────────────
+   One differential rule, the one the site's Differentials view uses (fit,
+   under 15% owned, under £10.0m), so the assistant and the app never give
+   two answers to the same question. */
+const POSITION_CODES = { GK: 1, DEF: 2, MID: 3, FWD: 4 };
+const POSITION_ARG = {
+  type: 'string', enum: ['GK', 'DEF', 'MID', 'FWD'],
+  description: 'Optional. GK, DEF, MID or FWD.',
+};
+
+function isDifferential(el, maxOwn = 15, maxPrice = 10) {
+  return !!el && el.status === 'a'
+    && (Number(el.selected_by_percent) || 0) < maxOwn
+    && (el.now_cost || 0) < Math.round(maxPrice * 10);
+}
+
+/* Players with a projection this gameweek, filtered, best first. A player
+   with no fixture has no projection and so never appears, rather than
+   appearing with a zero that reads like a verdict. */
+function rankPlayers(boot, teams, proj, { position, limit, keep }) {
+  const pos = position ? POSITION_CODES[String(position).toUpperCase()] : null;
+  const n = Math.min(Math.max(1, Number(limit) || 10), 50);
+  return boot.elements
+    .filter((el) => (!pos || el.element_type === pos) && keep(el) && proj.byId.has(el.id))
+    .map((el) => playerRow(el, teams, proj.byId.get(el.id)))
+    .sort((a, b) => b.projected_points - a.projected_points)
+    .slice(0, n);
+}
+
+const DUTIES = {
+  penalties: 'penalties_order',
+  free_kicks: 'direct_freekicks_order',
+  corners: 'corners_and_indirect_freekicks_order',
+};
+
+/* The listed order, and the first fit name in it. The listed first choice
+   is often injured (on 12 Dec 2026 Arsenal's was), and "who takes it this
+   week" is the question people mean. */
+function setPieceTakers(elements, teamId, duties) {
+  const out = {};
+  for (const duty of duties) {
+    const field = DUTIES[duty];
+    const list = elements
+      .filter((el) => el.team === teamId && el[field])
+      .sort((a, b) => a[field] - b[field])
+      .map((el) => ({ order: el[field], player: el.web_name, status: STATUS[el.status] || el.status }));
+    const fit = list.find((p) => p.status === 'available');
+    out[duty] = {
+      first_choice: list.length ? list[0].player : null,
+      first_fit: fit ? fit.player : null,
+      order: list,
+    };
+  }
+  return out;
+}
+
 /* ── tools ───────────────────────────────────────────────
    Every one is read-only and touches nothing outside this deploy, so the
    annotations say so: a client is entitled to run them without asking. */
@@ -657,6 +714,162 @@ const TOOLS = [
   },
 
   {
+    name: 'fpl_differentials',
+    title: 'Find differentials',
+    description: 'Fantasy Premier League differentials for the upcoming gameweek: fit players few '
+      + 'managers own, ranked by projected points. Use it for "who is a good differential", '
+      + '"low-owned picks" or "a punt nobody has". Same rule as the Differentials view on the site: '
+      + 'under 15% owned and under £10.0m, unless the caller sets its own limits.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        limit: LIMIT,
+        position: POSITION_ARG,
+        max_ownership: {
+          type: 'number', minimum: 0.1, maximum: 100, default: 15,
+          description: 'Only players owned by fewer than this percentage of managers. Default 15.',
+        },
+        max_price: {
+          type: 'number', minimum: 3.5, maximum: 20, default: 10,
+          description: 'Only players cheaper than this, in £m. Default 10.0, because a premium nobody has bought yet is not a differential.',
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { gameweek: { type: ['integer', 'null'] }, players: { type: 'array', items: { type: 'object' } } },
+      required: ['players'], additionalProperties: true,
+    },
+    annotations: READ_ONLY,
+    async run(args) {
+      const { boot, teams } = await snapshot();
+      const proj = await projections();
+      const maxOwn = args.max_ownership != null ? Number(args.max_ownership) : 15;
+      const maxPrice = args.max_price != null ? Number(args.max_price) : 10;
+      const rows = rankPlayers(boot, teams, proj, {
+        position: args.position, limit: args.limit,
+        keep: (el) => isDifferential(el, maxOwn, maxPrice),
+      });
+      if (!rows.length) {
+        return toolFailure('No fit player matched those limits for the upcoming gameweek. '
+          + 'Try a higher ownership or price limit.');
+      }
+      return {
+        gameweek: proj.gw, deadline: proj.deadline, players: rows,
+        filters: { max_ownership: maxOwn, max_price: maxPrice, position: args.position || 'any' },
+        method: 'Fit players only (FPL status available), owned by fewer than ' + maxOwn + '% and '
+          + 'cheaper than £' + maxPrice.toFixed(1) + 'm, ranked on projected points for the upcoming '
+          + 'gameweek only. Ownership is FPL\'s own figure across all managers, not the top ranks. '
+          + 'A low-owned player gains you rank when he scores and costs you little when he blanks, '
+          + 'but the projection is still an estimate. Model graded at ' + SITE + '/record/.',
+      };
+    },
+  },
+
+  {
+    name: 'fpl_best_players',
+    title: 'Rank the best players',
+    description: 'The Fantasy Premier League players with the highest projected points for the '
+      + 'upcoming gameweek, optionally filtered by position and maximum price. Use it for questions '
+      + 'like "best defenders under £5m", "top forwards this week" or "who should I bring in for '
+      + 'my midfield". It ranks the next gameweek only, which is the horizon the model is graded on.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        limit: LIMIT,
+        position: POSITION_ARG,
+        max_price: {
+          type: 'number', minimum: 3.5, maximum: 20,
+          description: 'Optional. Only players at or under this price, in £m, for example 5.0.',
+        },
+        include_doubtful: {
+          type: 'boolean', default: false,
+          description: 'Optional. Also list doubtful players. Off by default: injured, suspended and doubtful players are left out.',
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { gameweek: { type: ['integer', 'null'] }, players: { type: 'array', items: { type: 'object' } } },
+      required: ['players'], additionalProperties: true,
+    },
+    annotations: READ_ONLY,
+    async run(args) {
+      const { boot, teams } = await snapshot();
+      const proj = await projections();
+      const maxPrice = args.max_price != null ? Number(args.max_price) : null;
+      const okStatus = args.include_doubtful ? ['a', 'd'] : ['a'];
+      const rows = rankPlayers(boot, teams, proj, {
+        position: args.position, limit: args.limit,
+        keep: (el) => okStatus.includes(el.status) && (maxPrice == null || price(el) <= maxPrice + 1e-9),
+      });
+      if (!rows.length) {
+        return toolFailure('No player matched. Either the price limit is below every player in that '
+          + 'position, or nobody in it has a fixture in the upcoming gameweek.');
+      }
+      return {
+        gameweek: proj.gw, deadline: proj.deadline, players: rows,
+        filters: { position: args.position || 'any', max_price: maxPrice, include_doubtful: !!args.include_doubtful },
+        method: 'Ranked on projected points for the upcoming gameweek only. A double gameweek '
+          + 'projection covers both matches. Prices are FPL\'s current prices. Projections are '
+          + 'estimates from the model graded at ' + SITE + '/record/.',
+      };
+    },
+  },
+
+  {
+    name: 'fpl_set_piece_takers',
+    title: 'List set-piece takers',
+    description: 'Who takes penalties, direct free kicks and corners for each Premier League club, '
+      + 'in the order the official Fantasy Premier League game lists them, and the first of them who '
+      + 'is fit. Use it for "who takes Arsenal\'s penalties", "who is on corners" or when judging '
+      + 'a player\'s upside.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        team: {
+          type: 'string',
+          description: 'Optional. A club name or short code, for example "Arsenal" or "ARS". Leave out for all 20 clubs.',
+        },
+        duty: {
+          type: 'string', enum: ['penalties', 'free_kicks', 'corners'],
+          description: 'Optional. Only this duty. Leave out for all three.',
+        },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { clubs: { type: 'array', items: { type: 'object' } } },
+      required: ['clubs'], additionalProperties: true,
+    },
+    annotations: READ_ONLY,
+    async run(args) {
+      const { boot } = await snapshot();
+      let teams = boot.teams || [];
+      if (args.team) {
+        const q = String(args.team).trim().toLowerCase();
+        teams = teams.filter((t) => t.name.toLowerCase() === q || String(t.short_name).toLowerCase() === q
+          || t.name.toLowerCase().includes(q));
+        if (!teams.length) return toolFailure('No Premier League club matched "' + args.team + '". Use a club name such as "Arsenal" or a code such as "ARS".');
+      }
+      const duties = args.duty ? [args.duty] : Object.keys(DUTIES);
+      const clubs = teams.map((t) => ({ club: t.name, ...setPieceTakers(boot.elements, t.id, duties) }));
+      return {
+        clubs,
+        method: 'Order from the official FPL player fields (penalties_order, direct_freekicks_order, '
+          + 'corners_and_indirect_freekicks_order), refreshed with FPL\'s player data. First choice '
+          + 'is the club\'s listed taker. First fit is the highest-listed taker whose FPL status is '
+          + 'available, which is who most likely takes it this week. FPL updates these lists by '
+          + 'hand, so a recent change can lag. The site\'s confidence ratings for each duty are a '
+          + 'members\' feature and are not included here.',
+      };
+    },
+  },
+
+  {
     name: 'efl_round_picks',
     title: 'Pick a Fantasy EFL side',
     description: 'The model\'s best legal seven for this round of the OFFICIAL FANTASY EFL game '
@@ -784,7 +997,8 @@ const SERVER = {
   title: 'Gameweek Edge',
   version: '1.0.0',
   instructions: 'Two games, and the tools say which. The fpl_ tools answer for Fantasy Premier '
-    + 'League: projections, captaincy, price-change predictions and suspension risk from the '
+    + 'League: projections, captaincy, differentials, best players by position and price, set-piece takers, '
+    + 'price-change predictions and suspension risk from the '
     + 'Gameweek Edge model, which is graded against real results in public. The efl_ tools answer '
     + 'for the official Fantasy EFL game across the Championship, League One and League Two, which '
     + 'has no prices and no budget, asks for seven players and two clubs, and allows at most two '
@@ -832,3 +1046,7 @@ module.exports.priceChangeProb = priceChangeProb;
    read one snapshot rather than two. */
 module.exports.snapshot = snapshot;
 module.exports.captainCandidate = captainCandidate;
+module.exports.isDifferential = isDifferential;
+/* Tests only: a stubbed feed must not be served a cached copy of the last one. */
+module.exports._clearCache = () => memo.clear();
+module.exports.setPieceTakers = setPieceTakers;

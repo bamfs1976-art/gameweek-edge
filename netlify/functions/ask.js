@@ -31,9 +31,18 @@ async function playerNames() {
   } catch (_) { return []; }
 }
 
+/* FPL's own club names, so "Arsenal penalties" finds the club. */
+async function clubNames() {
+  try {
+    const { boot } = await snapshot();
+    return (boot.teams || []).map((t) => t.name);
+  } catch (_) { return []; }
+}
+
 async function answerQuestion(q, deps) {
   const names = await deps.names();
-  const route = routeQuestion(q, names);
+  const clubs = deps.clubs ? await deps.clubs() : [];
+  const route = routeQuestion(q, names, clubs);
   let result = null;
   if (route.tool) {
     const tool = deps.tools.find((t) => t.name === route.tool);
@@ -49,7 +58,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: CORS, body: 'Method Not Allowed' };
   let q = '';
   try { q = String(JSON.parse(event.body || '{}').q || '').slice(0, 300); } catch (_) { /* empty question */ }
-  const body = await answerQuestion(q, { names: playerNames, tools: TOOLS });
+  const body = await answerQuestion(q, { names: playerNames, clubs: clubNames, tools: TOOLS });
   return {
     statusCode: 200,
     headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
