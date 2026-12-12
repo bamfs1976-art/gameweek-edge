@@ -112,6 +112,14 @@ ok(/onclick="rkoOpen\(\);return false"/.test(html), 'Live rank links to the card
 ok(/Estimate, rounded to 5%\. Source:/.test(html), 'the card names its source and says it is an estimate');
 const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
 ok(sw.includes("'/lib/rank-odds.js'"), 'the shared maths file is precached');
+/* The worker serves /lib/ cache-first, so a change to the shared file needs
+   a new cache VERSION or returning readers keep the old one. The hash below
+   is the file this VERSION shipped with: change the file, bump both. */
+const { createHash } = await import('node:crypto');
+const libHash = createHash('sha256').update(readFileSync(join(ROOT, 'lib/rank-odds.js'))).digest('hex').slice(0, 12);
+const RKO_SHIPPED = { 'ge-v19': 'e6ea2531d2a8' };
+const swVersion = (sw.match(/const VERSION = '([^']+)'/) || [])[1];
+ok(RKO_SHIPPED[swVersion] === libHash, 'lib/rank-odds.js changed without a service worker VERSION bump (now ' + libHash + ' under ' + swVersion + ')');
 const bt = JSON.parse(readFileSync(join(ROOT, 'data/rank-odds-backtest.json'), 'utf8'));
 ok(Object.keys(bt.params).every((k) => bt.params[k] === DEFAULTS[k]), 'frozen defaults match the committed backtest');
 ok(bt.test.near_line.model.brier < bt.test.near_line.stay_baseline.brier, 'the committed backtest beats the stay-put baseline near the line');
