@@ -1,0 +1,6 @@
+{
+  "seasons": {
+    "2026-08-21": {}
+  },
+  "about": "Official FPL overall-league totals at ranks 1k, 10k, 100k and 1M, read once after each gameweek settled. Written by scripts/rank-odds/record-lines.mjs. Read by the rank odds card."
+}

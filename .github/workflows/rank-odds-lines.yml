@@ -1,0 +1,57 @@
+name: Rank odds lines
+
+# Records the official overall rank lines (the points total at the top 1k,
+# 10k, 100k and 1M) once per settled gameweek, into data/rank-odds-lines.json.
+# The rank odds card reads that file to show Pro readers how their odds moved
+# week by week, on any device. FPL only serves the standings as they are now,
+# so a gameweek missed here is a gap the card fills from the rebuilt sample.
+#
+# Every three hours: the recorder only writes between a gameweek settling and
+# the next deadline, usually two to five days, and each gameweek once. Runs
+# outside that window do nothing and say so.
+#
+# A failure is worth an email: the standings feed was down or changed shape.
+
+on:
+  schedule:
+    - cron: '25 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the lines file
+
+concurrency:
+  group: rank-odds-lines
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # No npm install: node builtins, the shared lib/rank-odds.js and the
+      # record scripts' fetch helper (through the site's own FPL proxy).
+      - name: Record the settled gameweek's lines
+        run: node scripts/rank-odds/record-lines.mjs
+
+      - name: Commit whatever changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rank-odds-lines.json
+          if git diff --staged --quiet; then
+            echo "Nothing to commit: no gameweek was in its window."
+            exit 0
+          fi
+          git commit -m "Rank odds: record the overall lines after the settled gameweek"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            echo "push failed, retrying in $((2 ** i))s"
+            sleep $((2 ** i))
+          done
+          exit 1

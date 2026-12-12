@@ -10062,15 +10062,18 @@ async function hydrateGwhistory(host){
       settled forecast.
 
    THE LINES. This week's come from the official overall league (314), one
-   standings page per line. Past weeks come from the rebuilt cut-offs in the
-   backtest file (from a 495-manager sample, which matched the official
-   lines exactly at GW14), topped up by readings this device saved. A
+   standings page per line. Past weeks come, best first, from readings this
+   device saved, the official lines recorded each settled gameweek in
+   data/rank-odds-lines.json, and the rebuilt cut-offs in the backtest file
+   (from a 495-manager sample, which matched the official lines exactly at
+   GW14). A
    reading is scoped to the season by GW1's deadline, so a new season never
    inherits last season's lines. */
 const RKO_LINES=[1000,10000,100000,1000000];
 const RKO_FIRST_GW=8;
 const RKO_OVERALL=314;   // FPL's Overall league: every manager, ranked
 let RKO_LIB=null;
+let RKO_BT=null;   // what the committed backtest showed, read with the rebuilt lines
 function ensureRankOdds(){
   if(window.GERankOdds)return Promise.resolve(true);
   if(RKO_LIB)return RKO_LIB;
@@ -10092,11 +10095,10 @@ async function rkoReadLines(gw){
   const cuts={};
   await Promise.all(RKO_LINES.map(async R=>{
     const d=await cached('rko-'+gw+'-'+R,6*3600e3,()=>api('leagues-classic/'+RKO_OVERALL+'/standings?page_standings='+Math.ceil(R/50)));
-    const rows=(d&&d.standings&&d.standings.results)||[];
-    /* Ties share a rank, so take the last manager at or above the line. */
-    const inside=rows.filter(r=>r.rank<=R);
-    const row=inside.length?inside.reduce((a,r)=>r.rank>=a.rank?r:a):rows[0];
-    if(row&&Number.isFinite(row.total))cuts[R]=row.total;
+    /* Ties share a rank: the shared rule takes the last manager at or above
+       the line, the same rule the weekly recorder uses. */
+    const T=window.GERankOdds.lineFromStandings((d&&d.standings&&d.standings.results)||[],R);
+    if(Number.isFinite(T))cuts[R]=T;
   }));
   if(Object.keys(cuts).length!==RKO_LINES.length)throw new Error('incomplete standings');
   return cuts;
@@ -10109,10 +10111,25 @@ async function rkoPastLines(b){
       if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
     /* Only this season's file: built after this season's GW1 deadline. */
     const gw1=Date.parse((b.events[0]||{}).deadline_time||'');
-    if(bt&&bt.rebuilt_cutoffs&&Date.parse(bt.built)>gw1)rebuilt=bt.rebuilt_cutoffs;
+    if(bt&&bt.rebuilt_cutoffs&&Date.parse(bt.built)>gw1){rebuilt=bt.rebuilt_cutoffs;
+      const origins=Object.keys((bt.test&&bt.test.by_origin_near_line)||{}).map(k=>+k.replace('GW','')).filter(Number.isFinite);
+      RKO_BT={matched:bt.last_finished,from:origins.length?Math.min(...origins):null,to:origins.length?Math.max(...origins):null};}
+  }catch(_){}
+  /* The official lines, recorded once per settled gameweek by
+     scripts/rank-odds/record-lines.mjs (GitHub Actions, rank-odds-lines.yml)
+     into data/rank-odds-lines.json, so every device sees the same history. */
+  let recorded={};
+  try{
+    const f=await cached('rko-lines',3*3600e3,async()=>{
+      const r=await fetch(apiBase()+'/data/rank-odds-lines.json',{headers:{'Accept':'application/json'}});
+      if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+    const season=String((b.events[0]||{}).deadline_time||'').slice(0,10);
+    recorded=(f&&f.seasons&&f.seasons[season])||{};
   }catch(_){}
   const out={};
   for(const g of Object.keys(rebuilt))out[g]={cuts:rebuilt[g],src:'rebuilt'};
+  for(const g of Object.keys(recorded)){const c={};RKO_LINES.forEach(R=>{if(Number.isFinite(recorded[g][R]))c[R]=recorded[g][R];});
+    if(Object.keys(c).length===RKO_LINES.length)out[g]={cuts:c,src:'official',at:recorded[g].at};}
   const mine=rkoStored(b);
   for(const g of Object.keys(mine)){const c={};RKO_LINES.forEach(R=>{if(Number.isFinite(mine[g][R]))c[R]=mine[g][R];});
     if(Object.keys(c).length===RKO_LINES.length)out[g]={cuts:c,src:'official',at:mine[g].at};}
@@ -10160,13 +10177,16 @@ async function hydrateRankOdds(b,hist){
   let weekly='';
   if(weeks.length>1){
     const grid=weeks.map(g=>({g,o:R.oddsAt(g,cur,avgByGw,past[g].cuts,seasonLen)||[]}));
+    const firstOfficial=(weeks.find(g=>past[g].src==='official'))||null;
     const table='<div class="bt-wrap" tabindex="0" role="region" aria-label="Rank odds by gameweek. Scrolls sideways on a small screen.">'+
       '<table class="bt-table" style="width:100%"><caption class="sr-only">Your chance of finishing inside each rank line, as it stood after each gameweek</caption>'+
       '<thead><tr><th scope="col" style="text-align:left">Line</th>'+weeks.map(g=>'<th scope="col" style="text-align:right">GW'+g+'</th>').join('')+'</tr></thead><tbody>'+
       RKO_LINES.map(L=>'<tr><th scope="row" style="text-align:left;white-space:nowrap">'+rkoLineName(L)+'</th>'+grid.map(c=>{const o=c.o.find(x=>x.line===L);const d=o&&R.display(o.p);
         return '<td class="mono" style="text-align:right;white-space:nowrap">'+(d?d.text:'–')+'</td>';}).join('')+'</tr>').join('')+
       '</tbody></table></div>'+
-      '<p class="dl-sub" style="margin:8px 0 0">Each column is the forecast as it stood after that gameweek. Past lines are rebuilt from a 495-manager sample that matched the official lines exactly at GW14. Lines this device read itself come from the official standings.</p>';
+      '<p class="dl-sub" style="margin:8px 0 0">Each column is the forecast as it stood after that gameweek. '+
+        (firstOfficial?'From GW'+firstOfficial+' the lines are the official standings, saved after each gameweek settles. ':'')+
+        (firstOfficial===weeks[0]?'':(firstOfficial?'Earlier lines':'The lines')+' are rebuilt from a 495-manager sample'+(RKO_BT&&RKO_BT.matched?' that matched the official lines exactly at GW'+RKO_BT.matched:'')+'.')+'</p>';
     const sec=reportSection('rankoddsweekly');
     weekly='<div style="margin-top:14px"><div class="card-title" style="font-size:var(--fs-sm,13px)">'+esc(sec?sec.label:'Week by week')+(sec&&sec.tier==='paid'?' <span class="badge badge-amber">Pro</span>':'')+'</div>'+
       (sec&&sec.tier==='paid'&&!isPro()?proLockWrap(table,null,'Pro shows how your odds moved, week by week.'):table)+'</div>';
@@ -10175,7 +10195,7 @@ async function hydrateRankOdds(b,hist){
     '<p class="dl-sub" style="margin:0 0 6px">Your chance of finishing the season inside each overall rank line, from your first '+lastGw+' gameweeks, with '+left+' to play.</p>'+
     rows+
     '<p class="dl-sub" style="margin:10px 0 0">Estimate, rounded to 5%. Source: your FPL history and the '+stamp+', after GW'+lastGw+'. '+
-      'Tested on 495 managers this season: forecasts made from GW8 to GW11 beat “you stay on the side of the line you are on now”.</p>'+
+      (RKO_BT&&RKO_BT.from?'Tested on 495 managers this season: forecasts made from GW'+RKO_BT.from+' to GW'+RKO_BT.to+' beat “you stay on the side of the line you are on now”.':'Tested on 495 managers this season against “you stay on the side of the line you are on now”, and it won.')+'</p>'+
     '<details style="margin-top:8px"><summary class="dl-sub" style="cursor:pointer">How this works</summary>'+
       '<p class="dl-sub" style="margin:6px 0 0">Each week you score the gameweek average plus a margin. The line grows the same way, so the average cancels and only margins count. '+
       'Your future margin comes from your past margins, your spread of scores sets how far that can swing, and the line’s past pace sets how fast it moves. Chips are left out: over a season they move you and the line alike. '+

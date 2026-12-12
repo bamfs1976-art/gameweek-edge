@@ -15,17 +15,22 @@
  *   6. The page wiring: free card, Pro week-by-week, GW8 gate, late joiners
  *      refused, the Live rank link, the shared file precached, and the
  *      frozen defaults matching the committed backtest.
+ *   7. The weekly line recorder: the shared line rule, when it writes and
+ *      when it refuses, never overwriting, and one full run against a mock
+ *      FPL server.
  *
  * Run: node dev/test-rank-odds.mjs   (wired into npm test)
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createServer } from 'node:http';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { normCdf, cutoffAt, rankOdds, display, oddsAt, DEFAULTS } = require(join(ROOT, 'lib/rank-odds.js'));
+const { normCdf, cutoffAt, rankOdds, display, oddsAt, lineFromStandings, DEFAULTS } = require(join(ROOT, 'lib/rank-odds.js'));
 
 let passes = 0, fails = 0;
 const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('  ✗ ' + msg); } };
@@ -111,6 +116,60 @@ const bt = JSON.parse(readFileSync(join(ROOT, 'data/rank-odds-backtest.json'), '
 ok(Object.keys(bt.params).every((k) => bt.params[k] === DEFAULTS[k]), 'frozen defaults match the committed backtest');
 ok(bt.test.near_line.model.brier < bt.test.near_line.stay_baseline.brier, 'the committed backtest beats the stay-put baseline near the line');
 ok(!/"entry"|"player_name"|"entry_name"/.test(JSON.stringify(bt)), 'the committed backtest holds no ids or names');
+
+console.log('line recorder');
+ok(lineFromStandings([{ rank: 998, total: 964 }, { rank: 1000, total: 963 }, { rank: 1000, total: 963 }, { rank: 1003, total: 962 }], 1000) === 963, 'tied at the line: the line is their total');
+ok(lineFromStandings([{ rank: 999, total: 964 }, { rank: 1002, total: 962 }], 1000) === 964, 'nobody exactly at the line: the last manager above it');
+ok(lineFromStandings([{ rank: 1004, total: 961 }, { rank: 1001, total: 962 }], 1000) === 962, 'a page that starts past the line: its best row');
+ok(lineFromStandings([], 1000) === null && lineFromStandings(null, 1000) === null, 'empty page: no line');
+const { planRecord, addLines, seasonKey } = await import(join(ROOT, 'scripts/rank-odds/record-lines.mjs'));
+const NOW = Date.parse('2026-12-10T12:00:00Z');
+const ev = (id, fin, chk, dl) => ({ id, finished: fin, data_checked: chk, deadline_time: dl });
+const events = [ev(1, true, true, '2026-08-21T17:30:00Z'), ev(14, true, true, '2026-12-05T13:30:00Z'), ev(15, false, false, '2026-12-12T13:30:00Z')];
+ok(seasonKey(events) === '2026-08-21', 'season is keyed by GW1\'s deadline date, as the page keys it');
+let plan = planRecord(events, null, NOW);
+ok(plan.gw === 14 && plan.season === '2026-08-21', 'settled and before the next deadline: record it');
+ok(planRecord(events, null, Date.parse('2026-12-12T14:00:00Z')).gw === null, 'after the next deadline: refuse, the standings are moving');
+ok(planRecord([ev(1, true, true, '2026-08-21T17:30:00Z'), ev(14, true, false, '2026-12-05T13:30:00Z'), ev(15, false, false, '2026-12-12T13:30:00Z')], null, NOW).gw === 1,
+  'a gameweek without bonus checked is not settled');
+const once = addLines(null, '2026-08-21', 14, { 1000: 963, 10000: 934, 100000: 895, 1000000: 831 }, 'T1');
+ok(planRecord(events, once, NOW).gw === null, 'already recorded: nothing to do');
+const twice = addLines(once, '2026-08-21', 14, { 1000: 1, 10000: 1, 100000: 1, 1000000: 1 }, 'T2');
+ok(twice.seasons['2026-08-21'][14][1000] === 963 && twice.seasons['2026-08-21'][14].at === 'T1', 'never overwrites a recorded gameweek');
+ok(planRecord([ev(1, false, false, '2027-08-20T17:30:00Z')], once, NOW).gw === null, 'a new season with nothing settled records nothing');
+ok(planRecord([], null, NOW).gw === null, 'an empty feed records nothing');
+
+/* One full run, against a mock FPL proxy, into a temp file. */
+const tmp = mkdtempSync(join(tmpdir(), 'rko-'));
+const out = join(tmp, 'lines.json');
+const fut = new Date(Date.now() + 3 * 864e5).toISOString();
+const mockEvents = [ev(1, true, true, '2026-08-21T17:30:00Z'), ev(14, true, true, '2026-12-05T13:30:00Z'), ev(15, false, false, fut)];
+const totals = { 20: 963, 200: 934, 2000: 895, 20000: 831 };
+const srv = createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  res.setHeader('content-type', 'application/json');
+  if (u.pathname.startsWith('/bootstrap-static')) return res.end(JSON.stringify({ events: mockEvents }));
+  const page = Number(u.searchParams.get('page_standings'));
+  const base = (page - 1) * 50 + 1;   // the line's rank is the page's last row, at totals[page]
+  res.end(JSON.stringify({ standings: { results: Array.from({ length: 50 }, (_, i) => ({ rank: base + i, total: totals[page] + (49 - i) })) } }));
+});
+await new Promise((r) => srv.listen(0, r));
+const env = { ...process.env, FPL_API_BASE: 'http://127.0.0.1:' + srv.address().port, RANK_LINES_FILE: out };
+const run = () => new Promise((resolve) => {
+  import('node:child_process').then(({ execFile }) => execFile(process.execPath, [join(ROOT, 'scripts/rank-odds/record-lines.mjs')], { env }, (err, stdout) => resolve({ err, stdout })));
+});
+let r1 = await run();
+const f1 = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : null;
+const g14 = f1 && f1.seasons['2026-08-21'] && f1.seasons['2026-08-21'][14];
+ok(!r1.err && g14 && g14[1000] === 963 && g14[10000] === 934 && g14[100000] === 895 && g14[1000000] === 831, 'a full run records GW14\'s four lines (' + (r1.err ? r1.err.message : r1.stdout.trim()) + ')');
+let r2 = await run();
+ok(!r2.err && /already recorded/.test(r2.stdout) && readFileSync(out, 'utf8') === JSON.stringify(f1, null, 2) + '\n', 'a second run changes nothing');
+srv.close();
+const wf = readFileSync(join(ROOT, '.github/workflows/rank-odds-lines.yml'), 'utf8');
+ok(/cron:/.test(wf) && /record-lines\.mjs/.test(wf) && /git add data\/rank-odds-lines\.json/.test(wf), 'the workflow runs the recorder on a schedule and commits only the lines file');
+const linesFile = JSON.parse(readFileSync(join(ROOT, 'data/rank-odds-lines.json'), 'utf8'));
+ok(linesFile.seasons && typeof linesFile.seasons === 'object', 'the committed lines file parses and has a seasons block');
+ok(/\/data\/rank-odds-lines\.json/.test(html), 'the page reads the recorded lines');
 
 console.log(passes + ' passed, ' + fails + ' failed');
 if (fails) process.exit(1);
