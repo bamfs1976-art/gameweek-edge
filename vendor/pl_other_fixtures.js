@@ -5,8 +5,8 @@
  * source   bamfs1976-art/pl-bookings  data/pl_other_fixtures.js
  * commit   eb9c75acc2809be6e8c06859f1a962f1c6775f1f
  * branch   main
- * sha256   7bcc25c4eb21dea37f4d371c8eaa6029613587a6a705d8409da72d80af4b83c0
- * fetched  2026-12-08
+ * sha256   5a6d8deff9cd28fa29f65af0fb950558b7bde47480a717f86406bc1870d3bf35
+ * fetched  2026-12-11
  *
  * Re-vendor with: node scripts/vendor-rotation.mjs
  * Verify with:    node scripts/vendor-rotation.mjs --check
@@ -173,13 +173,13 @@ const PL_OTHER_FIXTURES = [
   {c:"BHA",d:"2026-12-10T20:00:00+00:00",comp:"UECL",v:"H"},
   {c:"BOU",d:"2026-12-10T20:00:00+00:00",comp:"UEL",v:"H"},
   {c:"SUN",d:"2026-12-10T20:00:00+00:00",comp:"UEL",v:"A"},
-  {c:"BOU",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"A"},
-  {c:"CRY",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"H"},
-  {c:"EVE",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"A"},
-  {c:"LIV",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"H"},
-  {c:"MCI",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"H"},
-  {c:"SUN",d:"2026-12-15T19:45:00+00:00",comp:"LCUP",v:"A"},
+  {c:"MCI",d:"2026-12-15T20:00:00+00:00",comp:"LCUP",v:"H"},
+  {c:"CRY",d:"2026-12-16T19:30:00+00:00",comp:"LCUP",v:"H"},
+  {c:"SUN",d:"2026-12-16T19:30:00+00:00",comp:"LCUP",v:"A"},
+  {c:"BOU",d:"2026-12-16T20:00:00+00:00",comp:"LCUP",v:"A"},
+  {c:"LIV",d:"2026-12-16T20:00:00+00:00",comp:"LCUP",v:"H"},
   {c:"BHA",d:"2026-12-17T20:00:00+00:00",comp:"UECL",v:"A"},
+  {c:"EVE",d:"2026-12-17T20:00:00+00:00",comp:"LCUP",v:"A"},
   {c:"ARS",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
   {c:"AVL",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"H"},
   {c:"BHA",d:"2027-01-09T15:00:00+00:00",comp:"FAC",v:"A"},
