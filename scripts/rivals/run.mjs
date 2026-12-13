@@ -4,7 +4,7 @@
  *   node scripts/rivals/run.mjs snapshot --source scoutics --in /tmp/s.json [--raw]
  *   node scripts/rivals/run.mjs grade
  *   node scripts/rivals/run.mjs check --pens p.json --their-prices t.json --our-prices o.json
- *   node scripts/rivals/run.mjs efl --in fc.json
+ *   node scripts/rivals/run.mjs efl --cha c.json --eng1 l1.json --eng2 l2.json
  *
  * Raw rival numbers go to RIVALS_DIR, a checkout of the PRIVATE repo
  * gameweek-edge-rivals (default: a sibling folder). The only file written
@@ -21,7 +21,7 @@ import { fetchJson } from '../record/lib.mjs';
 import {
   seasonKey, nextEvent, checkSnapshot, universeXp, livePoints, gradeOne, aliasFor,
   emptyGrades, addGrades, penaltyCheck, priceCheck, eflCheck,
-  ROW_ADAPTERS, pensFromTool, theirPricesFromTool, ourPricesFromTool,
+  ROW_ADAPTERS, fcFromTool, FC_DIVISION, pensFromTool, theirPricesFromTool, ourPricesFromTool,
 } from './lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -134,7 +134,10 @@ async function check() {
 }
 
 async function efl() {
-  const fc = readJson(arg('in'));
+  /* --in: one file already shaped {cha, eng1, eng2}. Or --cha/--eng1/--eng2:
+     each Football Charts get_fixtures answer saved as it came. */
+  const fc = arg('in') ? readJson(arg('in')) : {};
+  for (const k of Object.values(FC_DIVISION)) if (arg(k)) fc[k] = fcFromTool(readJson(arg(k)));
   const files = existsSync(EFL_ROUNDS) ? readdirSync(EFL_ROUNDS).filter((f) => /^round-\d+\.json$/.test(f)) : [];
   const rounds = files.map((f) => readJson(join(EFL_ROUNDS, f)))
     .filter((r) => r.lockoutAt && Date.parse(r.lockoutAt) > NOW)

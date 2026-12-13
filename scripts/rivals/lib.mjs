@@ -333,3 +333,19 @@ export function ourPricesFromTool(r, elements, teams) {
   }
   return out;
 }
+
+/* Football Charts get_fixtures, one answer per division → the fixture
+   shape findFixture reads. A match with no calibrated probabilities is
+   dropped rather than filled in. */
+export function fcFromTool(r) {
+  const list = (r && (r.matches || (r.data && r.data.matches))) || (Array.isArray(r) ? r : []);
+  const out = [];
+  for (const m of list) {
+    const dc = (m && m.model_predictions && m.model_predictions.dc_base) || {};
+    const c = dc.calibrated || {}, raw = dc.raw || {};
+    if (![c.home, c.draw, c.away, raw.expected_home_goals, raw.expected_away_goals].every(Number.isFinite)) continue;
+    out.push({ home: m.home_team, away: m.away_team, date: m.match_date, pH: c.home, pD: c.draw, pA: c.away,
+      xgH: raw.expected_home_goals, xgA: raw.expected_away_goals });
+  }
+  return out;
+}

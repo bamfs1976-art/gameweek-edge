@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import {
   seasonKey, nextEvent, checkSnapshot, universeXp, livePoints, gradeOne, aliasFor,
   emptyGrades, addGrades, seasonTotals, penaltyCheck, priceCheck, normClub, sameClub,
-  findFixture, eflCheck, scouticsRows, fplcopilotRows, pensFromTool, theirPricesFromTool, ourPricesFromTool,
+  findFixture, eflCheck, fcFromTool, scouticsRows, fplcopilotRows, pensFromTool, theirPricesFromTool, ourPricesFromTool,
 } from '../scripts/rivals/lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -181,6 +181,11 @@ const walsall = ec.seen.find((x) => x.kind === 'club' && x.name === 'Walsall');
 eq(walsall && walsall.win, 0.3, 'club with no fixture uses its earliest match');
 ok(ec.flags.some((f) => /Club pick Walsall: .*30%/.test(f)), 'low club win chance flagged');
 ok(ec.flags.some((f) => /Club pick Hull City: .*16%/.test(f)), 'club takes a player pick fixture when names differ by suffix only');
+
+eq(fcFromTool({ matches: [
+  { home_team: 'Leeds United', away_team: 'Hull City', match_date: '2026-12-20', model_predictions: { dc_base: { calibrated: { home: 0.6, draw: 0.2, away: 0.2 }, raw: { expected_home_goals: 1.8, expected_away_goals: 0.9 } } } },
+  { home_team: 'A', away_team: 'B', match_date: '2026-12-20', model_predictions: {} },
+] }), [{ home: 'Leeds United', away: 'Hull City', date: '2026-12-20', pH: 0.6, pD: 0.2, pA: 0.2, xgH: 1.8, xgA: 0.9 }], 'Football Charts adapter drops matches with no probabilities');
 
 /* ── the runner, end to end, offline ── */
 const tmp = mkdtempSync(join(tmpdir(), 'rivals-'));
