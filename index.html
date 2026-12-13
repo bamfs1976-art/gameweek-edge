@@ -4647,7 +4647,9 @@ const loadHistory  =id=>memo('hist-'+id,40e3,()=>api('entry/'+id+'/history'));
 const loadPicks    =(id,gw)=>memo('picks-'+id+'-'+gw,60e3,()=>api('entry/'+id+'/event/'+gw+'/picks'));
 const loadLive     =gw=>memo('live-'+gw,20e3,()=>api('event/'+gw+'/live'));
 const loadSummary  =id=>cached('sum-'+id,10*60e3,()=>api('element-summary/'+id));
-const loadTransfers=id=>cached('tr-'+id,3*60e3,()=>api('entry/'+id+'/transfers'));
+/* `fresh` drops this manager's cached list first, for a check the user asked for. */
+const loadTransfers=(id,fresh)=>{if(fresh){const k=ck('tr-'+id);delete MEM[k];try{localStorage.removeItem('ge-c-'+k);}catch(_){}}
+  return cached('tr-'+id,3*60e3,()=>api('entry/'+id+'/transfers'));};
 const loadEventStatus=()=>api('event-status');
 /* MOVED. The official path was /api/set-piece-notes/, and on 16 Aug 2026 a
    probe from a runner found it answering 404 with an HTML error page while
@@ -31329,6 +31331,172 @@ function renderDraftPool(){
     '<div class="dl-sub" style="margin-top:8px">'+list.length+' available · sorted by xP6 (pre-season estimate) · showing the top '+shown.length+'.'+
     (S.hIdx?' Before a ball is kicked, xP6 comes from up to ten seasons of career data, weighted toward recent ones; the badge on each player says how much there is.':'')+'</div>';
 }
+/* ── Squad Planner sync with your FPL team ───────────────────────────
+   The planner follows your real squad from public FPL data only. No
+   login, no password: FPL's my-team endpoint needs one, and this site
+   does not ask for it (docs/FPL_API_SURVEY.md).
+
+   The public picture is two calls. Picks give the fifteen locked at the
+   last deadline. The transfer list adds any move FPL has published for a
+   later gameweek. Whether FPL publishes a move before the next deadline
+   is not proven, so the copy promises only "once FPL publishes it".
+
+   A Free Hit squad lasts one week and then reverts, so after a Free Hit
+   the base is the week before it. Transfers for the Free Hit week itself
+   are part of the Free Hit and are not applied.
+
+   Returns null when there is no squad to follow. */
+function draftSyncSquad(picks,prevPicks,transfers,gw){
+  const fh=!!(picks&&picks.active_chip==='freehit');
+  const base=fh?prevPicks:picks;
+  if(!base||!Array.isArray(base.picks)||!base.picks.length)return null;
+  /* Two Free Hits back to back leave no squad to revert to that one
+     earlier call can see. Better to show nothing than a wrong fifteen. */
+  if(fh&&base.active_chip==='freehit')return null;
+  const ids=base.picks.map(p=>p.element);
+  const pend=(Array.isArray(transfers)?transfers:[]).filter(t=>t&&t.event>gw)
+    .slice().sort((a,c)=>String(a.time||'').localeCompare(String(c.time||'')));
+  let applied=0,skipped=0;
+  pend.forEach(t=>{
+    const i=ids.indexOf(t.element_out);
+    if(i<0||ids.indexOf(t.element_in)>=0){skipped++;return;}
+    ids[i]=t.element_in;applied++;
+  });
+  return {ids,baseGw:fh?gw-1:gw,fh,applied,skipped,nextGw:pend.length?pend[pend.length-1].event:null,
+    eh:(base.entry_history||null)};
+}
+/* The same fifteen in any order gives the same signature. */
+function draftSig(ids){return (ids||[]).map(Number).sort((a,c)=>a-c).join(',');}
+/* What to do with the draft when a fresh FPL squad arrives.
+     load    the draft is empty, or untouched since the last sync: follow FPL
+     same    the draft already is the FPL squad
+     changed you edited the draft and FPL has since moved: ask, keep yours
+     kept    you edited the draft and FPL has not moved: leave it alone
+   Edits are never replaced without a tap. */
+function draftSyncAction(draftIds,syncIds,lastSig){
+  const sig=draftSig(syncIds);
+  if(!draftIds||!draftIds.length)return 'load';
+  const mine=draftSig(draftIds);
+  if(mine===sig)return 'same';
+  if(lastSig&&mine===lastSig)return 'load';
+  if(lastSig!==sig)return 'changed';
+  return 'kept';
+}
+const DRAFT_SIG_KEY='ge-draft-fplsig';
+function draftSigLoad(mid){
+  try{const o=JSON.parse(localStorage.getItem(DRAFT_SIG_KEY)||'null');
+    return (o&&String(o.mid)===String(mid))?o.sig:null;}catch(_){return null;}
+}
+function draftSigSave(mid,sig){try{localStorage.setItem(DRAFT_SIG_KEY,JSON.stringify({mid:String(mid),sig}));}catch(_){}}
+/* One read of the public squad. `fresh` skips the transfer cache so a
+   check the manager asked for is a real one. `noTr` skips the transfer
+   list, so the page can draw the deadline squad without waiting on a
+   slow call (trPending marks that read). Throws when the picks do. */
+async function draftSyncFetch(b,mid,fresh,noTr){
+  const gw=b.cur.id;
+  const picks=await loadPicks(mid,gw);
+  let prev=null;
+  if(picks&&picks.active_chip==='freehit'&&gw>1){try{prev=await loadPicks(mid,gw-1);}catch(_){}}
+  let tr=[],trOk=true;
+  if(!noTr){try{tr=await loadTransfers(mid,!!fresh);}catch(_){tr=[];trOk=false;}}
+  const s=draftSyncSquad(picks,prev,tr,gw);
+  if(s){s.at=new Date().toISOString();s.trOk=trOk;s.mid=String(mid);s.trPending=!!noTr;}
+  return s;
+}
+/* The sync line, or the banner when FPL moved under your edits. */
+function draftSyncHtml(S){
+  const s=S&&S.sync;if(!s)return '';
+  const b=S.b;
+  const nm=id=>{const e=b.els[id];return e?esc(e.web_name):'#'+id;};
+  const what='Your FPL squad at the GW'+s.baseGw+' deadline'+
+    (s.fh?' (your Free Hit week ended, so this is the squad it reverts to)':'')+
+    (s.applied?', plus '+s.applied+' transfer'+(s.applied===1?'':'s')+' FPL has published since':'')+'.'+
+    (s.trPending?' Checking FPL for transfers since the deadline.':'');
+  const when=' Checked '+timeAgo(s.at)+'. Source: FPL public data.';
+  const warn=(!s.trOk?' The transfer list did not load, so moves since the deadline are missing.':'')+
+    (s.skipped?' '+s.skipped+' published transfer'+(s.skipped===1?' did':'s did')+' not match this squad and '+(s.skipped===1?'was':'were')+' left out.':'');
+  if(S.syncBanner){
+    const d=squadDiff(S.syncBanner.from,s.ids);
+    const moves=(d.in.length||d.out.length)?' Loading it'+(d.in.length?' brings in '+d.in.map(nm).join(', '):'')+
+      (d.in.length&&d.out.length?' and':'')+(d.out.length?' takes out '+d.out.map(nm).join(', '):'')+'.':'';
+    return '<div class="card mb-20" role="status" style="border-left:3px solid var(--amber,#f5a623)">'+
+      '<div class="card-title">Your FPL squad changed</div>'+
+      '<p class="dl-sub" style="margin:0 0 10px">Your plan below is kept as you left it.'+moves+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        '<button class="btn btn-primary btn-sm" onclick="draftSyncLoad()">Load my FPL squad</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick="draftSyncDismiss()">Keep my plan</button></div>'+
+      '<p class="dl-sub" style="margin:10px 0 0">'+what+when+warn+'</p></div>';
+  }
+  return '<p class="dl-sub" id="draft-sync-line" style="margin:0 0 10px">'+
+    '<span class="badge badge-green">Synced</span> '+what+when+warn+
+    ' Moves you make on the FPL site show here once FPL publishes them. '+
+    '<button class="btn btn-ghost btn-sm" onclick="draftSyncCheck()">Check now</button></p>';
+}
+function draftSyncPaint(){
+  const box=document.getElementById('draft-sync');
+  if(box&&window._draft)box.innerHTML=draftSyncHtml(window._draft);
+}
+/* Fold a fresh read into the page. The draft follows FPL only when it is
+   empty or untouched since the last sync. Edits are kept and a banner
+   offers the swap. A shared ?ids= plan is someone else's, so it is never
+   replaced and never compared against your signature. */
+function draftSyncApply(S,s,opts){
+  opts=opts||{};
+  if(!s)return;
+  S.sync=s;
+  const bud=plannerBudget(s.eh,null);
+  if(bud.fromEntry)PLAN_BUDGET=bud.tenths;
+  S.mySquad={ids:s.ids.slice(),budget:bud};
+  if(S.ftBase&&S.ftBase.ft!=null)
+    S.myFt=Object.assign({},S.ftBase,{ft:Math.max(0,S.ftBase.ft-s.applied)});
+  const sig=draftSig(s.ids);
+  if(opts.shared){S.syncBanner=null;return;}
+  const act=draftSyncAction(DRAFT_IDS,s.ids,draftSigLoad(s.mid));
+  /* Without the transfer list the squad is incomplete: fill an empty
+     draft so the page is not blank, and judge nothing else until the
+     full read lands. */
+  if(s.trPending&&!(act==='load'&&!(DRAFT_IDS&&DRAFT_IDS.length)))return;
+  if(act==='load'){
+    const had=DRAFT_IDS&&DRAFT_IDS.length;
+    DRAFT_IDS=s.ids.filter(id=>S.b.els[id]);
+    S.syncBanner=null;draftSigSave(s.mid,sig);
+    if(had&&opts.toast)toast('Your plan now follows your latest FPL squad');
+  }else if(act==='changed'){
+    S.syncBanner={from:DRAFT_IDS.slice()};
+  }else{
+    S.syncBanner=null;draftSigSave(s.mid,sig);
+  }
+}
+async function draftSyncCheck(fresh){
+  const S=window._draft;const mid=getMid();
+  if(!S||!mid||!S.b.cur||!S.b.liveSeason)return;
+  try{
+    const s=await draftSyncFetch(S.b,mid,fresh!==false);
+    if(!s)return;
+    draftSyncApply(S,s,{toast:true,shared:S.shared});
+    draftSyncPaint();renderDraft();
+  }catch(_){if(fresh!==false)toast('FPL did not answer. Try again in a minute');}
+}
+function draftSyncLoad(){
+  const S=window._draft;if(!S||!S.sync)return;
+  DRAFT_IDS=S.sync.ids.filter(id=>S.b.els[id]);
+  S.syncBanner=null;S.shared=false;draftSigSave(S.sync.mid,draftSig(S.sync.ids));
+  track('draft_import_live');
+  toast('Your FPL squad is loaded into the plan');
+  draftSyncPaint();renderDraft();
+}
+function draftSyncDismiss(){
+  const S=window._draft;if(!S||!S.sync)return;
+  S.syncBanner=null;draftSigSave(S.sync.mid,draftSig(S.sync.ids));
+  draftSyncPaint();
+}
+/* Coming back to the tab re-reads the squad, so a transfer made on the
+   FPL site in another tab shows up without a reload. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||currentPanel!=='draft'||!window._draft||!window._draft.sync)return;
+  if(!document.getElementById('draft-sync'))return;
+  draftSyncCheck(false);
+});
 /* "How do I get from my team to this plan?" — the question the board
    could not answer before the season started and cannot avoid after.
    Returns '' when there is nothing to compare against, so pre-season and
@@ -31522,14 +31690,12 @@ async function draftImportLive(){
   const S=window._draft;const mid=getMid();
   if(!S||!mid||!S.b.cur)return;
   try{
-    const picks=await loadPicks(mid,S.b.cur.id);
-    const ids=(picks.picks||[]).map(p=>p.element).filter(id=>S.b.els[id]);
-    if(!ids.length)throw new Error('empty');
-    DRAFT_IDS=ids;
-    track('draft_import_live');
-    toast('Live team imported into the draft');
-    renderDraft();
-  }catch(_){toast('Live picks aren’t available yet. They appear once the game launches');}
+    const s=await draftSyncFetch(S.b,mid,true);
+    if(!s||!s.ids.length)throw new Error('empty');
+    S.sync=s;
+    draftSyncApply(S,s,{shared:true});
+    draftSyncLoad();
+  }catch(_){toast('Your FPL squad isn’t available yet. It appears after the first deadline');}
 }
 /* ── Load a squad from a screenshot ───────────────────────
    For a beginner who has a team but not its ID: pick a screenshot, Claude
@@ -31697,16 +31863,14 @@ async function hydrateDraft(host){
      but "how do I get from mine to that one". Both come from one picks
      call, and both are optional — unlinked, or pre-season, the page
      behaves exactly as it did. */
-  let mySquad=null,myPicks=null,myFt=null;
+  let mySquad=null,myFt=null,mySync=null;
   PLAN_BUDGET=null;
   if(getMid()&&b.liveSeason&&b.cur&&b.cur.id){
-    try{
-      myPicks=await loadPicks(getMid(),b.cur.id);
-      const eh=(myPicks&&myPicks.entry_history)||null;
-      const bud=plannerBudget(eh,null);
-      if(bud.fromEntry)PLAN_BUDGET=bud.tenths;
-      mySquad={ids:((myPicks&&myPicks.picks)||[]).map(p=>p.element),budget:bud};
-    }catch(_){}
+    /* The squad to compare against is the one you will field next: the
+       last deadline's fifteen plus any transfer FPL has published since.
+       draftSyncFetch reads both; draftSyncApply below decides whether the
+       draft follows it. */
+    try{mySync=await draftSyncFetch(b,getMid(),false,true);}catch(_){}
     try{myFt=freeTransfers(await loadHistory(getMid()),ftCap());}catch(_){}
   }
   /* 2026/27 club filter: bootstrap clubs are kept only if they map into
@@ -31742,9 +31906,12 @@ async function hydrateDraft(host){
   const tmpl=draftTemplate(pool.filter(e=>e.status==='a'),xp6);
   const tmplTotal=tmpl.reduce((s,e)=>s+(xp6[e.id]||0),0);
   const S=window._draft={b,m,ctx,pool,xp6,prior,hIdx,gp,tmplTotal,q:'',posF:0,priceMax:150,ownMin:0,
-    nf:buildNextFix(b,fixtures),hz:buildHorizon(b,fixtures,3),mySquad,myFt};
+    nf:buildNextFix(b,fixtures),hz:buildHorizon(b,fixtures,3),mySquad,myFt,ftBase:myFt,
+    sync:null,syncBanner:null,shared:linkIds.length>0};
+  if(mySync)draftSyncApply(S,mySync,{shared:S.shared});
+  DRAFT_IDS=DRAFT_IDS.filter(id=>b.els[id]&&okTeams.has(b.els[id].team));
   const importBtn=((getMid()&&b.liveSeason)
-    ?'<button class="btn btn-ghost btn-sm" onclick="draftImportLive()">Import my live team</button>':'')+
+    ?'<button class="btn btn-ghost btn-sm" onclick="draftImportLive()">Load my FPL squad</button>':'')+
     '<button class="btn btn-ghost btn-sm" onclick="draftScanPick()">From a screenshot</button>';
   const clubOpts=b.raw.teams.filter(t=>okTeams.has(t.id)).sort((a,c)=>String(a.name).localeCompare(c.name))
     .map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
@@ -31777,6 +31944,7 @@ async function hydrateDraft(host){
       '<span style="margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap">'+importBtn+
         '<button class="btn btn-ghost btn-sm" onclick="draftClear()">Clear</button>'+
         '<button class="btn btn-cta btn-sm" id="draft-save" onclick="draftSaveNow()">Save draft</button></span></div>'+
+      '<div id="draft-sync"></div>'+
       '<div id="draft-summary"></div>'+
       '<div id="draft-vs"></div>'+
       /* Two different footnotes because they are two different claims.
@@ -31868,7 +32036,10 @@ async function hydrateDraft(host){
   const ow=host.querySelector('#draft-own'),owV=host.querySelector('#draft-own-v');
   if(ow)ow.addEventListener('input',()=>{S.ownMin=+ow.value;
     if(owV)owV.textContent=S.ownMin>0?S.ownMin+'%+':'Any';renderDraftPool();});
+  draftSyncPaint();
   renderDraft();
+  /* The transfer list lands after the page is drawn. */
+  if(mySync)draftSyncCheck(false);
 }
 
 /* Panels wired to live FPL data. */

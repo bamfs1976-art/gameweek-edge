@@ -398,8 +398,16 @@ manager a fifth more money than they have.
   concentration, spend spread, minutes risks, total xP6 vs a greedy "template"
   draft built from the same pool) plus a Pro‑gated **AI diagnosis** through the
   authenticated `/api/ai` endpoint (task `draft`).
-- **Import my live team** — once the new season's game is live and a manager
-  ID is linked, one click replaces the draft with the live 15.
+- **Synced with your FPL squad** — once the season is live and a manager ID is
+  linked, the planner reads your squad from public FPL data on every visit:
+  the 15 locked at the last deadline plus any later transfers FPL has
+  published (after a Free Hit, the squad it reverts to). No login. An empty
+  or untouched plan follows it. An edited plan is kept, and a banner offers
+  **Load my FPL squad** when FPL has moved. It re-checks when you return to the
+  tab, and **Check now** skips the 3-minute transfer cache. The line shows the
+  source and when it was checked. Published transfers use up free transfers
+  in the Plan vs your team card. The last synced squad is remembered per
+  manager under `ge-draft-fplsig`. A shared `?ids=` plan is never replaced.
 
 **My Squad** — your 15 players on a professional pitch (striped turf, vector
 markings) with real player photos + club crests, name/points label bars,
