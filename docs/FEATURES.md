@@ -1464,6 +1464,23 @@ Free readers see both blurred behind the Pro strip. Tests:
 
 ---
 
+### Graded against other models (record page)
+
+`/record/` has an "Against other models" section, hidden until
+`data/rival-grades.json` holds a graded gameweek. A scheduled Claude
+session (the only place the Scoutics and fplcopilot connectors work) saves
+each rival's expected points inside the 36 hours before the deadline, in
+the private repo `gameweek-edge-rivals`. After the gameweek is settled,
+`scripts/rivals/run.mjs grade` scores ours (the ledger's frozen universe)
+and theirs on the same players against FPL points, and writes totals only
+to the public file, under the letters A and B. Logic and adapters live in
+`scripts/rivals/lib.mjs`, tests in `dev/test-rival-models.mjs`.
+
+The same session runs two private checks that change nothing: penalty
+takers and strong price calls against fplcopilot (`run.mjs check`), and
+our next Fantasy EFL picks against Football Charts match probabilities
+(`run.mjs efl`). Both reports stay in the private repo.
+
 ## 5. Data sources — official FPL API
 
 All calls go through the Netlify proxy (`/api/fpl/*` → `functions/fpl.js`), which

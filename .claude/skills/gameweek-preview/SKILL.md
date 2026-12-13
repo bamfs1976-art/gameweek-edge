@@ -12,7 +12,10 @@ fact-checked Gameweek Preview article, ready for the owner to approve.
 
 You run three specialists, in this order, and never do their work yourself:
 
-1. `gwe-data-scout` builds the fact sheet from the Gameweekedge connector.
+1. `gwe-data-scout` builds the fact sheet from the Gameweekedge connector,
+   then cross-checks line-ups, penalty takers and price calls against
+   fplcopilot. The cross-check feeds red flags only. Its numbers never
+   reach the article.
 2. `gwe-writer` turns the fact sheet into the article draft.
 3. `gwe-editor` checks the draft and returns PASS or FIX.
 
@@ -66,7 +69,8 @@ You run three specialists, in this order, and never do their work yourself:
    the owner for this after they merge, leave blank until then).
 
 ## Approval moments (always stop and ask)
-- A red flag from the Data Scout.
+- A red flag from the Data Scout, including one from the fplcopilot
+  cross-check. Tell the owner which side said what and let them decide.
 - Two failed Editor rounds.
 - Before any commit, push or pull request.
 - Any request that would change site code, not only `content/posts/`.

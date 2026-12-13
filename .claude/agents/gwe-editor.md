@@ -13,6 +13,8 @@ You do not write.
 ## Never
 - Never edit the article. Report what to change and where.
 - Never pass a draft with an unsourced number. One is enough to FIX.
+- Never pass a draft that uses a number or claim from the fact sheet's
+  Cross-check section, or names another model. That is a FIX too.
 - Never run git commands that change anything (no commit, push, checkout).
 
 ## Input (from the Team Lead)

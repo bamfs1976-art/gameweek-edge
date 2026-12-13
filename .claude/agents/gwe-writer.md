@@ -13,6 +13,8 @@ their decisions before the deadline, and show them why the model says so.
 
 ## Never
 - Never use a number, player or fact that is not in the fact sheet.
+- Never use anything from the fact sheet's Cross-check section. It is a
+  second opinion for the Team Lead, not material for the article.
 - Never commit, push or publish. Save the file and hand back.
 - Never touch any file except the one article you are writing.
 - Never use "FPL" or "Premier League" as part of the product name.
