@@ -1,12 +1,12 @@
 {
- "built": "2026-12-14T14:09:55.196Z",
+ "built": "2026-12-15T12:01:11.518Z",
  "round": 19,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-14T14:09:55.196Z",
+  "generatedAt": "2026-12-15T12:01:11.518Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -180,6 +180,12 @@
      "position": "FWD",
      "status": "injured",
      "news": "Unknown injury"
+    },
+    {
+     "name": "L. Montsma",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury, expected back 9 Feb"
     },
     {
      "name": "M. Faal",
@@ -360,10 +366,22 @@
      "news": "Shoulder Injury, expected back 17 Jan"
     },
     {
+     "name": "C. Taylor",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 20 Dec"
+    },
+    {
      "name": "L. Travis",
      "position": "MID",
      "status": "injured",
      "news": "Ankle Injury, expected back 20 Dec"
+    },
+    {
+     "name": "P. Agyemang",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knee Injury, expected back 13 Feb"
     },
     {
      "name": "C. Forsyth",
@@ -464,14 +482,6 @@
    ],
    "players": [
     {
-     "name": "W. Lankshear",
-     "position": "FWD",
-     "rating": 77.7,
-     "status": "available",
-     "minutesShare": 86,
-     "summary": "Started 18 of 21 (86%), 16 goals and 1 assist."
-    },
-    {
      "name": "S. Berhalter",
      "position": "MID",
      "rating": 74.9,
@@ -510,9 +520,35 @@
      "status": "available",
      "minutesShare": 90,
      "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "T. Conway",
+     "position": "FWD",
+     "rating": 67.8,
+     "status": "available",
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), playing at home."
     }
    ],
    "unavailable": [
+    {
+     "name": "C. Barron",
+     "position": "MID",
+     "status": "doubtful",
+     "news": "Unknown injury, expected back 20 Dec"
+    },
+    {
+     "name": "W. Lankshear",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 2 Jan"
+    },
+    {
+     "name": "R. McGree",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury, expected back 20 Dec"
+    },
     {
      "name": "M. Peart-Harris",
      "position": "MID",
@@ -684,6 +720,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Groin Injury, expected back 20 Dec"
+    },
+    {
+     "name": "J. McAtee",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knee Injury, expected back 27 Dec"
     }
    ],
    "cardRisk": []
@@ -1480,12 +1522,6 @@
      "news": "Hamstring injury, expected back 20 Feb"
     },
     {
-     "name": "C. Tasker",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 15 Dec"
-    },
-    {
      "name": "E. Dieseruvwe",
      "position": "FWD",
      "status": "injured",
@@ -1498,22 +1534,10 @@
      "news": "Thigh Injury, expected back 26 Dec"
     },
     {
-     "name": "S. Sherring",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Calf Injury, expected back 15 Dec"
-    },
-    {
      "name": "D. Moss",
      "position": "DEF",
      "status": "injured",
      "news": "ACL Knee Injury"
-    },
-    {
-     "name": "S. Beckwith",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 15 Dec"
     },
     {
      "name": "D. Rodney",
@@ -1692,12 +1716,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury"
-    },
-    {
-     "name": "L. Gordon",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury, expected back 15 Dec"
     },
     {
      "name": "T. Holtam",
@@ -2300,7 +2318,19 @@
      "name": "D. Kelly",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury"
+     "news": "Hamstring injury, expected back 30 Dec"
+    },
+    {
+     "name": "J. Coburn",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Calf Injury"
+    },
+    {
+     "name": "F. Marschall",
+     "position": "GK",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 20 Dec"
     },
     {
      "name": "A. Doughty",
@@ -2759,6 +2789,18 @@
      "news": "Hamstring injury"
     },
     {
+     "name": "J. Bellegarde",
+     "position": "MID",
+     "status": "injured",
+     "news": "Illness, expected back 20 Dec"
+    },
+    {
+     "name": "Y. Mosquera",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 20 Dec"
+    },
+    {
      "name": "R. Jiménez",
      "position": "FWD",
      "status": "injured",
@@ -2923,6 +2965,24 @@
      "position": "DEF",
      "status": "injured",
      "news": "Knee Injury, expected back 20 Dec"
+    },
+    {
+     "name": "I. Davies",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 30 Dec"
+    },
+    {
+     "name": "D. Lawlor",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 20 Dec"
+    },
+    {
+     "name": "C. Chambers",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knee Injury, expected back 20 Dec"
     }
    ],
    "cardRisk": []
@@ -3027,14 +3087,6 @@
      "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "J. Currie",
-     "position": "DEF",
-     "rating": 60.1,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "B. Spencer",
      "position": "DEF",
      "rating": 59.9,
@@ -3057,9 +3109,23 @@
      "status": "available",
      "minutesShare": 89,
      "summary": "Started 16 of 18 (89%), 1 goal and 3 assists."
+    },
+    {
+     "name": "L. Sibley",
+     "position": "MID",
+     "rating": 56.5,
+     "status": "available",
+     "minutesShare": 89,
+     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Currie",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knock"
+    },
     {
      "name": "S. Dembélé",
      "position": "MID",
@@ -3993,15 +4059,21 @@
      "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "F. Lissah",
+     "name": "S. Welsh",
      "position": "DEF",
-     "rating": 70.5,
+     "rating": 70,
      "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "F. Lissah",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Concussion injury, expected back 20 Dec"
+    },
     {
      "name": "J. Fulton",
      "position": "MID",
@@ -4191,6 +4263,12 @@
      "position": "MID",
      "status": "injured",
      "news": "Ankle Injury, expected back 28 Feb"
+    },
+    {
+     "name": "B. Sheaf",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "J. Windass",
@@ -5123,23 +5201,35 @@
      "summary": "Started 19 of 21 (90%), 4 goals and 5 assists."
     },
     {
-     "name": "B. Johnson",
-     "position": "DEF",
-     "rating": 60.4,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "G. Hirst",
      "position": "FWD",
      "rating": 54.9,
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "J. McGlynn",
+     "position": "MID",
+     "rating": 54.9,
+     "status": "available",
+     "minutesShare": 81,
+     "summary": "Started 17 of 21 (81%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "B. Johnson",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "D. Soumaré",
+     "position": "MID",
+     "status": "injured",
+     "news": "Muscle Injury, expected back 20 Dec"
+    },
     {
      "name": "E. Bocat",
      "position": "DEF",
@@ -5302,6 +5392,12 @@
     },
     {
      "name": "P. Mattsson",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury"
+    },
+    {
+     "name": "A. Ben Slimane",
      "position": "MID",
      "status": "injured",
      "news": "Knee Injury"
@@ -5739,20 +5835,20 @@
      "summary": "Started 16 of 18 (89%), 2 goals and 2 assists."
     },
     {
-     "name": "E. Iandolo",
-     "position": "DEF",
-     "rating": 66.3,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "S. Raggett",
      "position": "DEF",
      "rating": 62.5,
      "status": "available",
      "minutesShare": 78,
      "summary": "Started 14 of 18 (78%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "H. Anderson",
+     "position": "MID",
+     "rating": 61.3,
+     "status": "available",
+     "minutesShare": 72,
+     "summary": "In and out of the side (13 starts in 18), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -5761,6 +5857,12 @@
      "position": "FWD",
      "status": "injured",
      "news": "ACL Knee Injury"
+    },
+    {
+     "name": "E. Iandolo",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Calf Injury"
     },
     {
      "name": "P. Digby",
@@ -6433,12 +6535,6 @@
      "news": "ACL Knee Injury, expected back 9 May"
     },
     {
-     "name": "O. Cooper",
-     "position": "MID",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
      "name": "M. Platt",
      "position": "DEF",
      "status": "injured",
@@ -6913,16 +7009,16 @@
      "news": "Hamstring injury"
     },
     {
+     "name": "H. Ekdal",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knock, expected back 20 Dec"
+    },
+    {
      "name": "J. Bruun Larsen",
      "position": "FWD",
      "status": "injured",
      "news": "Broken Foot injury, expected back 17 Jan"
-    },
-    {
-     "name": "D. Satpaev",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Hamstring injury"
     },
     {
      "name": "H. Mejbri",
@@ -7045,14 +7141,6 @@
      "summary": "Started 19 of 19 (100%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "H. Biggins",
-     "position": "MID",
-     "rating": 72.1,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 17 of 19 (89%), 4 goals and 4 assists."
-    },
-    {
      "name": "C. Norman",
      "position": "DEF",
      "rating": 71.5,
@@ -7075,9 +7163,29 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "J. Wright",
+     "position": "GK",
+     "rating": 68.8,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "H. Biggins",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Thomas",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
     {
      "name": "T. Nyakuhwa",
      "position": "FWD",
@@ -7387,6 +7495,18 @@
    ],
    "unavailable": [
     {
+     "name": "E. Austbø",
+     "position": "FWD",
+     "status": "doubtful",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "A. Areola",
+     "position": "GK",
+     "status": "doubtful",
+     "news": "Calf Injury, expected back 20 Dec"
+    },
+    {
      "name": "J. Bowen",
      "position": "FWD",
      "status": "injured",
@@ -7403,6 +7523,12 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 20 Dec"
+    },
+    {
+     "name": "K. Lamadrid",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury, expected back 20 Dec"
     }
    ],
    "cardRisk": []
@@ -7540,6 +7666,18 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "M. Leaburn",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Foot Injury, expected back 20 Dec"
+    },
+    {
+     "name": "H. Knibbs",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury, expected back 20 Dec"
+    },
     {
      "name": "W. Mannion",
      "position": "GK",
@@ -7843,14 +7981,6 @@
      "summary": "Started 21 of 21 (100%), 6 clean sheets."
     },
     {
-     "name": "D. Elerewe",
-     "position": "DEF",
-     "rating": 61.1,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "R. Hackett",
      "position": "MID",
      "rating": 59.3,
@@ -7881,14 +8011,40 @@
      "status": "available",
      "minutesShare": 90,
      "summary": "Started 19 of 21 (90%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "S. Bradley",
+     "position": "DEF",
+     "rating": 53.6,
+     "status": "available",
+     "minutesShare": 76,
+     "summary": "Started 16 of 21 (76%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "D. Elerewe",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "C. McGrandles",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury, expected back 20 Dec"
+    },
     {
      "name": "T. Darikwa",
      "position": "DEF",
      "status": "injured",
      "news": "ACL Knee Injury, expected back 2 May"
+    },
+    {
+     "name": "E. Wheatley",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Illness, expected back 20 Dec"
     }
    ],
    "cardRisk": []
@@ -8842,7 +8998,7 @@
      "name": "J. Bree",
      "position": "DEF",
      "status": "injured",
-     "news": "Unknown injury"
+     "news": "Knee Injury"
     },
     {
      "name": "F. Downes",
@@ -8986,6 +9142,18 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "O. Maamma",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Back Injury, expected back 20 Dec"
+    },
+    {
+     "name": "J. Zemura",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 20 Dec"
+    },
     {
      "name": "M. Bola",
      "position": "DEF",
@@ -9343,6 +9511,12 @@
      "news": "Knee Injury, expected back 30 Dec"
     },
     {
+     "name": "D. Bielica",
+     "position": "GK",
+     "status": "injured",
+     "news": "Groin Injury, expected back 20 Dec"
+    },
+    {
      "name": "T. Waddingham",
      "position": "FWD",
      "status": "injured",
@@ -9505,15 +9679,27 @@
      "summary": "Started 18 of 21 (86%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "P. Smyth",
-     "position": "FWD",
-     "rating": 52.8,
+     "name": "N. Madsen",
+     "position": "MID",
+     "rating": 49.4,
      "status": "available",
-     "minutesShare": 86,
-     "summary": "Started 18 of 21 (86%), tough fixture (rated 4 of 5)."
+     "minutesShare": 67,
+     "summary": "In and out of the side (14 starts in 21), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "P. Smyth",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Illness, expected back 20 Dec"
+    },
+    {
+     "name": "J. Dunne",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 20 Dec"
+    },
     {
      "name": "K. Poku",
      "position": "MID",
@@ -10665,10 +10851,22 @@
    ],
    "unavailable": [
     {
+     "name": "C. Johnston",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Concussion injury"
+    },
+    {
      "name": "D. Ormerod",
      "position": "FWD",
      "status": "injured",
      "news": "Ankle Injury, expected back 14 Mar"
+    },
+    {
+     "name": "S. Hughes",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Calf Injury"
     },
     {
      "name": "T. O'Connor",
@@ -10939,14 +11137,6 @@
      "summary": "Started 21 of 21 (100%), 5 goals and 2 assists."
     },
     {
-     "name": "K. Montgomery",
-     "position": "MID",
-     "rating": 61.4,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), 2 goals and 1 assist."
-    },
-    {
      "name": "A. Gudjohnsen",
      "position": "FWD",
      "rating": 60.2,
@@ -10963,15 +11153,47 @@
      "summary": "Started 21 of 21 (100%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "O. Afolayan",
-     "position": "FWD",
-     "rating": 53.5,
+     "name": "H. Pickering",
+     "position": "DEF",
+     "rating": 50.7,
      "status": "available",
-     "minutesShare": 86,
-     "summary": "Started 18 of 21 (86%), tough fixture (rated 4 of 5)."
+     "minutesShare": 71,
+     "summary": "In and out of the side (15 starts in 21), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "R. Morishita",
+     "position": "MID",
+     "rating": 50.6,
+     "status": "available",
+     "minutesShare": 81,
+     "summary": "Started 17 of 21 (81%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "S. Wharton",
+     "position": "DEF",
+     "status": "doubtful",
+     "news": "Knock, expected back 20 Dec"
+    },
+    {
+     "name": "K. Montgomery",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "O. Afolayan",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knock, expected back 20 Dec"
+    },
+    {
+     "name": "H. Carter",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knock, expected back 20 Dec"
+    },
     {
      "name": "B. Tóth",
      "position": "GK",
@@ -10985,16 +11207,28 @@
      "news": "Knee Injury, expected back 14 Mar"
     },
     {
+     "name": "T. Atcheson",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Groin Injury"
+    },
+    {
      "name": "A. Forshaw",
      "position": "MID",
      "status": "injured",
      "news": "Hip Injury, expected back 30 Dec"
     },
     {
-     "name": "L. Miller",
+     "name": "M. Litherland",
      "position": "DEF",
      "status": "injured",
-     "news": "Achilles Tendon Rupture injury, expected back 2 Jan"
+     "news": "Unknown injury"
+    },
+    {
+     "name": "M. Jørgensen",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Thigh Injury, expected back 20 Dec"
     }
    ],
    "cardRisk": []
@@ -11099,14 +11333,6 @@
      "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "T. James",
-     "position": "DEF",
-     "rating": 59,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "S. Forde",
      "position": "FWD",
      "rating": 57.5,
@@ -11129,12 +11355,32 @@
      "status": "available",
      "minutesShare": 89,
      "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "R. Smallwood",
+     "position": "MID",
+     "rating": 53,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
     {
+     "name": "T. James",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
      "name": "K. Balmer",
      "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "E. Harrison",
+     "position": "FWD",
      "status": "injured",
      "news": "Unknown injury"
     },
@@ -11293,10 +11539,22 @@
      "news": "Muscle Injury, expected back 10 Jan"
     },
     {
+     "name": "H. Clarke",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
+    {
      "name": "J. Kenny",
      "position": "FWD",
      "status": "injured",
      "news": "Hamstring injury, expected back 17 Jan"
+    },
+    {
+     "name": "C. Wiley",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "L. Gibbs",
