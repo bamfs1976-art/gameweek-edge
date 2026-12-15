@@ -1,6 +1,14 @@
 {
   "seasons": {
-    "2026-08-21": {}
+    "2026-08-21": {
+      "15": {
+        "1000": 1031,
+        "10000": 1002,
+        "100000": 962,
+        "1000000": 895,
+        "at": "2026-12-15T15:31:29.689Z"
+      }
+    }
   },
   "about": "Official FPL overall-league totals at ranks 1k, 10k, 100k and 1M, read once after each gameweek settled. Written by scripts/rank-odds/record-lines.mjs. Read by the rank odds card."
 }
