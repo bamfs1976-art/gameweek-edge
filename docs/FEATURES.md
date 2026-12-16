@@ -363,6 +363,13 @@ the model, refreshed each gameweek, no human writer:
 
 ### My Team
 
+**xP on pitch tiles.** My Squad, Squad Planner and Projected lineups show
+each player's expected points for his next match under his name (`ppXp`,
+the same `xP()` the model XI, Template and Scout pitches use), with one
+source line under the pitch (`ppXpNote`). Live, rival, Dream Team and share
+pitches do not: their gameweek is under way or over, and a forecast for a
+later match beside a result reads as a forecast of that result.
+
 **Squad Planner** — a squad builder under the standard FPL rules (15 players:
 2 GK / 5 DEF / 5 MID / 3 FWD, max 3 per club), usable all season.
 

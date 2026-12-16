@@ -747,6 +747,12 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .pp-nm{font-size:var(--fs-min);font-weight:700;color:#fff;background:#111826;letter-spacing:.01em;
   border-radius:4px 4px 0 0;padding:2px 4px;width:100%;max-width:64px;box-sizing:border-box;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.pp-xp{font-size:var(--fs-min);font-weight:700;font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  color:#8ee6ad;background:#111826;width:100%;max-width:64px;box-sizing:border-box;text-align:center;
+  padding:0 4px 1px;white-space:nowrap;overflow:hidden;line-height:1.35}
+.pp-xp.is-none{color:#9aa6b2}
+.bench .pp-xp{max-width:56px}
+.pp-xp-note{font-size:var(--fs-min);color:var(--text-3);margin:8px 0 0;line-height:1.45}
 .pp-pt{font-size:.7rem;font-weight:800;color:#08130b;width:100%;max-width:64px;box-sizing:border-box;text-align:center;
   background:linear-gradient(180deg,#ffffff,#eef6f1);padding:1px 4px}
 .pp:not(:has(.pp-sub)) .pp-pt{border-radius:0 0 4px 4px}
@@ -5182,6 +5188,27 @@ function ppFigure(b,el){
 }
 /* Wrap pitch rows with the striped turf + markings. */
 function pitchWrap(inner){return '<div class="pitch-preview">'+PITCH_SVG+inner+'</div>';}
+/* Expected points for a player's NEXT MATCH, under the name on a pitch tile.
+   The same xP() the model XI, Template and Scout pitches use, so one player
+   shows one number wherever he appears. Next match, not next gameweek: a
+   club that blanks plays its next match in a later gameweek, and the title
+   names which. Only on forward-looking pitches: on a live or finished
+   gameweek the next match is a different one, and a forecast beside a
+   result reads as a forecast of that result. */
+function ppXp(b,el,nf){
+  const f=nf&&nf[el.team];
+  if(!f)return '<span class="pp-xp is-none" title="No match in the fixture list yet">\u2013 xP</span>';
+  const v=xP(b,el,f);
+  return '<span class="pp-xp" title="'+esc(v.toFixed(1)+' expected points v '+f.opp+' ('+(f.home?'H':'A')+'), GW'+f.event+
+    '. Gameweek Edge model estimate.')+'">'+v.toFixed(1)+' xP</span>';
+}
+/* The line every xP pitch owes the reader: what the number is, that it is
+   an estimate, whose it is and how fresh the feed under it is. */
+function ppXpNote(){
+  const t=LAST_DATA_T?new Date(LAST_DATA_T).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  return '<p class="pp-xp-note">xP is each player\u2019s expected points in his next match. An estimate from the Gameweek Edge model, '+
+    'built on the official FPL feed'+(t?' fetched at '+t:'')+'.</p>';
+}
 function posShort(b,t){return b.types[t]?b.types[t].singular_name_short:'';}
 function fmtDeadline(iso){
   const d=new Date(iso);
@@ -10590,7 +10617,7 @@ async function hydrateSquad(host){
       'aria-label="'+esc(el.web_name||'')+(badge==='C'?', captain':badge==='V'?', vice-captain':'')+', '+pts+' points. Show the details">'+
       (badge?'<span class="pp-badge" aria-hidden="true">'+badge+'</span>':'')+mark+
       ppFigure(b,el)+
-      '<span class="pp-nm">'+esc(el.web_name||'')+'</span>'+
+      '<span class="pp-nm">'+esc(el.web_name||'')+'</span>'+ppXp(b,el,nf)+
       '<span class="pp-pt">'+pts+'</span>'+
       '<span class="pp-sub"><span class="l" title="Selected by '+tsb+' of managers">'+tsb+'</span>'+
       '<span class="r" title="Price">'+money(el.now_cost||0)+'</span></span></button>';
@@ -10645,7 +10672,7 @@ async function hydrateSquad(host){
         '<button class="btn btn-ghost btn-sm" onclick="shareSquadCard()">'+svg(ICON.arrows,'width="13" height="13"')+' Share</button>')+
         pitchWrap(
           row(byType(1))+row(byType(2))+row(byType(3))+row(byType(4))+
-          '<div class="bench">'+bench.map(cell).join('')+'</div>')+
+          '<div class="bench">'+bench.map(cell).join('')+'</div>')+ppXpNote()+
       '</div>'+
       '<div class="card"><div class="card-title">Gameweek summary</div>'+
         '<div class="statgrid">'+
@@ -30909,8 +30936,9 @@ async function hydrateLineups(host){
   const proj=projectXI(b,t.id,gp[t.id]);
   const opts=teams.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?' selected':'')+'>'+esc(x.name)+'</option>').join('');
   const pct=x=>Math.round(x.p*100);
+  const lnf=buildNextFix(b,fixtures);
   const cell=x=>'<div class="pp">'+ppFigure(b,x.el)+
-    '<span class="pp-nm">'+esc(x.el.web_name)+'</span>'+
+    '<span class="pp-nm">'+esc(x.el.web_name)+'</span>'+ppXp(b,x.el,lnf)+
     '<span class="pp-pt" title="'+esc(startBand(pct(x)).label)+'">'+pct(x)+'%'+(startBand(pct(x)).id!=='secure'?' ⚠':'')+'</span></div>';
   /* The next gameweek this club plays in, and the rest either side. */
   const nextGw=(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id);
@@ -30962,7 +30990,7 @@ async function hydrateLineups(host){
       ? '<div class="grid g-sb mb-20">'+
           '<div class="card"><div class="card-title">'+crest(b,t.id,16)+' '+esc(t.name)+': projected XI '+
             '<span class="badge badge-amber">'+proj.formation.join('-')+' · estimate</span></div>'+
-            pitchWrap(rowFor(1)+rowFor(2)+rowFor(3)+rowFor(4))+
+            pitchWrap(rowFor(1)+rowFor(2)+rowFor(3)+rowFor(4))+ppXpNote()+
             '<div class="dl-sub" style="margin-top:10px">Each % is the player’s start likelihood from this season’s starts share and minutes share, scaled by availability. A statistical estimate. Not team news; check press conferences near the deadline.</div></div>'+
           '<div class="card"><div class="card-title">Doubts & absences</div>'+
             (doubtRows?'<div class="dl"><div class="dl-row head"><span class="dl-grow">Player</span><span class="dl-col">Chance</span></div>'+doubtRows+'</div>'
@@ -31599,7 +31627,7 @@ function renderDraft(){
       : '<div class="pp-sub"><span class="l" style="flex:1;background:var(--surface-3);color:var(--text-3)">blank</span></div>';
     const badge=e.id===capId?'<span class="pp-badge">C</span>':e.id===viceId?'<span class="pp-badge" style="background:var(--border-3)">V</span>':'';
     return '<div class="pp'+(e.id===capId?' is-cap':'')+'" data-draft-open="'+e.id+'" role="button" tabindex="0">'+badge+ppFigure(b,e)+
-      '<span class="pp-nm">'+esc(e.web_name)+'</span><span class="pp-pt">'+money(e.now_cost)+'</span>'+fx+'</div>';
+      '<span class="pp-nm">'+esc(e.web_name)+'</span>'+ppXp(b,e,S.nf)+'<span class="pp-pt">'+money(e.now_cost)+'</span>'+fx+'</div>';
   };
   const lbl={1:'GK',2:'DEF',3:'MID',4:'FWD'};
   /* THE EMPTY SLOT IS THE CONTROL, not a placeholder for one.
@@ -31630,7 +31658,7 @@ function renderDraft(){
       'slot on the pitch and the player pool filters to that position'+
       (document.getElementById('wiz-club')?', or <button class="btn btn-primary btn-sm" style="padding:2px 10px" onclick="draftGenerate()">generate a squad</button> and tweak it':'')+
       '.</div>')
-    +pitchWrap(row(1)+row(2)+row(3)+row(4));
+    +pitchWrap(row(1)+row(2)+row(3)+row(4))+(players.length?ppXpNote():'');
   renderDraftPool();
   const diag=document.getElementById('draft-diag');
   if(diag)diag.innerHTML=draftDiagnosis(S,players,v);
