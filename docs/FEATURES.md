@@ -370,6 +370,8 @@ source line under the pitch (`ppXpNote`). Live, rival, Dream Team and share
 pitches do not: their gameweek is under way or over, and a forecast for a
 later match beside a result reads as a forecast of that result.
 
+**xG trends** (Team form). Each club's expected goals (attack) and expected goals conceded (defence) per match, season against its last six matches, ranked, with the rank move. Built from Opta xG in the official FPL live feed, summed per club per finished gameweek. xGC is the opponent's xG in the same match. Players count for their current club only. Double gameweek opponent splits are flagged as estimates. Maths tested in dev/test-xg-trends.mjs.
+
 **Squad Planner** — a squad builder under the standard FPL rules (15 players:
 2 GK / 5 DEF / 5 MID / 3 FWD, max 3 per club), usable all season.
 

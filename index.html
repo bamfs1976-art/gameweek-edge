@@ -29146,9 +29146,10 @@ async function hydrateClubForm(host){
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+
       lgfSeg('venue',LGF_VENUE,[['overall','Overall'],['home','Home'],['away','Away']])+
       lgfSeg('win',LGF_WIN,[['5','Last 5'],['10','Last 10'],['20','Last 20']])+
-    '</div><div id="lgf-out"></div></div>';
+    '</div><div id="lgf-out"></div></div><div id="xgt-host" style="margin-top:20px"></div>';
   renderClubForm(host,m);
-  host.querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('.seg-b').forEach(btn=>btn.addEventListener('click',()=>{
+  hydrateXgTrends(host.querySelector('#xgt-host'));
+  host.querySelectorAll('.seg[data-seg=venue],.seg[data-seg=win]').forEach(seg=>seg.querySelectorAll('.seg-b').forEach(btn=>btn.addEventListener('click',()=>{
     seg.querySelectorAll('.seg-b').forEach(x=>x.classList.toggle('on',x===btn));
     if(seg.dataset.seg==='venue')LGF_VENUE=btn.dataset.v;else LGF_WIN=btn.dataset.v;
     lgfWriteUrl();
@@ -29168,6 +29169,119 @@ function lgfReadUrl(){
 }
 function lgfWriteUrl(){
   setUrlState({venue:LGF_VENUE!=='overall'?LGF_VENUE:null,win:LGF_WIN!=='5'?LGF_WIN:null});
+}
+
+/* ── xG trends: each club's season xG and xGC against its last six matches.
+   FPL's live feed carries Opta xG per player per gameweek, not per match.
+   So a club's xG for a gameweek is the sum over its players, credited only
+   when the player's own match (explain[].fixture) includes his current club:
+   a player who moved mid-season counts only in matches for his new club.
+   xGC is the opponent's xG in the same match. In a double gameweek a club's
+   xG covers both matches at once, and an opponent who also played twice has
+   its total split evenly across its matches: an estimate, flagged as one. */
+const XGT_N=6;
+function xgtBlocks(live,gwFixtures,elTeam){
+  const fx={};(gwFixtures||[]).forEach(f=>{fx[f.id]=f;});
+  const out={};
+  (gwFixtures||[]).forEach(f=>{[f.team_h,f.team_a].forEach(t=>{
+    (out[t]=out[t]||{xg:0,fx:[]}).fx.push(f.id);});});
+  ((live&&live.elements)||[]).forEach(e=>{
+    const xg=parseFloat(e.stats&&e.stats.expected_goals)||0;
+    if(!(xg>0))return;
+    const t=elTeam[e.id];if(t==null)return;
+    const mine=(e.explain||[]).some(x=>{const f=fx[x.fixture];return f&&(f.team_h===t||f.team_a===t);});
+    if(mine&&out[t])out[t].xg+=xg;
+  });
+  return out;
+}
+function xgtTable(blocksByGw,fixtures,teamIds,n){
+  n=n||XGT_N;
+  const byId={};(fixtures||[]).forEach(f=>{byId[f.id]=f;});
+  const gws=Object.keys(blocksByGw).map(Number).sort((a,b)=>a-b);
+  const per={};teamIds.forEach(t=>{per[t]=[];});
+  let est=false;
+  gws.forEach(gw=>{const bl=blocksByGw[gw];
+    Object.keys(bl).forEach(k=>{const t=+k,blk=bl[k];if(!per[t])return;
+      let xgc=0;
+      blk.fx.forEach(fid=>{const f=byId[fid];if(!f)return;
+        const o=f.team_h===t?f.team_a:f.team_h,ob=bl[o];if(!ob||!ob.fx.length)return;
+        if(ob.fx.length>1)est=true;
+        xgc+=ob.xg/ob.fx.length;});
+      per[t].push({gw,m:blk.fx.length,xg:blk.xg,xgc});});
+  });
+  const rows=teamIds.map(t=>{
+    const all=per[t];let sm=0,sx=0,sc=0;all.forEach(b=>{sm+=b.m;sx+=b.xg;sc+=b.xgc;});
+    let lm=0,lx=0,lc=0,straddle=false;
+    for(let i=all.length-1;i>=0&&lm<n;i--){lm+=all[i].m;lx+=all[i].xg;lc+=all[i].xgc;}
+    if(lm>n)straddle=true;
+    return {team:t,games:sm,xg:sm?sx/sm:null,xgc:sm?sc/sm:null,
+      lastGames:lm,xg6:lm?lx/lm:null,xgc6:lm?lc/lm:null,straddle};
+  }).filter(r=>r.games>0);
+  const rank=(key,dir)=>{const s=rows.slice().sort((a,b)=>dir*(a[key]-b[key])||a.team-b.team);
+    s.forEach((r,i)=>{r[key+'Rank']=i+1;});};
+  rank('xg',-1);rank('xg6',-1);rank('xgc',1);rank('xgc6',1);
+  rows.forEach(r=>{r.attMove=r.xgRank-r.xg6Rank;r.defMove=r.xgcRank-r.xgc6Rank;});
+  return {rows,estimate:est,gws};
+}
+let XGT_SIDE='att';
+const loadXgBlocks=async(b,fixtures)=>{
+  const done=(b.raw.events||[]).filter(ev=>ev.finished);
+  const elTeam={};b.elements.forEach(e=>{elTeam[e.id]=e.team;});
+  const out={};
+  await Promise.all(done.map(async ev=>{
+    const gwFx=fixtures.filter(f=>f.event===ev.id&&f.finished);
+    if(!gwFx.length)return;
+    const v=await cached('xgt-'+ev.id,ev.data_checked?7*864e5:3600e3,async()=>
+      xgtBlocks(await loadLive(ev.id),gwFx,elTeam));
+    if(v)out[ev.id]=v;
+  }));
+  return out;
+};
+function xgtMove(d){
+  if(!d)return '<span class="dl-sub">–</span>';
+  return '<span style="color:'+(d>0?'var(--green-bright)':'var(--red)')+';font-weight:700">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>';
+}
+function renderXgTrends(host,b,res){
+  const att=XGT_SIDE==='att';
+  const k=att?'xg':'xgc',mv=att?'attMove':'defMove';
+  const rows=res.rows.slice().sort((x,y)=>x[k+'6Rank']-y[k+'6Rank']);
+  const body=rows.map(r=>'<tr><td>'+esc(teamShort(b,r.team))+'</td>'+
+    '<td class="num">'+r[k].toFixed(2)+' <span class="dl-sub">#'+r[k+'Rank']+'</span></td>'+
+    '<td class="num"><b>'+r[k+'6'].toFixed(2)+'</b> <span class="dl-sub">#'+r[k+'6Rank']+'</span></td>'+
+    '<td class="num">'+xgtMove(r[mv])+'</td></tr>').join('');
+  const up=rows.filter(r=>r[mv]>=4).sort((x,y)=>y[mv]-x[mv]).slice(0,3);
+  const dn=rows.filter(r=>r[mv]<=-4).sort((x,y)=>x[mv]-y[mv]).slice(0,3);
+  const nm=l=>l.map(r=>esc(teamShort(b,r.team))+' ('+(r[mv]>0?'+':'')+r[mv]+')').join(', ');
+  const lead=(up.length?'<b>Rising:</b> '+nm(up)+'. ':'')+(dn.length?'<b>Falling:</b> '+nm(dn)+'.':'');
+  host.querySelector('#xgt-out').innerHTML=
+    (lead?'<p class="dl-sub" style="margin:0 0 10px">'+lead+'</p>':'')+
+    '<div class="pl-scroll"><table class="ptable"><thead><tr><th>Club</th>'+
+    '<th class="num">Season '+(att?'xG':'xGC')+'</th><th class="num">Last '+XGT_N+'</th><th class="num">Move</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+async function hydrateXgTrends(host){
+  host.innerHTML=skel(5);
+  let b,fixtures,blocks;
+  try{[b,fixtures]=await Promise.all([boot(),loadFixtures()]);blocks=await loadXgBlocks(b,fixtures);}
+  catch(e){host.innerHTML=stateBox('pulse','xG trends unavailable','The official FPL live feed did not answer. Try again in a minute.',retryBtn());return;}
+  const res=xgtTable(blocks,fixtures,b.raw.teams.map(t=>t.id),XGT_N);
+  if(!res.rows.length){host.innerHTML='';return;}
+  const t=LAST_DATA_T?new Date(LAST_DATA_T).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  const g0=res.gws[0],g1=res.gws[res.gws.length-1];
+  const short=res.rows.filter(r=>r.lastGames<XGT_N).length;
+  host.innerHTML='<div class="card mb-20"><div class="card-title">'+svg(ICON.pulse,'width="15" height="15"')+' xG trends</div>'+
+    '<p class="dl-sub" style="margin-bottom:10px">Expected goals per match, season against each club’s last '+XGT_N+' matches. '+
+    'The rank moves show who is creating more, or conceding less, than their season says. <b>Move</b> is season rank minus last-'+XGT_N+' rank: ▲ is better.</p>'+
+    '<div style="margin-bottom:12px">'+lgfSeg('xgt',XGT_SIDE,[['att','Attack (xG)'],['def','Defence (xGC)']])+'</div>'+
+    '<div id="xgt-out"></div>'+
+    '<p class="dl-sub" style="margin-top:10px">Source: Opta xG in the official FPL live feed, gameweeks '+g0+(g1!==g0?'–'+g1:'')+', summed by club'+(t?', fetched at '+t:'')+'. '+
+    'xGC is the opponent’s xG in the same match. Players count for their current club only.'+
+    (res.estimate?' In double gameweeks an opponent’s xG is split evenly across its two matches, so those figures are estimates.':'')+
+    (short?' Clubs with fewer than '+XGT_N+' matches use all they have.':'')+'</p></div>';
+  renderXgTrends(host,b,res);
+  host.querySelector('.seg').querySelectorAll('.seg-b').forEach(btn=>btn.addEventListener('click',()=>{
+    host.querySelectorAll('.seg .seg-b').forEach(x=>x.classList.toggle('on',x===btn));
+    XGT_SIDE=btn.dataset.v;renderXgTrends(host,b,res);
+  }));
 }
 
 /* ── League season engine (ported from the PL Simulator; operates on the
