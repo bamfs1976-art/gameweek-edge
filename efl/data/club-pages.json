@@ -1,12 +1,12 @@
 {
- "built": "2026-12-16T05:57:39.942Z",
+ "built": "2026-12-16T17:15:39.006Z",
  "round": 19,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-16T05:57:39.942Z",
+  "generatedAt": "2026-12-16T17:15:39.006Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -490,50 +490,50 @@
     {
      "name": "G. Larrazabal",
      "position": "DEF",
-     "rating": 62.9,
+     "rating": 61.4,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "M. Conway",
      "position": "DEF",
-     "rating": 62.4,
+     "rating": 60.9,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Sheehan",
      "position": "MID",
-     "rating": 60.6,
+     "rating": 59,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "R. Rodrigues",
      "position": "FWD",
-     "rating": 57.4,
+     "rating": 55.9,
      "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), 5 goals and 3 assists."
+     "minutesShare": 86,
+     "summary": "Started 18 of 21 (86%), 5 goals and 3 assists."
     },
     {
      "name": "S. Iling-Junior",
      "position": "FWD",
-     "rating": 56.1,
+     "rating": 54.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "T. Gale",
      "position": "FWD",
-     "rating": 54.9,
+     "rating": 53.4,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -650,50 +650,50 @@
     {
      "name": "M. Young",
      "position": "GK",
-     "rating": 66.3,
+     "rating": 64.6,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 6 clean sheets."
-    },
-    {
-     "name": "D. Sanches Fernandes",
-     "position": "FWD",
-     "rating": 63.4,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 7 goals and 6 assists."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 6 clean sheets."
     },
     {
      "name": "I. Bronkhorst",
      "position": "DEF",
-     "rating": 63.2,
+     "rating": 61.6,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 6 clean sheets plus 3 attacking returns."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 6 clean sheets plus 3 attacking returns."
+    },
+    {
+     "name": "D. Sanches Fernandes",
+     "position": "FWD",
+     "rating": 61.6,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 7 goals and 6 assists."
     },
     {
      "name": "J. Taylor",
      "position": "FWD",
-     "rating": 61.9,
+     "rating": 60.2,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 11 goals and 2 assists."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 11 goals and 2 assists."
     },
     {
      "name": "I. Bowat",
      "position": "DEF",
-     "rating": 59.3,
+     "rating": 57.6,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "C. Humphreys",
-     "position": "MID",
-     "rating": 57,
+     "name": "R. Balker",
+     "position": "DEF",
+     "rating": 55.5,
      "status": "available",
-     "minutesShare": 78,
-     "summary": "Started 14 of 18 (78%), 1 goal and 5 assists."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -2113,50 +2113,50 @@
     {
      "name": "J. Kabia",
      "position": "MID",
-     "rating": 78.3,
+     "rating": 76.3,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), 6 goals and 3 assists."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), 6 goals and 3 assists."
     },
     {
      "name": "I. El Mizouni",
      "position": "MID",
-     "rating": 76.2,
+     "rating": 74.3,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), even fixture (rated 3 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
     },
     {
      "name": "F. Stevens",
      "position": "DEF",
-     "rating": 75.8,
+     "rating": 74,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), even fixture (rated 3 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
     },
     {
      "name": "J. Olowu",
      "position": "DEF",
-     "rating": 73.3,
+     "rating": 71.6,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 16 of 17 (94%), even fixture (rated 3 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 16 of 18 (89%), even fixture (rated 3 of 5)."
     },
     {
      "name": "N. Baxter",
      "position": "GK",
-     "rating": 72.2,
+     "rating": 70.6,
      "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 15 of 17 (88%), even fixture (rated 3 of 5)."
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), even fixture (rated 3 of 5)."
     },
     {
      "name": "Y. Akhamrich",
      "position": "FWD",
-     "rating": 69.3,
+     "rating": 67.6,
      "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 15 of 17 (88%), playing at home."
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), playing at home."
     }
    ],
    "unavailable": [
@@ -2587,50 +2587,50 @@
     {
      "name": "C. Boyd-Munce",
      "position": "MID",
-     "rating": 74.1,
+     "rating": 72.4,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 0 goals and 1 assist."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 0 goals and 1 assist."
     },
     {
      "name": "J. Wareham",
      "position": "FWD",
-     "rating": 72.1,
+     "rating": 70.5,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), playing at home."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
     },
     {
      "name": "C. Taylor",
      "position": "DEF",
-     "rating": 71.9,
+     "rating": 70.3,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
     },
     {
      "name": "F. Onyedinma",
      "position": "FWD",
-     "rating": 70.1,
+     "rating": 68.5,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), playing at home."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
     },
     {
      "name": "A. Morley",
      "position": "MID",
-     "rating": 68.8,
+     "rating": 67.3,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), 1 goal and 5 assists."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), 1 goal and 5 assists."
     },
     {
      "name": "J. Scowen",
      "position": "MID",
-     "rating": 68.5,
+     "rating": 66.7,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -3073,50 +3073,50 @@
     {
      "name": "J. Belshaw",
      "position": "GK",
-     "rating": 65.3,
+     "rating": 63.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "L. Ness",
      "position": "DEF",
-     "rating": 64.8,
+     "rating": 63,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), 4 clean sheets plus 1 attacking return."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), 4 clean sheets plus 1 attacking return."
     },
     {
      "name": "C. Grant",
      "position": "MID",
-     "rating": 60.9,
+     "rating": 58.9,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Bedeau",
      "position": "DEF",
-     "rating": 60.3,
+     "rating": 58.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "R. Finneran",
      "position": "MID",
-     "rating": 59.2,
+     "rating": 57.5,
      "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 15 of 17 (88%), 1 goal and 4 assists."
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), 1 goal and 4 assists."
     },
     {
      "name": "N. Tsaroulla",
      "position": "DEF",
-     "rating": 54.6,
+     "rating": 53,
      "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 15 of 17 (88%), tough fixture (rated 4 of 5)."
+     "minutesShare": 83,
+     "summary": "Started 15 of 18 (83%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -3233,50 +3233,50 @@
     {
      "name": "T. Simkin",
      "position": "GK",
-     "rating": 68.6,
+     "rating": 66.9,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 5 clean sheets."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 5 clean sheets."
     },
     {
      "name": "O. Bailey",
      "position": "MID",
-     "rating": 64.4,
+     "rating": 62.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 4 goals and 1 assist."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 4 goals and 1 assist."
     },
     {
      "name": "R. Gotts",
      "position": "MID",
-     "rating": 63,
+     "rating": 61.1,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 0 goals and 3 assists."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 0 goals and 3 assists."
     },
     {
      "name": "N. Byrne",
      "position": "DEF",
-     "rating": 56.5,
+     "rating": 55,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "S. Grehan",
      "position": "DEF",
-     "rating": 56.3,
+     "rating": 54.9,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), tough fixture (rated 4 of 5)."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Senior",
      "position": "DEF",
-     "rating": 56,
+     "rating": 54.6,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), tough fixture (rated 4 of 5)."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -4821,50 +4821,50 @@
     {
      "name": "A. McCarthy",
      "position": "GK",
-     "rating": 66.1,
+     "rating": 64.5,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 6 clean sheets."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 6 clean sheets."
     },
     {
      "name": "W. Alves",
      "position": "MID",
-     "rating": 64.5,
+     "rating": 62.7,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 3 goals and 4 assists."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 3 goals and 4 assists."
     },
     {
      "name": "S. Braybrooke",
      "position": "MID",
-     "rating": 62.6,
+     "rating": 60.8,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 1 goal and 5 assists."
-    },
-    {
-     "name": "L. Page",
-     "position": "MID",
-     "rating": 60.3,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 1 goal and 4 assists."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 1 goal and 5 assists."
     },
     {
      "name": "H. Souttar",
      "position": "DEF",
-     "rating": 60.2,
+     "rating": 58.7,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), 7 clean sheets plus 2 attacking returns."
+    },
+    {
+     "name": "L. Page",
+     "position": "MID",
+     "rating": 58.6,
      "status": "available",
      "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), 7 clean sheets plus 2 attacking returns."
+     "summary": "Started 17 of 19 (89%), 1 goal and 4 assists."
     },
     {
      "name": "E. Riis",
      "position": "FWD",
-     "rating": 54.7,
+     "rating": 53.2,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), 7 goals and 2 assists."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), 7 goals and 2 assists."
     }
    ],
    "unavailable": [
@@ -5479,50 +5479,50 @@
     {
      "name": "C. McGeehan",
      "position": "MID",
-     "rating": 76.4,
+     "rating": 74.6,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 4 goals and 1 assist."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 4 goals and 1 assist."
     },
     {
      "name": "R. Cleary",
      "position": "FWD",
-     "rating": 73.5,
+     "rating": 71.7,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), playing at home."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), playing at home."
     },
     {
      "name": "P. Kelly",
      "position": "MID",
-     "rating": 73.4,
+     "rating": 71.7,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 1 goal and 3 assists."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 1 goal and 3 assists."
     },
     {
      "name": "S. Gale",
      "position": "MID",
-     "rating": 70.5,
+     "rating": 68.7,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
     },
     {
      "name": "A. Kay",
      "position": "DEF",
-     "rating": 69.3,
+     "rating": 67.8,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
     },
     {
      "name": "T. Noslin",
      "position": "MID",
-     "rating": 68,
+     "rating": 66.4,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), even fixture (rated 3 of 5)."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -6605,50 +6605,50 @@
     {
      "name": "J. McCracken",
      "position": "GK",
-     "rating": 69.2,
+     "rating": 67.6,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 10 clean sheets plus 1 attacking return."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 10 clean sheets plus 1 attacking return."
     },
     {
      "name": "A. Baldwin",
      "position": "DEF",
-     "rating": 68.6,
+     "rating": 66.9,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 10 clean sheets plus 3 attacking returns."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 10 clean sheets plus 3 attacking returns."
     },
     {
      "name": "M. Pennington",
      "position": "DEF",
-     "rating": 62.1,
+     "rating": 60.5,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 10 clean sheets plus 1 attacking return."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 10 clean sheets plus 1 attacking return."
     },
     {
      "name": "N. Powell",
      "position": "MID",
-     "rating": 61.6,
+     "rating": 59.7,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "C. Connolly",
      "position": "MID",
-     "rating": 61.2,
+     "rating": 59.5,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 0 goals and 3 assists."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 0 goals and 3 assists."
     },
     {
      "name": "I. Touray",
      "position": "DEF",
-     "rating": 60.9,
+     "rating": 59.3,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -6759,50 +6759,50 @@
     {
      "name": "H. White",
      "position": "MID",
-     "rating": 77.8,
+     "rating": 76,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 2 goals and 4 assists."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 2 goals and 4 assists."
     },
     {
      "name": "R. Curtis",
      "position": "MID",
-     "rating": 72.7,
+     "rating": 71.1,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), 2 goals and 3 assists."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), 2 goals and 3 assists."
     },
     {
      "name": "W. Evans",
      "position": "FWD",
-     "rating": 71.4,
+     "rating": 69.6,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), playing at home."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), playing at home."
     },
     {
      "name": "M. Cooper",
      "position": "GK",
-     "rating": 70.9,
+     "rating": 69.2,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
     },
     {
      "name": "A. Pepple",
      "position": "FWD",
-     "rating": 68.9,
+     "rating": 67.3,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), playing at home."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
     },
     {
      "name": "X. Amaechi",
      "position": "FWD",
-     "rating": 67.9,
+     "rating": 66.3,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), playing at home."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
     }
    ],
    "unavailable": [
@@ -6913,50 +6913,50 @@
     {
      "name": "L. Ramazani",
      "position": "FWD",
-     "rating": 71,
+     "rating": 69.5,
      "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), playing at home."
+     "minutesShare": 86,
+     "summary": "Started 18 of 21 (86%), playing at home."
     },
     {
      "name": "J. Laurent",
      "position": "MID",
-     "rating": 67.6,
+     "rating": 66.1,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
     },
     {
      "name": "L. Pires",
      "position": "DEF",
-     "rating": 66.9,
+     "rating": 65.7,
      "status": "available",
-     "minutesShare": 85,
-     "summary": "Started 17 of 20 (85%), even fixture (rated 3 of 5)."
+     "minutesShare": 81,
+     "summary": "Started 17 of 21 (81%), even fixture (rated 3 of 5)."
     },
     {
      "name": "R. Hatate",
      "position": "MID",
-     "rating": 65.9,
+     "rating": 64.5,
      "status": "available",
-     "minutesShare": 85,
-     "summary": "Started 17 of 20 (85%), even fixture (rated 3 of 5)."
+     "minutesShare": 81,
+     "summary": "Started 17 of 21 (81%), even fixture (rated 3 of 5)."
     },
     {
      "name": "Z. Amdouni",
      "position": "FWD",
-     "rating": 64.8,
+     "rating": 63.5,
      "status": "available",
-     "minutesShare": 80,
-     "summary": "Started 16 of 20 (80%), playing at home."
+     "minutesShare": 76,
+     "summary": "Started 16 of 21 (76%), playing at home."
     },
     {
      "name": "M. Edwards",
      "position": "FWD",
-     "rating": 59.3,
+     "rating": 58.2,
      "status": "available",
-     "minutesShare": 70,
-     "summary": "In and out of the side (14 starts in 20), playing at home."
+     "minutesShare": 67,
+     "summary": "In and out of the side (14 starts in 21), playing at home."
     }
    ],
    "unavailable": [
@@ -7257,50 +7257,50 @@
     {
      "name": "K. Conteh",
      "position": "MID",
-     "rating": 74.6,
+     "rating": 72.9,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 0 goals and 1 assist."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 0 goals and 1 assist."
     },
     {
      "name": "M. Pinnock",
      "position": "MID",
-     "rating": 74.3,
+     "rating": 72.6,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), 1 goal and 3 assists."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), 1 goal and 3 assists."
     },
     {
      "name": "M. Ifill",
      "position": "MID",
-     "rating": 72.7,
+     "rating": 71,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), 0 goals and 1 assist."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), 0 goals and 1 assist."
     },
     {
      "name": "G. Saville",
      "position": "MID",
-     "rating": 71.8,
+     "rating": 70.3,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), 1 goal and 1 assist."
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), 1 goal and 1 assist."
     },
     {
      "name": "V. Adeboyejo",
      "position": "FWD",
-     "rating": 71.5,
+     "rating": 69.7,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), playing at home."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), playing at home."
     },
     {
      "name": "J. McKiernan",
      "position": "MID",
-     "rating": 67.5,
+     "rating": 65.8,
      "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), even fixture (rated 3 of 5)."
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -7405,50 +7405,50 @@
     {
      "name": "K. Mavropanos",
      "position": "DEF",
-     "rating": 65.1,
+     "rating": 63.6,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), 5 clean sheets plus 7 attacking returns."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), 5 clean sheets plus 7 attacking returns."
     },
     {
      "name": "M. Hermansen",
      "position": "GK",
-     "rating": 64.6,
+     "rating": 63.2,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), 6 clean sheets."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), 6 clean sheets."
     },
     {
      "name": "A. Engels",
      "position": "MID",
-     "rating": 63.1,
+     "rating": 61.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), 1 goal and 6 assists."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), 1 goal and 6 assists."
     },
     {
      "name": "D. Mukasa",
      "position": "MID",
-     "rating": 60.1,
+     "rating": 58.5,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "M. Solomon",
      "position": "MID",
-     "rating": 59.1,
+     "rating": 57.4,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Piroe",
      "position": "FWD",
-     "rating": 57.8,
+     "rating": 56.2,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -10951,50 +10951,50 @@
     {
      "name": "T. Vancooten",
      "position": "DEF",
-     "rating": 62.9,
+     "rating": 61.1,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "C. Piergianni",
      "position": "DEF",
-     "rating": 61.5,
+     "rating": 59.8,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 16 of 17 (94%), 6 clean sheets."
+     "minutesShare": 89,
+     "summary": "Started 16 of 18 (89%), 6 clean sheets."
     },
     {
      "name": "D. Phillips",
      "position": "MID",
-     "rating": 60.2,
+     "rating": 58.2,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "L. Thompson",
      "position": "MID",
-     "rating": 59,
+     "rating": 57,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "T. Setford",
      "position": "GK",
-     "rating": 58,
+     "rating": 56.6,
      "status": "available",
-     "minutesShare": 76,
-     "summary": "Started 13 of 17 (76%), tough fixture (rated 4 of 5)."
+     "minutesShare": 72,
+     "summary": "In and out of the side (13 starts in 18), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Magennis",
      "position": "FWD",
-     "rating": 55.9,
+     "rating": 54.1,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 16 of 17 (94%), tough fixture (rated 4 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -11461,50 +11461,50 @@
     {
      "name": "A. Devine",
      "position": "MID",
-     "rating": 61.9,
+     "rating": 60.3,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "J. Thompson",
      "position": "MID",
-     "rating": 59.7,
+     "rating": 58,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "A. Vukcevic",
      "position": "DEF",
-     "rating": 57.9,
+     "rating": 56.5,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+     "minutesShare": 90,
+     "summary": "Started 19 of 21 (90%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "O. Offiah",
      "position": "DEF",
-     "rating": 56.8,
+     "rating": 55.5,
      "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), tough fixture (rated 4 of 5)."
+     "minutesShare": 86,
+     "summary": "Started 18 of 21 (86%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "A. Hughes",
      "position": "DEF",
-     "rating": 55,
+     "rating": 53.7,
      "status": "available",
-     "minutesShare": 80,
-     "summary": "Started 16 of 20 (80%), tough fixture (rated 4 of 5)."
+     "minutesShare": 76,
+     "summary": "Started 16 of 21 (76%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "S. Mills",
      "position": "MID",
-     "rating": 53.8,
+     "rating": 52.4,
      "status": "available",
-     "minutesShare": 85,
-     "summary": "Started 17 of 20 (85%), tough fixture (rated 4 of 5)."
+     "minutesShare": 81,
+     "summary": "Started 17 of 21 (81%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -11638,50 +11638,50 @@
     {
      "name": "N. Moriah-Welsh",
      "position": "MID",
-     "rating": 77.8,
+     "rating": 75.8,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), 3 goals and 3 assists."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), 3 goals and 3 assists."
     },
     {
      "name": "L. Reed",
      "position": "MID",
-     "rating": 76.7,
+     "rating": 74.8,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "R. Sweeney",
      "position": "DEF",
-     "rating": 74.7,
+     "rating": 72.9,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "A. Oshilaja",
      "position": "DEF",
-     "rating": 74.2,
+     "rating": 72.5,
      "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 17 of 17 (100%), tough fixture (rated 4 of 5)."
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "M. Smith",
      "position": "FWD",
-     "rating": 71.4,
+     "rating": 69.8,
      "status": "available",
-     "minutesShare": 82,
-     "summary": "Started 14 of 17 (82%), away from home."
+     "minutesShare": 78,
+     "summary": "Started 14 of 18 (78%), away from home."
     },
     {
      "name": "J. Russell",
      "position": "MID",
-     "rating": 71.3,
+     "rating": 69.8,
      "status": "available",
-     "minutesShare": 76,
-     "summary": "Started 13 of 17 (76%), 3 goals and 3 assists."
+     "minutesShare": 72,
+     "summary": "In and out of the side (13 starts in 18), 3 goals and 3 assists."
     }
    ],
    "unavailable": [
