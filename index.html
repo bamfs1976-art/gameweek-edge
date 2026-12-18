@@ -26421,8 +26421,17 @@ function titleRace(members,gwsLeft,opts){
      the totals it is built from, and because the modelling claim in the
      header should be visible in the arithmetic rather than left as a
      remark about arithmetic that does not say it. */
-  const base=list.map((m,i)=>m.total+(rates[i]-rBar)*n);
+  /* `bonus` is a one-off points edge (squad strength over a short horizon,
+     chips still in hand), as opposed to `rate`, which is per gameweek.
+     Same treatment: only the deviation from the league mean survives. */
+  const bonuses=list.map(m=>Number.isFinite(m.bonus)?m.bonus:0);
+  const bBar=bonuses.reduce((a,b)=>a+b,0)/bonuses.length;
+  const base=list.map((m,i)=>m.total+(rates[i]-rBar)*n+(bonuses[i]-bBar));
   const trials=swing>0?Math.max(1,opts.trials||RACE_TRIALS):1;
+  /* Top three: a podium place in a trial is finishing above all but at
+     most two others. Ties at the boundary share it, as for the win. */
+  const podium=Math.min(3,list.length);
+  const top3=new Array(list.length).fill(0);
   let s=list.reduce((a,m)=>(a^(((m.entry|0)*2654435761)>>>0))>>>0,0x9E3779B9)||1;
   const rnd=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296;};
   let spare=null;
@@ -26443,16 +26452,100 @@ function titleRace(members,gwsLeft,opts){
     let tied=0;
     for(let i=0;i<list.length;i++)if(fin[i]===top)tied++;
     for(let i=0;i<list.length;i++)if(fin[i]===top)wins[i]+=1/tied;
+    for(let i=0;i<list.length;i++){
+      let above=0,level=0;
+      for(let j=0;j<list.length;j++){if(fin[j]>fin[i])above++;else if(fin[j]===fin[i])level++;}
+      if(above<podium)top3[i]+=Math.min(1,(podium-above)/level);
+    }
   }
   const lead=list.reduce((a,m)=>Math.max(a,m.total),-Infinity);
   const rows=list.map((m,i)=>({entry:m.entry,name:m.name,mgr:m.mgr,rank:m.rank,
-    total:m.total,gap:lead-m.total,win:wins[i]/trials}))
+    total:m.total,gap:lead-m.total,win:wins[i]/trials,top3:top3[i]/trials,
+    bonus:bonuses[i]-bBar}))
     .sort((a,c)=>c.win-a.win||a.gap-c.gap);
   return {rows,trials,sd,gwsLeft:n,decided:swing<=0,
     /* Monte Carlo error on a probability near a half, in probability
        points. The UI rounds to whole percent because anything finer
        claims resolution this does not have. */
     err:swing>0?0.5/Math.sqrt(trials):0};
+}
+
+/* ── Title race, adjusted: chips in hand and squad strength ──
+   The plain race above assumes nobody is better placed than anybody
+   else. Two things the API publishes say otherwise, and this adds them
+   as a one-off points edge (`bonus`) rather than a per-week rate.
+
+   Chips. The game gives every manager two sets: one for GW1 to GW19
+   and a fresh one from GW20. So a chip "in hand" is a pair (chip, half).
+   Before GW20 a manager can hold up to eight; the second-half set is the
+   same for anyone who has not started it, which means it cancels in the
+   comparison exactly like a shared scoring rate does. What separates
+   managers is first-half chips not yet played, and later in the season
+   second-half chips already spent. Both fall out of the same count.
+
+   A chip's worth is a prior, shrunk toward this league's own measured
+   gains: the points in the chip week minus that manager's average in
+   weeks without a chip. Wildcard is the exception. Its value is spread
+   across the weeks after it and one week's score does not measure it,
+   so it stays on the prior.
+
+   Squad strength. Each manager's best XI, captain counted twice, over
+   the next few fixtures from the app's own horizon model. Only that
+   horizon: squads change, so projecting today's fifteen to GW38 would
+   claim a lead that transfers will erode. */
+const RACE_CHIP_PRIOR={wildcard:6,freehit:8,bboost:9,'3xc':7};
+const RACE_CHIP_PRIOR_N=6;
+const RACE_SQUAD_GWS=5;
+const RACE_ADJUST_MAX=30;
+/* Chips still to play, as [{id,half}], for the gameweek about to start.
+   history: entry/{id}/history (its `chips`). Pure. */
+function raceChipsInHand(history,nextGw){
+  const played=((history&&history.chips)||[]).filter(c=>c&&c.name&&typeof c.event==='number');
+  const used=(id,h)=>played.some(c=>c.name===id&&tpHalf(c.event)===h);
+  const out=[];
+  if(!Number.isFinite(nextGw)||nextGw>38)return out;
+  TP_CHIPS.forEach(c=>{
+    if(nextGw<=TP_HALF_GWS&&!used(c.id,1))out.push({id:c.id,half:1});
+    if(!used(c.id,2))out.push({id:c.id,half:2});
+  });
+  return out;
+}
+/* Measured chip gains across a league's histories. Pure. */
+function raceChipGains(histories){
+  const g={};
+  (histories||[]).forEach(h=>{
+    const cur=(h&&h.current)||[];
+    const chipAt={};((h&&h.chips)||[]).forEach(c=>{if(c&&c.name)chipAt[c.event]=c.name;});
+    const plain=cur.filter(e=>e&&!chipAt[e.event]&&Number.isFinite(e.points));
+    if(plain.length<3)return;
+    const avg=plain.reduce((a,e)=>a+e.points,0)/plain.length;
+    cur.forEach(e=>{
+      const name=e&&chipAt[e.event];
+      if(!name||name==='wildcard'||!(name in RACE_CHIP_PRIOR)||!Number.isFinite(e.points))return;
+      const s=g[name]||(g[name]={sum:0,n:0});
+      s.sum+=e.points-avg;s.n++;
+    });
+  });
+  return g;
+}
+/* Prior shrunk toward measured gains, in points per chip. Pure. */
+function raceChipValues(gains){
+  const v={};
+  Object.keys(RACE_CHIP_PRIOR).forEach(id=>{
+    const m=(id!=='wildcard'&&gains&&gains[id])||{sum:0,n:0};
+    v[id]=(RACE_CHIP_PRIOR_N*RACE_CHIP_PRIOR[id]+m.sum)/(RACE_CHIP_PRIOR_N+m.n);
+  });
+  return v;
+}
+/* Best XI plus captain over the horizon, in points. Null without picks. */
+function raceSquadScore(b,picks,hz,byId){
+  const ids=((picks&&picks.picks)||[]).map(p=>p&&p.element).filter(x=>x!=null);
+  if(ids.length<11)return null;
+  const scored=ids.map(id=>{const el=byId[id];return el?{id,el,p:horizonXP(b,el,hz)}:null;}).filter(Boolean);
+  const best=bestXI(scored);
+  if(!best)return null;
+  const cap=best.xi.reduce((a,s)=>Math.max(a,s.p),0);
+  return best.total+cap;
 }
 
 /* ── The league, in detail: every squad, and what it costs you ──
@@ -28069,27 +28162,91 @@ async function titleRaceCard(res,meId){
   try{
     if(!res||res.length<2)return '';
     const b=await boot();
-    const ph=gwPhase(b,await loadFixtures());
+    const fixtures=await loadFixtures();
+    const ph=gwPhase(b,fixtures);
     /* Settled, not merely finished: while bonus is still being applied
        the totals move, and raceSpread must not read a part-scored
        gameweek as the real spread between managers. */
     const curDone=!!ph.dataChecked;
-    const left=gwsRemaining(b.events,ph.cur&&ph.cur.id,curDone);
+    const curId=ph.cur&&ph.cur.id;
+    const left=gwsRemaining(b.events,curId,curDone);
     const sp=raceSpread(res.map(r=>r.event_total),curDone);
-    const race=titleRace(res.map(r=>({entry:r.entry,name:r.entry_name,
-      mgr:r.player_name,rank:r.rank,total:r.total})),left,{sd:sp.sd});
+    const members=res.map(r=>({entry:r.entry,name:r.entry_name,
+      mgr:r.player_name,rank:r.rank,total:r.total}));
+    /* Pro: chips in hand (with the GW20 reload) and squad strength. Built
+       per member and allowed to fail per member: one manager whose
+       history will not load keeps the plain treatment, not a blank card. */
+    const pro=isPro();
+    const adj={};
+    let adjusted=false;
+    /* Two requests per manager, and the league page waits for this card,
+       so the adjustment is for leagues small enough to load quickly. */
+    const tooBig=members.length>RACE_ADJUST_MAX;
+    if(pro&&left>0&&curId&&!tooBig){
+      const nextGw=curDone?curId+1:curId;
+      const hz=buildHorizon(b,fixtures,Math.min(RACE_SQUAD_GWS,left));
+      const byId={};b.elements.forEach(e=>{byId[e.id]=e;});
+      const got=await mapLimit(members,6,async m=>{
+        const [h,p]=await Promise.all([loadHistory(m.entry).catch(()=>null),
+          loadPicks(m.entry,curId).catch(()=>null)]);
+        return {m,h,p};
+      });
+      const vals=raceChipValues(raceChipGains(got.map(g=>g.h).filter(Boolean)));
+      const squads=got.map(g=>g.p?raceSquadScore(b,g.p,hz,byId):null);
+      const known=squads.filter(Number.isFinite);
+      const sBar=known.length?known.reduce((a,x)=>a+x,0)/known.length:0;
+      got.forEach((g,i)=>{
+        const chips=g.h?raceChipsInHand(g.h,nextGw):null;
+        const chipPts=chips?chips.reduce((a,c)=>a+(vals[c.id]||0),0):null;
+        const sq=Number.isFinite(squads[i])?squads[i]-sBar:null;
+        adj[g.m.entry]={chips,chipPts,squad:sq};
+      });
+      /* Unknown parts sit at the league mean, so they neither help nor hurt. */
+      const cKnown=members.map(m=>adj[m.entry].chipPts).filter(Number.isFinite);
+      const cBar=cKnown.length?cKnown.reduce((a,x)=>a+x,0)/cKnown.length:0;
+      members.forEach(m=>{
+        const a=adj[m.entry];
+        m.bonus=(Number.isFinite(a.chipPts)?a.chipPts-cBar:0)+(Number.isFinite(a.squad)?a.squad:0);
+      });
+      adjusted=cKnown.length>0||known.length>0;
+    }
+    const race=titleRace(members,left,{sd:sp.sd});
     if(!race)return '';
-    const pct=w=>w<=0?'0%':w<0.005?'<1%':Math.round(w*100)+'%';
+    const pct=w=>w<=0?'0%':w<0.005?'<1%':w>0.995&&w<1?'>99%':Math.round(w*100)+'%';
     const top=race.rows[0]?race.rows[0].win:0;
     const me=race.rows.find(r=>r.entry===meId);
     const head=me
       ? '<div class="tr-me"><span class="dl-grow"><span class="dl-sub">Your rank</span>'+
           '<span class="tr-big">'+fmtNum(me.rank)+'</span></span>'+
+        (adjusted?'<span style="text-align:right;margin-right:16px"><span class="dl-sub">Top 3</span>'+
+          '<span class="tr-big">'+pct(me.top3)+'</span></span>':'')+
         '<span style="text-align:right"><span class="dl-sub">Win odds</span>'+
           '<span class="tr-big" style="color:var(--green)">'+pct(me.win)+'</span></span></div>'
       : '';
+    const short=c=>(CHIP_SHORT[c.id]||c.id);
+    const chipLine=a=>{
+      if(!a||!a.chips)return '';
+      const now=a.chips.filter(c=>c.half===1).map(short);
+      const later=a.chips.filter(c=>c.half===2).map(short);
+      const parts=[];
+      if(now.length)parts.push(now.join(' ')+' before GW20');
+      if(later.length)parts.push(later.length===4?'full set from GW20':later.join(' ')+' in the second half');
+      return parts.length?' · '+parts.join(', '):' · no chips left';
+    };
+    /* Chip lines only where a manager differs from the league's usual
+       holding. Twelve identical lines are noise; the one that differs is
+       the news. */
+    const sig=a=>a&&a.chips?chipLine(a):null;
+    const counts={};race.rows.forEach(r=>{const k=sig(adj[r.entry]);if(k!=null)counts[k]=(counts[k]||0)+1;});
+    const modal=Object.keys(counts).sort((x,y)=>counts[y]-counts[x])[0]||null;
+    const modalShared=modal!=null&&counts[modal]>1;
+    const hdr=adjusted?'<div class="dl-row dl-sub" style="padding-top:0;padding-bottom:2px"><span class="dl-rank"></span>'+
+      '<span class="dl-grow"></span><span class="dl-col mono">Top 3</span><span class="dl-col mono">Win</span></div>':'';
     const rows=race.rows.map(r=>{
       const w=top>0?Math.max(2,Math.round(100*r.win/top)):0;
+      const a=adj[r.entry];
+      const cl=adjusted&&!(modalShared&&sig(a)===modal)?chipLine(a):'';
+      const edge=adjusted&&Math.abs(r.bonus)>=1?' · '+(r.bonus>0?'+':'')+Math.round(r.bonus)+' pts edge':'';
       return '<div class="dl-row'+(r.entry===meId?' league-me':'')+'">'+
         '<span class="dl-rank">'+fmtNum(r.rank)+'</span>'+
         /* .dl-row .dl-grow is a HORIZONTAL flex container — that is what
@@ -28100,22 +28257,47 @@ async function titleRaceCard(res,meId){
            block cell for the same reason. */
         '<span class="dl-grow"><span class="tr-cell">'+
         '<span class="dl-nm">'+esc(r.name)+(r.entry===meId?' · you':'')+'</span>'+
-        '<span class="dl-sub">'+esc(r.mgr)+' · '+(r.gap>0?fmtNum(r.gap)+' behind':'leads')+'</span>'+
+        '<span class="dl-sub">'+esc(r.mgr)+' · '+(r.gap>0?fmtNum(r.gap)+' behind':'leads')+edge+esc(cl)+'</span>'+
         '<span class="tr-bar"><i style="width:'+w+'%"></i></span></span></span>'+
+        (adjusted?'<span class="dl-col mono dl-sub" title="Top three">'+pct(r.top3)+'</span>':'')+
         '<span class="dl-col mono">'+pct(r.win)+'</span></div>';
     }).join('');
-    const note=race.decided
-      ? 'The season is over: this is the final table.'
-      : 'Simulated '+fmtNum(race.trials)+' seasons from each manager’s current total and '+
+    /* Threats: the managers close enough to swap places with you, and
+       what they still hold that you do not. */
+    let threats='';
+    if(adjusted&&me){
+      const mine=(adj[meId]&&adj[meId].chips)||[];
+      const has=(cs,c)=>cs.some(x=>x.id===c.id&&x.half===c.half);
+      const lines=race.rows.filter(r=>r.entry!==meId&&Math.abs(r.total-me.total)<=30).map(r=>{
+        const theirs=(adj[r.entry]&&adj[r.entry].chips)||[];
+        const extra=theirs.filter(c=>!has(mine,c)).map(c=>CHIP_API_LABEL[c.id]+(c.half===1?' (before GW20)':''));
+        const d=r.total-me.total;
+        return '<li><b>'+esc(r.mgr)+'</b>: '+(d>0?fmtNum(d)+' pts ahead':d<0?fmtNum(-d)+' pts behind':'level')+
+          (extra.length?', still holds '+esc(extra.join(', ')):'')+'.</li>';
+      });
+      if(lines.length)threats='<div class="dl-sub" style="margin:10px 0 0"><b>Close rivals</b><ul style="margin:4px 0 0 18px">'+lines.join('')+'</ul></div>';
+    }
+    const base='Simulated '+fmtNum(race.trials)+' seasons from each manager’s current total and '+
         fmtNum(race.gwsLeft)+' gameweek'+(race.gwsLeft===1?'':'s')+' of remaining swing'+
         (sp.fromData?' (spread measured from this league’s last completed gameweek)':
                      ' (spread from a season-average prior until a gameweek completes)')+
-        '. Across all '+fmtNum(race.rows.length)+' managers these add up to 100%. Exactly one of them wins. '+
-        'Nobody is assumed to be a better manager than anybody else, and future transfers, chips and '+
-        'fixtures are not modelled, so treat these as odds on the gap, not a forecast of the season.';
+        '. Across all '+fmtNum(race.rows.length)+' managers the win odds add up to 100%. Exactly one of them wins. ';
+    const note=race.decided
+      ? 'The season is over: this is the final table.'
+      : adjusted
+        ? base+'Each manager also carries an edge: squad strength over the next '+Math.min(RACE_SQUAD_GWS,race.gwsLeft)+
+          ' gameweeks (best XI, captain counted twice) and the chips still in hand. Every manager gets a fresh set of chips from GW20, '+
+          'so only chips left over from the first half, or already spent in the second, separate managers. Chip values start from a '+
+          'prior and lean toward this league’s own chip weeks. Future transfers are not modelled, so treat these as odds, not a forecast.'
+        : base+(pro&&tooBig?'Squad strength and chips are added for leagues of up to '+RACE_ADJUST_MAX+' managers. ':'')+'Nobody is assumed to be a better manager than anybody else, and future transfers, chips and '+
+          'fixtures are not modelled, so treat these as odds on the gap, not a forecast of the season.';
+    const tease=(!pro&&!race.decided)
+      ? proLockWrap(skel(3),null,'Pro adds top-three odds, squad strength and every rival’s chips, including the GW20 reload.')
+      : '';
     return '<div class="card mb-20"><div class="card-title">'+svg(ICON.trophy,'width="15" height="15"')+' Title race</div>'+
-      head+'<div class="dl">'+rows+'</div>'+
-      '<p class="dl-sub" style="margin:10px 0 0">'+note+'</p></div>';
+      head+'<div class="dl">'+hdr+rows+'</div>'+
+      (adjusted&&modalShared?'<p class="dl-sub" style="margin:8px 0 0">Unless shown, every manager holds: '+esc(modal.replace(/^ · /,''))+'.</p>':'')+threats+
+      '<p class="dl-sub" style="margin:10px 0 0">'+note+'</p>'+tease+'</div>';
   }catch(_){return '';}
 }
 function lgToolsHtml(canFind,multiPage){

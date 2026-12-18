@@ -153,6 +153,11 @@ const pieces = [
   extractFn(html, 'raceSpread'),
   extractFn(html, 'gwsRemaining'),
   extractFn(html, 'titleRace'),
+  ...['RACE_CHIP_PRIOR', 'RACE_CHIP_PRIOR_N', 'RACE_SQUAD_GWS']
+    .map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
+  extractFn(html, 'raceChipsInHand'),
+  extractFn(html, 'raceChipGains'),
+  extractFn(html, 'raceChipValues'),
   extractConst(html, 'POS_SHORT'),
   extractFn(html, 'applyAutoSubs'),
   extractFn(html, 'rivalLivePts'),
@@ -495,7 +500,7 @@ const pieces = [
 ];
 const core = new Function(
   pieces.join('\n') +
-  '\nreturn {SCORING, SCORING_FALLBACK, fplScoring, cmdkSearch, cmdkSearchFallback, CMDK_KEYS, CMDK_FUSE, sparkPoints, sparkColor, transferMovers, gwPackEvent, gwPackLine, gwStatsPack, gwDefcon, managerCard, socRowFont, SOC_ROW_H, socLadderItemX, SOC_LADDER_X, SOC_LADDER_LEFT, gwPackWhy, GW_PACK_DIFF, bonusForFixture, provBonusPts, gwDayStatus, boardDeadline, plsimMatch, esc, nativeXP, xP, priceChangeProb, fplPriceMove, priceLocked, priceSource, fixtureOver, fixtureToCome, gwAnchor, gwsPlayedOut, bootBehind, gwMoved, __setPeek, __resetRecheck, __resetFloor, BOOT_RECHECK_MS, cached, memo, cacheOk, CACHE_SKEW_MS, pruneCache, CACHE_PRUNE_AGE, bootStale, bootBehindNow, BOOT_BEHIND_GRACE_MS, clearLiveCache, ck, MEM, __lsKeys, BOOT_TTL, raceSpread, gwsRemaining, titleRace, RACE_SD_PRIOR, squadMatchday, leagueEO, leagueAwards, LEAGUE_SORTS, leagueSortSpec, sortLeagueRows, leagueStdRow, leagueLivePos, PANEL_NEW, NEW_DAYS, panelIsNew, gwMonths, compManager, COMP_TIES, compTieSpec, compRank, tcCaptainGain, COMP_UNNORMALISED, managerDetail, freeTransfers, rivalChipSummary, CHIP_SHORT, leagueSwing, gwFixturesByTeam, teamGwState, playerGwStates, suspCutoff, suspRisk, bestXI, minutesSecurity, projectXI, lgScoreGrid, lgCleanSheets, plannerBudget, tilePoints, squadDiff, plannerMoves, draftValidate, draftCanAdd, draftBuild, draftFillGaps, fitJSON, bestTransfer, MIN_TR_GAIN, gwPhase, fixtureStuck, MATCH_MAX_MS, BLIND_LIVE_MS, confTier, captainEligible, captainBand, captainModel, captainConfidence, transferFrame, eventShape, capHintFrom, chipAdvice, captainFeatures, transferFeatures, chipFeatures, fdrAttack, fdrDefence, STRENGTH_KEYS, STRENGTH_BANDS, teamStrength, strengthEdge, strengthGrade, setPieceConfidence, benchBoostReadiness, lineupCheck, LG_FORM_N, lgForm, lgFormHtml, LP_STAT_LABEL, lpBreakdown, priceStatus, priceChip, avInitials, mcMinute, mcLoser, fplIdFrom, leagueIdFrom, lfNorm, lfMatch, pricingRows, mcTeamStats, lgOvertakes, communityAggregate, topSelectedByPos, differentials, rotationPairs, bestFixtureRun, fdrGrade, fdrPatchFor, FDR_PATCH_MAX, FDR_RUN_TOUGH, FDR_NEAR_DECAY, fdrRunLabel, fdrWeightedMean, fdrVenues, chipSwings, chipPlaysByGw, timeAgo, latestNews, seasonKeyFrom, plsimPrior, eloPrior, eloMean, fdrCellValue, fdrRunTotal, fdrLens, FDR_LENS, fdrOfficial, dcRate90, dcThreshold, dcReal, dcHasBasis, dcHitRate, dcHitLabel, oopThreat, oopQuantile, oopBenchmarks, oopFlag, OOP_MIN_MINUTES, OOP_PCTL, OOP_MIN_POOL, setPieceByClub, setPieceClubRows, rotationChain, ROT_SWITCH, clubSplit, poorAttacks, clubVsPoorAttacks, OPP_SPLIT_MIN, venueSplit, valueFit, valueResiduals, VALUE_MIN_FIT, clubVenueVerdict, clubLean, SPLIT_MIN_GAMES, clubDepth, DEPTH_TIE, DEPTH_FRINGE, DEPTH_MAX, PLSIM_PROMOTED, PLSIM, PLSIM_ALIAS, bundleSeasonStale, recentMinutes, minutesModel, concedePts, savePts, dcHitProb, effGoalRate, negRate90, HAUL_CAL, calibrateHaul, pointsDist, fixtureXP, horizonXPreal, recencyWeight, availAttackMult, squadSim, normCdf, effEdge, edgeDelta, rankEV, rankOptimiser, calibration, resolveDisplayMode, DISPLAY_MODES, urlQuery, urlQueryString, mergeQuery, urlHref, urlPick, urlIdList, __setUrl, urlEntryOnce, __enter, PANEL_ALIAS, PANEL_SYNONYMS, resolvePanel, panelAliases, retryBtn, hubFailText, tableCellValue, tableSortValue, tableFilterable, TBL_FILTER_MAX, CMP_METRICS, CMP_DEFAULT, CMP_SERIES, cmpNum, cmpPer90, cmpMetric, cmpParseMetrics, cmpFmt, cmpRows, cmpBestIndex, cmpBarsSvg, cmpRadarSvg, cmpLegendHtml, FDR_RAMP, fdrBg, fdrInk, HM_METRICS, HM_PRICE_BANDS, HM_OWN_BANDS, HM_SORTS, HM_STEPS, HM_ROW_H, HM_VIRTUAL_CELLS, HM_DEFAULT_SPAN, hmMetric, hmBand, hmInBand, hmParseRange, hmStats, hmRows, hmSort, hmBin, hmWindow, hmFmt, hmLastGw, LD_STATS, LD_RANGES, ldMinMinutes, ldRange, ldSumLive, ldBoard, TXG_SORTS, txgFixMinutes, txgBuild, txgSort, fdrOrderRows, fdrOwnedCounts, CHIP_API_LABEL, srTeamId, srSeasonCurves, srCaptaincy, srOwnership, srChipEffect, srDecisions, srLineSvg, TP_CHIPS, TP_HORIZON, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad, tpMergeDrafts, lgParseIds, lgCustomRows, lgCaptains, lgWeekTransfers, lgDifferentials, lgOvertake, lgOverlap, PR_FLOW_HOURS, PR_HISTORY_DAYS, priceBarSpec, priceBarHtml, fmtCountdown, priceFlowFor, priceMomentum, priceMomentumBoard, prFold, priceHistoryDays, histCols, shSeasons, shSeasonRow, shRows, shFilter, shCareer, SH_SEASONS_MAX, SH_POS, CONSENT_KEY, analyticsConsent, consentGiven, setAnalyticsConsent, anonId, attribSrc, __lsClear, __lsSet, tipsVerdict, tipsPick, tipsApplyEdits, TIPS_CAP, geAuthStorage};'
+  '\nreturn {SCORING, SCORING_FALLBACK, fplScoring, cmdkSearch, cmdkSearchFallback, CMDK_KEYS, CMDK_FUSE, sparkPoints, sparkColor, transferMovers, gwPackEvent, gwPackLine, gwStatsPack, gwDefcon, managerCard, socRowFont, SOC_ROW_H, socLadderItemX, SOC_LADDER_X, SOC_LADDER_LEFT, gwPackWhy, GW_PACK_DIFF, bonusForFixture, provBonusPts, gwDayStatus, boardDeadline, plsimMatch, esc, nativeXP, xP, priceChangeProb, fplPriceMove, priceLocked, priceSource, fixtureOver, fixtureToCome, gwAnchor, gwsPlayedOut, bootBehind, gwMoved, __setPeek, __resetRecheck, __resetFloor, BOOT_RECHECK_MS, cached, memo, cacheOk, CACHE_SKEW_MS, pruneCache, CACHE_PRUNE_AGE, bootStale, bootBehindNow, BOOT_BEHIND_GRACE_MS, clearLiveCache, ck, MEM, __lsKeys, BOOT_TTL, raceSpread, gwsRemaining, titleRace, RACE_SD_PRIOR, raceChipsInHand, raceChipGains, raceChipValues, RACE_CHIP_PRIOR, RACE_CHIP_PRIOR_N, squadMatchday, leagueEO, leagueAwards, LEAGUE_SORTS, leagueSortSpec, sortLeagueRows, leagueStdRow, leagueLivePos, PANEL_NEW, NEW_DAYS, panelIsNew, gwMonths, compManager, COMP_TIES, compTieSpec, compRank, tcCaptainGain, COMP_UNNORMALISED, managerDetail, freeTransfers, rivalChipSummary, CHIP_SHORT, leagueSwing, gwFixturesByTeam, teamGwState, playerGwStates, suspCutoff, suspRisk, bestXI, minutesSecurity, projectXI, lgScoreGrid, lgCleanSheets, plannerBudget, tilePoints, squadDiff, plannerMoves, draftValidate, draftCanAdd, draftBuild, draftFillGaps, fitJSON, bestTransfer, MIN_TR_GAIN, gwPhase, fixtureStuck, MATCH_MAX_MS, BLIND_LIVE_MS, confTier, captainEligible, captainBand, captainModel, captainConfidence, transferFrame, eventShape, capHintFrom, chipAdvice, captainFeatures, transferFeatures, chipFeatures, fdrAttack, fdrDefence, STRENGTH_KEYS, STRENGTH_BANDS, teamStrength, strengthEdge, strengthGrade, setPieceConfidence, benchBoostReadiness, lineupCheck, LG_FORM_N, lgForm, lgFormHtml, LP_STAT_LABEL, lpBreakdown, priceStatus, priceChip, avInitials, mcMinute, mcLoser, fplIdFrom, leagueIdFrom, lfNorm, lfMatch, pricingRows, mcTeamStats, lgOvertakes, communityAggregate, topSelectedByPos, differentials, rotationPairs, bestFixtureRun, fdrGrade, fdrPatchFor, FDR_PATCH_MAX, FDR_RUN_TOUGH, FDR_NEAR_DECAY, fdrRunLabel, fdrWeightedMean, fdrVenues, chipSwings, chipPlaysByGw, timeAgo, latestNews, seasonKeyFrom, plsimPrior, eloPrior, eloMean, fdrCellValue, fdrRunTotal, fdrLens, FDR_LENS, fdrOfficial, dcRate90, dcThreshold, dcReal, dcHasBasis, dcHitRate, dcHitLabel, oopThreat, oopQuantile, oopBenchmarks, oopFlag, OOP_MIN_MINUTES, OOP_PCTL, OOP_MIN_POOL, setPieceByClub, setPieceClubRows, rotationChain, ROT_SWITCH, clubSplit, poorAttacks, clubVsPoorAttacks, OPP_SPLIT_MIN, venueSplit, valueFit, valueResiduals, VALUE_MIN_FIT, clubVenueVerdict, clubLean, SPLIT_MIN_GAMES, clubDepth, DEPTH_TIE, DEPTH_FRINGE, DEPTH_MAX, PLSIM_PROMOTED, PLSIM, PLSIM_ALIAS, bundleSeasonStale, recentMinutes, minutesModel, concedePts, savePts, dcHitProb, effGoalRate, negRate90, HAUL_CAL, calibrateHaul, pointsDist, fixtureXP, horizonXPreal, recencyWeight, availAttackMult, squadSim, normCdf, effEdge, edgeDelta, rankEV, rankOptimiser, calibration, resolveDisplayMode, DISPLAY_MODES, urlQuery, urlQueryString, mergeQuery, urlHref, urlPick, urlIdList, __setUrl, urlEntryOnce, __enter, PANEL_ALIAS, PANEL_SYNONYMS, resolvePanel, panelAliases, retryBtn, hubFailText, tableCellValue, tableSortValue, tableFilterable, TBL_FILTER_MAX, CMP_METRICS, CMP_DEFAULT, CMP_SERIES, cmpNum, cmpPer90, cmpMetric, cmpParseMetrics, cmpFmt, cmpRows, cmpBestIndex, cmpBarsSvg, cmpRadarSvg, cmpLegendHtml, FDR_RAMP, fdrBg, fdrInk, HM_METRICS, HM_PRICE_BANDS, HM_OWN_BANDS, HM_SORTS, HM_STEPS, HM_ROW_H, HM_VIRTUAL_CELLS, HM_DEFAULT_SPAN, hmMetric, hmBand, hmInBand, hmParseRange, hmStats, hmRows, hmSort, hmBin, hmWindow, hmFmt, hmLastGw, LD_STATS, LD_RANGES, ldMinMinutes, ldRange, ldSumLive, ldBoard, TXG_SORTS, txgFixMinutes, txgBuild, txgSort, fdrOrderRows, fdrOwnedCounts, CHIP_API_LABEL, srTeamId, srSeasonCurves, srCaptaincy, srOwnership, srChipEffect, srDecisions, srLineSvg, TP_CHIPS, TP_HORIZON, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad, tpMergeDrafts, lgParseIds, lgCustomRows, lgCaptains, lgWeekTransfers, lgDifferentials, lgOvertake, lgOverlap, PR_FLOW_HOURS, PR_HISTORY_DAYS, priceBarSpec, priceBarHtml, fmtCountdown, priceFlowFor, priceMomentum, priceMomentumBoard, prFold, priceHistoryDays, histCols, shSeasons, shSeasonRow, shRows, shFilter, shCareer, SH_SEASONS_MAX, SH_POS, CONSENT_KEY, analyticsConsent, consentGiven, setAnalyticsConsent, anonId, attribSrc, __lsClear, __lsSet, tipsVerdict, tipsPick, tipsApplyEdits, TIPS_CAP, geAuthStorage};'
 )();
 
 /* ── tiny assertion harness ─────────────────────────────── */
@@ -1831,6 +1836,78 @@ section('titleRace: settled seasons, ties and degenerate leagues');
   ok(zeroSd.sd === core.RACE_SD_PRIOR,
      'a zero spread falls back to the prior rather than freezing the table');
   ok(zeroSd.rows[1].win > 0, 'so the chaser still has a chance');
+}
+
+section('titleRace: top three and the one-off edge');
+{
+  const L = (n) => Array.from({ length: n }, (_, i) => ({
+    entry: 300 + i, name: 'T' + i, mgr: 'M' + i, rank: i + 1, total: 900 - i * 5,
+  }));
+  /* Exactly three podium places per trial, so top-three odds sum to 3. */
+  for (const n of [3, 6, 12]) {
+    const r = core.titleRace(L(n), 23, { trials: 4000 });
+    const s = r.rows.reduce((a, x) => a + x.top3, 0);
+    ok(Math.abs(s - 3) < 1e-9, n + ' managers: top-three odds sum to exactly 3');
+    ok(r.rows.every((x) => x.top3 >= x.win - 1e-12), n + ' managers: top three is never less likely than the win');
+  }
+  const two = core.titleRace(L(2), 23, { trials: 2000 });
+  ok(two.rows.every((x) => Math.abs(x.top3 - 1) < 1e-9), 'with two managers everybody makes the top three');
+  /* A bonus shared by everyone changes nothing. */
+  const plain = core.titleRace(L(6), 23, { trials: 4000 });
+  const shared = core.titleRace(L(6).map((m) => ({ ...m, bonus: 40 })), 23, { trials: 4000 });
+  ok(JSON.stringify(plain.rows.map((r) => r.win)) === JSON.stringify(shared.rows.map((r) => r.win)),
+     'a bonus every manager shares cannot change who wins');
+  /* A bonus for one manager helps that manager. */
+  const boosted = core.titleRace(L(6).map((m, i) => (i === 5 ? { ...m, bonus: 60 } : m)), 23, { trials: 4000 });
+  const before = plain.rows.find((r) => r.entry === 305).win;
+  const after = boosted.rows.find((r) => r.entry === 305).win;
+  ok(after > before, 'an edge for one manager raises that manager’s odds');
+}
+
+section('raceChipsInHand: two sets, with the GW20 reload');
+{
+  const H = (chips) => ({ chips: chips.map(([name, event]) => ({ name, event })) });
+  const ids = (xs) => xs.map((c) => c.id + c.half).sort().join(',');
+  /* Nothing played, GW16 next: the full first set plus the full second. */
+  ok(core.raceChipsInHand(H([]), 16).length === 8, 'nothing played before GW20 means eight chips in hand');
+  /* All four first-half chips played: only the second set is left. */
+  const spent = H([['3xc', 3], ['wildcard', 6], ['bboost', 8], ['freehit', 15]]);
+  ok(ids(core.raceChipsInHand(spent, 16)) === '3xc2,bboost2,freehit2,wildcard2',
+     'a manager who has played every first-half chip still has the full GW20 set');
+  /* From GW20 the unused first-half chips have expired. */
+  const half = H([['3xc', 3]]);
+  ok(core.raceChipsInHand(half, 20).every((c) => c.half === 2), 'from GW20 only second-half chips count');
+  ok(core.raceChipsInHand(half, 20).length === 4, 'and a first-half chip played does not take one from the second set');
+  /* A second-half chip played comes off the second set only. */
+  const late = H([['bboost', 8], ['bboost', 26]]);
+  ok(ids(core.raceChipsInHand(late, 27)) === '3xc2,freehit2,wildcard2', 'a Bench Boost in GW26 leaves three for the run-in');
+  /* GW19 is still the first half; GW20 is not. */
+  ok(core.raceChipsInHand(H([]), 19).length === 8 && core.raceChipsInHand(H([]), 20).length === 4,
+     'the boundary sits between GW19 and GW20');
+  ok(core.raceChipsInHand(H([]), 39).length === 0, 'after GW38 nothing is in hand');
+  ok(core.raceChipsInHand(null, 16).length === 8, 'a missing history reads as nothing played');
+}
+
+section('raceChipValues: a prior that leans toward the league');
+{
+  const v0 = core.raceChipValues({});
+  ok(Object.keys(core.RACE_CHIP_PRIOR).every((k) => v0[k] === core.RACE_CHIP_PRIOR[k]),
+     'with no league data the values are the prior');
+  const hist = (pts, chipWeek, name) => ({
+    current: pts.map((p, i) => ({ event: i + 1, points: p })),
+    chips: [{ name, event: chipWeek }],
+  });
+  /* A Bench Boost week 30 points above the manager's usual 50. */
+  const g = core.raceChipGains([hist([50, 50, 50, 50, 80], 5, 'bboost')]);
+  ok(g.bboost && g.bboost.n === 1 && Math.abs(g.bboost.sum - 30) < 1e-9, 'the gain is the chip week minus the usual week');
+  const v = core.raceChipValues(g);
+  ok(v.bboost > core.RACE_CHIP_PRIOR.bboost && v.bboost < 30, 'one measured week moves the value part of the way');
+  /* Wildcard is never measured from one week. */
+  const w = core.raceChipGains([hist([50, 50, 50, 50, 90], 5, 'wildcard')]);
+  ok(!w.wildcard, 'a Wildcard week is not taken as the Wildcard’s value');
+  ok(core.raceChipValues(w).wildcard === core.RACE_CHIP_PRIOR.wildcard, 'so the Wildcard stays on the prior');
+  ok(Object.keys(core.raceChipGains([hist([50, 80], 2, 'bboost')])).length === 0,
+     'too few ordinary weeks to set a baseline measures nothing');
 }
 
 section('squadMatchday: which of my players are on, and when');
