@@ -1,12 +1,12 @@
 {
- "built": "2026-12-18T17:43:28.884Z",
+ "built": "2026-12-18T22:00:17.780Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-18T17:43:28.884Z",
+  "generatedAt": "2026-12-18T22:00:17.780Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -2656,12 +2656,12 @@
    "slug": "cambridge-united",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 10,
+   "position": 6,
    "points": 0,
    "played": 0,
    "form": [
-    "L",
     "W",
+    "L",
     "W"
    ],
    "rating": 54.7,
@@ -2738,7 +2738,15 @@
      "rating": 79.5,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 5 goals and 2 assists."
+     "summary": "Started 19 of 19 (100%), 5 goals and 2 assists."
+    },
+    {
+     "name": "J. Eastwood",
+     "position": "GK",
+     "rating": 75.1,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "P. Mpanzu",
@@ -2746,39 +2754,31 @@
      "rating": 74.8,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "J. Eastwood",
-     "position": "GK",
-     "rating": 74,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "Z. Bradshaw",
      "position": "DEF",
-     "rating": 73.9,
+     "rating": 74,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "S. Lavery",
      "position": "FWD",
-     "rating": 70.8,
+     "rating": 71.6,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), away from home."
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), away from home."
     },
     {
      "name": "C. Heffernan",
      "position": "DEF",
-     "rating": 70.2,
+     "rating": 71.1,
      "status": "available",
      "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
+     "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -2798,7 +2798,7 @@
    "slug": "reading",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 7,
+   "position": 8,
    "points": 0,
    "played": 0,
    "form": [
@@ -3266,7 +3266,7 @@
    "slug": "mk-dons",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 8,
+   "position": 9,
    "points": 0,
    "played": 0,
    "form": [
@@ -4036,7 +4036,7 @@
    "slug": "leicester-city",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 6,
+   "position": 7,
    "points": 0,
    "played": 0,
    "form": [
@@ -4202,7 +4202,7 @@
    "slug": "stoke-city",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 3,
+   "position": 4,
    "points": 0,
    "played": 0,
    "form": [
@@ -4801,184 +4801,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Groin Injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
-   "id": "71",
-   "name": "Exeter City",
-   "short": "EXE",
-   "slug": "exeter-city",
-   "division": "league-two",
-   "divisionName": "League Two",
-   "position": 11,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "W",
-    "L",
-    "D"
-   ],
-   "rating": 48.4,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.44
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Newport County",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Swindon Town",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Gillingham",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Northampton Town",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "J. Bycroft",
-     "position": "GK",
-     "rating": 79.3,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "L. Samuel",
-     "position": "DEF",
-     "rating": 74.3,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "L. Woodhouse",
-     "position": "MID",
-     "rating": 72.5,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "J. Gordon",
-     "position": "FWD",
-     "rating": 71.8,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), playing at home."
-    },
-    {
-     "name": "C. Cummins",
-     "position": "MID",
-     "rating": 71,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "T. Perry",
-     "position": "MID",
-     "rating": 68.2,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "J. Fitzwater",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "J. Doyle-Hayes",
-     "position": "MID",
-     "status": "injured",
-     "news": "Ankle Injury"
-    },
-    {
-     "name": "R. Cole",
-     "position": "MID",
-     "status": "injured",
-     "news": "Calf Injury, expected back 19 Dec"
-    },
-    {
-     "name": "S. Cox",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury, expected back 26 Dec"
-    },
-    {
-     "name": "G. Edwards",
-     "position": "MID",
-     "status": "injured",
-     "news": "Groin Injury, expected back 15 Jan"
-    },
-    {
-     "name": "A. Scully",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Hernia injury, expected back 26 Dec"
-    },
-    {
-     "name": "A. Oluwabori",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
     }
    ],
    "cardRisk": []
@@ -6104,13 +5926,13 @@
    "slug": "west-bromwich-albion",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 4,
+   "position": 3,
    "points": 0,
    "played": 0,
    "form": [
+    "W",
     "L",
-    "D",
-    "W"
+    "D"
    ],
    "rating": 46.8,
    "summary": "4 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
@@ -6177,50 +5999,50 @@
     {
      "name": "J. Morgan",
      "position": "FWD",
-     "rating": 78.9,
+     "rating": 79.4,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), away from home."
+     "summary": "Started 22 of 22 (100%), away from home."
     },
     {
      "name": "M. O'Leary",
      "position": "GK",
-     "rating": 77.6,
+     "rating": 78.5,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), tough fixture (rated 4 of 5)."
+     "summary": "Started 22 of 22 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "C. Styles",
      "position": "MID",
-     "rating": 75.9,
+     "rating": 76.1,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), tough fixture (rated 4 of 5)."
+     "summary": "Started 22 of 22 (100%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "A. Heggebø",
      "position": "FWD",
-     "rating": 73.5,
+     "rating": 72.1,
      "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), away from home."
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), away from home."
     },
     {
      "name": "J. Molumby",
      "position": "MID",
-     "rating": 70.6,
+     "rating": 71.1,
      "status": "available",
      "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), tough fixture (rated 4 of 5)."
+     "summary": "Started 21 of 22 (95%), tough fixture (rated 4 of 5)."
     },
     {
      "name": "G. Campbell",
      "position": "DEF",
-     "rating": 68.9,
+     "rating": 69.9,
      "status": "available",
      "minutesShare": 86,
-     "summary": "Started 18 of 21 (86%), tough fixture (rated 4 of 5)."
+     "summary": "Started 19 of 22 (86%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -6751,154 +6573,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 2 Jan"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
-   "id": "49",
-   "name": "Sheffield United",
-   "short": "SHU",
-   "slug": "sheffield-united",
-   "division": "championship",
-   "divisionName": "the Championship",
-   "position": 8,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "W",
-    "D",
-    "D"
-   ],
-   "rating": 46.2,
-   "summary": "5 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.56
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.35
-    },
-    {
-     "label": "Home matches",
-     "value": 0.33
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Middlesbrough",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Derby County",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Burnley",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": true,
-     "double": false,
-     "matches": []
-    }
-   ],
-   "players": [
-    {
-     "name": "M. Cooper",
-     "position": "GK",
-     "rating": 78.1,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "J. Tanganga",
-     "position": "DEF",
-     "rating": 77.8,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "S. Peck",
-     "position": "MID",
-     "rating": 75.9,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), 6 goals and 3 assists."
-    },
-    {
-     "name": "B. Brereton",
-     "position": "FWD",
-     "rating": 71.5,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 19 of 21 (90%), playing at home."
-    },
-    {
-     "name": "H. Choudhury",
-     "position": "MID",
-     "rating": 70.2,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "O. Arblaster",
-     "position": "MID",
-     "rating": 69.5,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "F. Seriki",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury, expected back 2 May"
-    },
-    {
-     "name": "R. Oné",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 2 Jan"
-    },
-    {
-     "name": "M. Doherty",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury, expected back 30 Dec"
     }
    ],
    "cardRisk": []
@@ -8090,6 +7764,326 @@
    "cardRisk": []
   },
   {
+   "id": "49",
+   "name": "Sheffield United",
+   "short": "SHU",
+   "slug": "sheffield-united",
+   "division": "championship",
+   "divisionName": "the Championship",
+   "position": 8,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "L",
+    "W",
+    "D"
+   ],
+   "rating": 43.1,
+   "summary": "4 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.44
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.35
+    },
+    {
+     "label": "Home matches",
+     "value": 0.33
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Middlesbrough",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Derby County",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Burnley",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "M. Cooper",
+     "position": "GK",
+     "rating": 78.5,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 22 of 22 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "J. Tanganga",
+     "position": "DEF",
+     "rating": 78.2,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 21 of 22 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "S. Peck",
+     "position": "MID",
+     "rating": 76.2,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 21 of 22 (95%), 6 goals and 3 assists."
+    },
+    {
+     "name": "B. Brereton",
+     "position": "FWD",
+     "rating": 71.7,
+     "status": "available",
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), playing at home."
+    },
+    {
+     "name": "H. Choudhury",
+     "position": "MID",
+     "rating": 70.8,
+     "status": "available",
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "O. Arblaster",
+     "position": "MID",
+     "rating": 68.1,
+     "status": "available",
+     "minutesShare": 86,
+     "summary": "Started 19 of 22 (86%), even fixture (rated 3 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "F. Seriki",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knee Injury, expected back 2 May"
+    },
+    {
+     "name": "R. Oné",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 2 Jan"
+    },
+    {
+     "name": "M. Doherty",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knee Injury, expected back 30 Dec"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
+   "id": "71",
+   "name": "Exeter City",
+   "short": "EXE",
+   "slug": "exeter-city",
+   "division": "league-two",
+   "divisionName": "League Two",
+   "position": 11,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "W",
+    "L",
+    "D"
+   ],
+   "rating": 43.1,
+   "summary": "4 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.44
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.35
+    },
+    {
+     "label": "Home matches",
+     "value": 0.33
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Newport County",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Swindon Town",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Gillingham",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "J. Bycroft",
+     "position": "GK",
+     "rating": 79.3,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "L. Samuel",
+     "position": "DEF",
+     "rating": 74.3,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "L. Woodhouse",
+     "position": "MID",
+     "rating": 72.5,
+     "status": "available",
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "J. Gordon",
+     "position": "FWD",
+     "rating": 71.8,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), playing at home."
+    },
+    {
+     "name": "C. Cummins",
+     "position": "MID",
+     "rating": 71,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "T. Perry",
+     "position": "MID",
+     "rating": 68.2,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "J. Fitzwater",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Doyle-Hayes",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
+    {
+     "name": "R. Cole",
+     "position": "MID",
+     "status": "injured",
+     "news": "Calf Injury, expected back 19 Dec"
+    },
+    {
+     "name": "S. Cox",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury, expected back 26 Dec"
+    },
+    {
+     "name": "G. Edwards",
+     "position": "MID",
+     "status": "injured",
+     "news": "Groin Injury, expected back 15 Jan"
+    },
+    {
+     "name": "A. Scully",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hernia injury, expected back 26 Dec"
+    },
+    {
+     "name": "A. Oluwabori",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "83",
    "name": "Lincoln City",
    "short": "LIN",
@@ -8725,154 +8719,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
-   "id": "288",
-   "name": "Stevenage",
-   "short": "STE",
-   "slug": "stevenage",
-   "division": "league-one",
-   "divisionName": "League One",
-   "position": 14,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "D",
-    "L",
-    "D"
-   ],
-   "rating": 42.2,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.22
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Reading",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Wycombe Wanderers",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Bromley",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Cambridge United",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "T. Vancooten",
-     "position": "DEF",
-     "rating": 74.6,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "C. Piergianni",
-     "position": "DEF",
-     "rating": 73.3,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "D. Phillips",
-     "position": "MID",
-     "rating": 71.5,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "J. Magennis",
-     "position": "FWD",
-     "rating": 71,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), playing at home."
-    },
-    {
-     "name": "L. Thompson",
-     "position": "MID",
-     "rating": 70.2,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "O. Sanderson",
-     "position": "FWD",
-     "rating": 70.1,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), playing at home."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "J. Roberts",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury"
-    },
-    {
-     "name": "J. Houghton",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury"
     }
    ],
    "cardRisk": []
@@ -9898,6 +9744,154 @@
    "cardRisk": []
   },
   {
+   "id": "288",
+   "name": "Stevenage",
+   "short": "STE",
+   "slug": "stevenage",
+   "division": "league-one",
+   "divisionName": "League One",
+   "position": 14,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "L",
+    "D",
+    "L"
+   ],
+   "rating": 39.1,
+   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.11
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.5
+    },
+    {
+     "label": "Home matches",
+     "value": 0.5
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Reading",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Wycombe Wanderers",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Bromley",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Cambridge United",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "name": "T. Vancooten",
+     "position": "DEF",
+     "rating": 77.2,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "C. Piergianni",
+     "position": "DEF",
+     "rating": 75.4,
+     "status": "available",
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "D. Phillips",
+     "position": "MID",
+     "rating": 73.4,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "J. Magennis",
+     "position": "FWD",
+     "rating": 72.8,
+     "status": "available",
+     "minutesShare": 94,
+     "summary": "Started 17 of 18 (94%), playing at home."
+    },
+    {
+     "name": "L. Thompson",
+     "position": "MID",
+     "rating": 72.5,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "O. Sanderson",
+     "position": "FWD",
+     "rating": 72,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 18 of 18 (100%), playing at home."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "J. Roberts",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Groin Injury"
+    },
+    {
+     "name": "J. Houghton",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "92",
    "name": "Blackpool",
    "short": "BPL",
@@ -10377,7 +10371,7 @@
    "slug": "sheffield-wednesday",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 9,
+   "position": 10,
    "points": 0,
    "played": 0,
    "form": [
@@ -10875,166 +10869,6 @@
    "cardRisk": []
   },
   {
-   "id": "75",
-   "name": "Northampton Town",
-   "short": "NTH",
-   "slug": "northampton-town",
-   "division": "league-two",
-   "divisionName": "League Two",
-   "position": 21,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "L",
-    "L",
-    "L"
-   ],
-   "rating": 36,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Chesterfield",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Cheltenham Town",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Bristol Rovers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Exeter City",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "J. Guthrie",
-     "position": "DEF",
-     "rating": 77.3,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "E. Moore",
-     "position": "DEF",
-     "rating": 75.1,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "Z. Jeacock",
-     "position": "GK",
-     "rating": 72.5,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "J. O'Brien-Whitmarsh",
-     "position": "MID",
-     "rating": 70.7,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "L. Evans",
-     "position": "MID",
-     "rating": 70.1,
-     "status": "available",
-     "minutesShare": 84,
-     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "J. Wormleighton",
-     "position": "DEF",
-     "rating": 69,
-     "status": "available",
-     "minutesShare": 84,
-     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "M. Warhurst",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Knee Injury, expected back 14 Feb"
-    },
-    {
-     "name": "J. Burroughs",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "J. Perkins",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury"
-    },
-    {
-     "name": "L. Shaw",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "77",
    "name": "Mansfield Town",
    "short": "MAN",
@@ -11184,6 +11018,160 @@
      "position": "MID",
      "status": "injured",
      "news": "Calf Injury, expected back 10 Feb"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
+   "id": "75",
+   "name": "Northampton Town",
+   "short": "NTH",
+   "slug": "northampton-town",
+   "division": "league-two",
+   "divisionName": "League Two",
+   "position": 21,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "L",
+    "L",
+    "L"
+   ],
+   "rating": 34.4,
+   "summary": "Next 3 rated 3.4 of 5 on average. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.4
+    },
+    {
+     "label": "Home matches",
+     "value": 0.67
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Chesterfield",
+       "home": false,
+       "rating": 4
+      },
+      {
+       "opponent": "Cheltenham Town",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Bristol Rovers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "J. Guthrie",
+     "position": "DEF",
+     "rating": 77.3,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "E. Moore",
+     "position": "DEF",
+     "rating": 75.1,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "Z. Jeacock",
+     "position": "GK",
+     "rating": 72.5,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "J. O'Brien-Whitmarsh",
+     "position": "MID",
+     "rating": 70.7,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "L. Evans",
+     "position": "MID",
+     "rating": 70.1,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "J. Wormleighton",
+     "position": "DEF",
+     "rating": 69,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), tough fixture (rated 4 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "M. Warhurst",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knee Injury, expected back 14 Feb"
+    },
+    {
+     "name": "J. Burroughs",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Perkins",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury"
+    },
+    {
+     "name": "L. Shaw",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury"
     }
    ],
    "cardRisk": []
