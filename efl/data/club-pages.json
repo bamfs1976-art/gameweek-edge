@@ -1,12 +1,12 @@
 {
- "built": "2026-12-18T00:36:57.184Z",
+ "built": "2026-12-18T09:38:47.001Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-18T00:36:57.184Z",
+  "generatedAt": "2026-12-18T09:38:47.001Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -4797,12 +4797,6 @@
    ],
    "unavailable": [
     {
-     "name": "M. Demetriou",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Ankle Injury"
-    },
-    {
      "name": "O. Taylor",
      "position": "MID",
      "status": "injured",
@@ -4960,25 +4954,25 @@
      "name": "R. Cole",
      "position": "MID",
      "status": "injured",
-     "news": "Calf Injury, expected back 31 Dec"
+     "news": "Calf Injury, expected back 19 Dec"
     },
     {
      "name": "S. Cox",
      "position": "FWD",
      "status": "injured",
-     "news": "Unknown injury"
+     "news": "Unknown injury, expected back 26 Dec"
     },
     {
      "name": "G. Edwards",
      "position": "MID",
      "status": "injured",
-     "news": "Groin Injury, expected back 20 Jan"
+     "news": "Groin Injury, expected back 15 Jan"
     },
     {
      "name": "A. Scully",
      "position": "FWD",
      "status": "injured",
-     "news": "Hernia injury, expected back 31 Dec"
+     "news": "Hernia injury, expected back 26 Dec"
     },
     {
      "name": "A. Oluwabori",
@@ -6095,12 +6089,6 @@
    ],
    "unavailable": [
     {
-     "name": "L. Molyneux",
-     "position": "MID",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
      "name": "M. Rose",
      "position": "DEF",
      "status": "injured",
@@ -6258,7 +6246,7 @@
      "name": "C. Townsend",
      "position": "DEF",
      "status": "injured",
-     "news": "Ankle Injury"
+     "news": "Ankle Injury, expected back 17 Jan"
     },
     {
      "name": "N. Galves",
@@ -9518,7 +9506,7 @@
      "name": "J. Murphy",
      "position": "MID",
      "status": "injured",
-     "news": "Hamstring injury"
+     "news": "Hamstring injury, expected back 31 Jan"
     },
     {
      "name": "C. Shaughnessy",
@@ -10691,7 +10679,7 @@
      "name": "J. Hungbo",
      "position": "FWD",
      "status": "injured",
-     "news": "Hamstring injury"
+     "news": "Hamstring injury, expected back 1 Jun"
     },
     {
      "name": "O. Clarke",
