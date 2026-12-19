@@ -19,10 +19,10 @@
     },
     "other-fixtures": {
       "path": "data/pl_other_fixtures.js",
-      "sha256": "e763700d5c12226c81a43f63a2599f2ba03d5465e96f01711cbb4715cfac68c9",
+      "sha256": "d2a05179df05e90e9f56290c0fbb92589ba2d47b090e183035038f5fa421f1f7",
       "pinned": false,
-      "fetched": "2026-12-18",
-      "changed": "2026-12-18",
+      "fetched": "2026-12-19",
+      "changed": "2026-12-19",
       "ref": "main"
     }
   }
