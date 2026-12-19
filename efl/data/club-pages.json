@@ -1,12 +1,12 @@
 {
- "built": "2026-12-19T05:15:42.337Z",
+ "built": "2026-12-19T12:12:04.041Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-19T05:15:42.337Z",
+  "generatedAt": "2026-12-19T12:12:04.041Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -3254,160 +3254,6 @@
    "cardRisk": []
   },
   {
-   "id": "22",
-   "name": "MK Dons",
-   "short": "MKD",
-   "slug": "mk-dons",
-   "division": "league-one",
-   "divisionName": "League One",
-   "position": 9,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "D",
-    "W",
-    "D"
-   ],
-   "rating": 51.6,
-   "summary": "5 points from the last 3 — steady, next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.56
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Leyton Orient",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Plymouth Argyle",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Reading",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Stockport County",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "A. Collins",
-     "position": "FWD",
-     "rating": 82.5,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), 15 goals and 4 assists."
-    },
-    {
-     "name": "R. Wintle",
-     "position": "MID",
-     "rating": 79,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), 0 goals and 5 assists."
-    },
-    {
-     "name": "C. Goode",
-     "position": "DEF",
-     "rating": 77.8,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "A. Gilbey",
-     "position": "MID",
-     "rating": 73.6,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "M. Ekpiteta",
-     "position": "DEF",
-     "rating": 72.9,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "B. Wiles",
-     "position": "FWD",
-     "rating": 69.8,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), playing at home."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "S. Nombe",
-     "position": "FWD",
-     "status": "doubtful",
-     "news": "Knock"
-    },
-    {
-     "name": "C. MacGillivray",
-     "position": "GK",
-     "status": "injured",
-     "news": "Facial Injury"
-    },
-    {
-     "name": "K. Wilson",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Knee Injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "55",
    "name": "Bradford City",
    "short": "BRA",
@@ -4529,160 +4375,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 10 Jan"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
-   "id": "48",
-   "name": "Stockport County",
-   "short": "STP",
-   "slug": "stockport-county",
-   "division": "league-one",
-   "divisionName": "League One",
-   "position": 3,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "D",
-    "W",
-    "L"
-   ],
-   "rating": 48.4,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.44
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Bradford City",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Huddersfield Town",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Burton Albion",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "MK Dons",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "O. Norwood",
-     "position": "MID",
-     "rating": 83.3,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), 2 goals and 4 assists."
-    },
-    {
-     "name": "K. Wootton",
-     "position": "FWD",
-     "rating": 80,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), away from home."
-    },
-    {
-     "name": "J. Diamond",
-     "position": "FWD",
-     "rating": 77.6,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), away from home."
-    },
-    {
-     "name": "H. Wood",
-     "position": "MID",
-     "rating": 76.9,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "O. Whatmuff",
-     "position": "GK",
-     "rating": 76.4,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "E. O'Connell",
-     "position": "DEF",
-     "rating": 76,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "A. Sidibeh",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Hamstring injury"
-    },
-    {
-     "name": "B. Hills",
-     "position": "DEF",
-     "status": "injured",
-     "news": "ACL Knee Injury"
-    },
-    {
-     "name": "J. Mingi",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury"
     }
    ],
    "cardRisk": []
@@ -6264,6 +5956,160 @@
    "cardRisk": []
   },
   {
+   "id": "48",
+   "name": "Stockport County",
+   "short": "STP",
+   "slug": "stockport-county",
+   "division": "league-one",
+   "divisionName": "League One",
+   "position": 3,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "D",
+    "W",
+    "L"
+   ],
+   "rating": 46.8,
+   "summary": "4 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.44
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.4
+    },
+    {
+     "label": "Home matches",
+     "value": 0.67
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Bradford City",
+       "home": false,
+       "rating": 4
+      },
+      {
+       "opponent": "Huddersfield Town",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Burton Albion",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "O. Norwood",
+     "position": "MID",
+     "rating": 83.3,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), 2 goals and 4 assists."
+    },
+    {
+     "name": "K. Wootton",
+     "position": "FWD",
+     "rating": 80,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), away from home."
+    },
+    {
+     "name": "J. Diamond",
+     "position": "FWD",
+     "rating": 77.6,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), away from home."
+    },
+    {
+     "name": "H. Wood",
+     "position": "MID",
+     "rating": 76.9,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "O. Whatmuff",
+     "position": "GK",
+     "rating": 76.4,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "E. O'Connell",
+     "position": "DEF",
+     "rating": 76,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "A. Sidibeh",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
+     "name": "B. Hills",
+     "position": "DEF",
+     "status": "injured",
+     "news": "ACL Knee Injury"
+    },
+    {
+     "name": "A. Wogan",
+     "position": "GK",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Mingi",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "80",
    "name": "Swansea City",
    "short": "SWA",
@@ -6603,6 +6449,154 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 2 Jan"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
+   "id": "22",
+   "name": "MK Dons",
+   "short": "MKD",
+   "slug": "mk-dons",
+   "division": "league-one",
+   "divisionName": "League One",
+   "position": 9,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "D",
+    "W",
+    "D"
+   ],
+   "rating": 46.2,
+   "summary": "5 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.56
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.35
+    },
+    {
+     "label": "Home matches",
+     "value": 0.33
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Leyton Orient",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Plymouth Argyle",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Reading",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "A. Collins",
+     "position": "FWD",
+     "rating": 82.5,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), 15 goals and 4 assists."
+    },
+    {
+     "name": "R. Wintle",
+     "position": "MID",
+     "rating": 79,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), 0 goals and 5 assists."
+    },
+    {
+     "name": "C. Goode",
+     "position": "DEF",
+     "rating": 77.8,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "A. Gilbey",
+     "position": "MID",
+     "rating": 73.6,
+     "status": "available",
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "M. Ekpiteta",
+     "position": "DEF",
+     "rating": 72.9,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "B. Wiles",
+     "position": "FWD",
+     "rating": 69.8,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), playing at home."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "S. Nombe",
+     "position": "FWD",
+     "status": "doubtful",
+     "news": "Knock"
+    },
+    {
+     "name": "C. MacGillivray",
+     "position": "GK",
+     "status": "injured",
+     "news": "Facial Injury"
+    },
+    {
+     "name": "K. Wilson",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knee Injury"
     }
    ],
    "cardRisk": []
