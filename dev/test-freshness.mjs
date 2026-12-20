@@ -10,7 +10,7 @@
  */
 import {
   gradeBootstrap, gradeFixtures, gradeEfl, gradeCongestion,
-  gradeFootballData, gradePublished, failures, DAY
+  gradeFootballData, gradePublished, gradeModelBundle, lastFinishedEvent, failures, DAY
 } from '../scripts/freshness-rules.mjs';
 
 let passes = 0, fails = 0;
@@ -193,6 +193,34 @@ console.log('\n• freshness: files we publish ourselves');
   const future = gradePublished({ status: 200, body: { generatedAt: iso(5) } }, spec, NOW);
   ok(future.verdict === 'fail' && /FUTURE/.test(future.detail),
     'a timestamp in the future fails rather than reading as brand new');
+}
+
+/* ── the shared season model ──────────────────────────────────────────
+   The failure that prompted this: a bundle republished every week, every
+   timestamp fresh, its results stuck at matchday 6 while FPL reached GW15. */
+console.log('\n• freshness: a season model stuck on old results is caught');
+{
+  const fx = (ev, fin) => ({ event: ev, finished: fin });
+  const season = [];
+  for (let ev = 1; ev <= 15; ev++) for (let i = 0; i < 10; i++) season.push(fx(ev, true));
+  for (let i = 0; i < 10; i++) season.push(fx(16, i < 4));   /* GW16 in play */
+  for (let i = 0; i < 10; i++) season.push(fx(17, false));
+  ok(lastFinishedEvent(season) === 15, 'a gameweek in play does not count as finished');
+
+  const bundle = (md) => ({ status: 200, body: { season_state: { label: '2026/27', played_md: md, live: true } } });
+  const stuck = gradeModelBundle(bundle(6), season);
+  ok(stuck.verdict === 'fail' && /9 behind/.test(stuck.detail),
+    'results to matchday 6 against GW15 finished fails, and says how far behind');
+  ok(gradeModelBundle(bundle(14), season).verdict === 'ok',
+    'one gameweek behind passes (the refit runs on Monday)');
+  ok(gradeModelBundle(bundle(15), season).verdict === 'ok', 'up to date passes');
+  ok(gradeModelBundle(bundle(13), season).verdict === 'fail', 'two behind fails');
+
+  const pre = [fx(1, false), fx(1, false), fx(2, false)];
+  ok(gradeModelBundle({ status: 200, body: { season_state: { label: '2025/26', played_md: 38, live: false } } }, pre).verdict === 'ok',
+    'pre-season, with nothing finished, passes');
+  ok(gradeModelBundle({ status: 503, body: null }, season).verdict === 'fail',
+    'an unreachable bundle fails');
 }
 
 console.log('\n' + passes + ' passed, ' + fails + ' failed');

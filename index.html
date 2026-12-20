@@ -4750,14 +4750,30 @@ const loadModelBundle=()=>cached('model-bundle',6*3600e3,async()=>{
 function bundleSeasonStale(season,seasonStarted,bundleLabel){
   return !!(seasonStarted&&bundleLabel&&season&&bundleLabel!==season);
 }
+/* Right season, wrong week. In 2026/27 the bundle was republished every
+   Monday for nine weeks with results frozen at matchday 6, and the season
+   check above passed throughout because the label was correct. This compares
+   the matchdays of results the bundle holds with the gameweeks FPL has
+   finished (bootstrap events flagged finished). One behind is normal, the
+   refit runs on Monday; more is a stall. Returns the lag, or 0 when fine or
+   unknown, so callers never warn on missing data. */
+function bundleResultsLag(events,playedMd){
+  if(!Array.isArray(events)||!Number.isFinite(playedMd))return 0;
+  const done=events.filter(e=>e&&e.finished).reduce((m,e)=>Math.max(m,e.id||0),0);
+  const lag=done-playedMd;
+  return lag>1?lag:0;
+}
 /* HTML note when the bundle is behind the live season, else ''. Reads the
    live season from the memoised bootstrap (set on app load), so panels need
    not thread it through. */
 function bundleSeasonWarn(m){
   try{
     const st=(m&&m.season_state)||{},season=curSeason();
-    if(!bundleSeasonStale(season,curSeasonStarted(),st.label))return '';
-    return '<div class="season-warn">Season model is still updating for '+esc(season)+': these figures use the '+esc(st.label)+' model until the new-season data publishes.</div>';
+    if(bundleSeasonStale(season,curSeasonStarted(),st.label))
+      return '<div class="season-warn">Season model is still updating for '+esc(season)+': these figures use the '+esc(st.label)+' model until the new-season data publishes.</div>';
+    const lag=bundleResultsLag(MEM._idx&&MEM._idx.events,Number(st.played_md));
+    if(!lag)return '';
+    return '<div class="season-warn">Season model is '+lag+' gameweeks behind: it holds results to matchday '+esc(String(st.played_md))+'. Season odds on this page are out of date until it catches up. Player projections are not affected.</div>';
   }catch(_){return '';}
 }
 /* Informational banner for xP-ranked panels before GW1. Pre-season, minutes

@@ -28,7 +28,7 @@
  */
 import {
   gradeBootstrap, gradeFixtures, gradeEfl, gradeCongestion,
-  gradeFootballData, gradePublished, failures
+  gradeFootballData, gradePublished, gradeModelBundle, failures
 } from '../scripts/freshness-rules.mjs';
 
 const ORIGIN = (process.argv[2] || process.env.SITE_ORIGIN || 'https://gameweekedge.co.uk')
@@ -68,7 +68,8 @@ const results = [];
 const add = (name, graded) => results.push({ name, ...graded });
 
 add('FPL bootstrap', gradeBootstrap(await get('/api/fpl/bootstrap-static'), NOW));
-add('FPL fixtures', gradeFixtures(await get('/api/fpl/fixtures'), NOW));
+const fplFixtures = await get('/api/fpl/fixtures');
+add('FPL fixtures', gradeFixtures(fplFixtures, NOW));
 add('Fantasy EFL feed', gradeEfl(await get('/api/efl/health')));
 add('Congestion dataset',
   gradeCongestion(await get('/api/euro-fixtures?from=1&n=6'), await cupsStarted()));
@@ -89,6 +90,23 @@ for (const [label, path, staleDays, why, stampKeys] of [
 ]) {
   add(label, gradePublished(await get(path), { staleDays, why, stampKeys }, NOW));
 }
+
+/* The shared season model lives on the simulator's own site, not ours, so it
+   is fetched absolutely. Graded on results held, not on dates: see the note
+   in gradeModelBundle. */
+async function getAbs(url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(1500 * attempt);
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    } catch (_) { /* retried */ }
+  }
+  return { status: 0, body: null };
+}
+add('Season model bundle', gradeModelBundle(
+  await getAbs('https://plsimulation.netlify.app/model.json'),
+  Array.isArray(fplFixtures.body) ? fplFixtures.body : []));
 
 console.log(`Freshness — ${ORIGIN}\n`);
 const mark = { ok: '✓', note: '·', fail: '✗' };
