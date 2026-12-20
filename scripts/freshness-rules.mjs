@@ -192,6 +192,42 @@ export function gradePublished({ status, body }, { staleDays, why, stampKeys }, 
   return age > staleDays ? fail(`${shown} (limit ${staleDays}d)`, why) : ok(shown);
 }
 
+/* ── the shared season model (plsimulation.netlify.app/model.json) ────
+   The simulator's weekly job committed a refit every Monday for nine weeks
+   while its results source sat at matchday 6. Every timestamp in the bundle
+   moved, so a date check would have passed the whole time. What matters is
+   how many matchdays of RESULTS it holds against how many FPL has finished.
+
+   `lastFinished` is the highest gameweek in which every fixture is finished
+   (so a gameweek in play is not counted against the bundle). One gameweek of
+   lag is normal: the refit runs on Monday morning, after the weekend. Two or
+   more is a stall. Pre-season (season_state.live false, nothing finished) is
+   correct and passes. */
+export function lastFinishedEvent(fixtures) {
+  const by = {};
+  for (const f of fixtures || []) {
+    if (!f || f.event == null) continue;
+    (by[f.event] = by[f.event] || []).push(f);
+  }
+  let last = 0;
+  for (const ev of Object.keys(by).map(Number).sort((x, y) => x - y)) {
+    if (by[ev].every((f) => f.finished)) last = ev; else break;
+  }
+  return last;
+}
+export function gradeModelBundle({ status, body }, fixtures, maxLag = 1) {
+  const why = 'the PL Simulator and the season odds in GWE read this bundle; '
+    + 'check the Plsimulator "Weekly recalibration" run in GitHub Actions';
+  if (status !== 200 || !body) return fail(`HTTP ${status}`, why);
+  const st = body.season_state || {};
+  const played = Number(st.played_md) || 0;
+  const fpl = lastFinishedEvent(fixtures);
+  if (!fpl) return ok(`${st.label || '?'} · pre-season, nothing finished yet`);
+  const lag = fpl - played;
+  const shown = `results to matchday ${played} · FPL finished to GW${fpl}`;
+  return lag > maxLag ? fail(`${shown} — ${lag} behind`, why) : ok(shown);
+}
+
 /* The exit rule, in one place so it can be asserted: notes never fail a run.
    If this ever starts counting them, the check becomes the thing it was
    built to avoid. */
