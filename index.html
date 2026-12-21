@@ -4942,8 +4942,23 @@ function bootBehind(idx,fixtures){
    something. */
 const BOOT_RECHECK_MS=10*60e3;
 let BOOT_RECHECKED=0;
-/* Indexed, memoised view of bootstrap. */
-async function boot(){
+/* Indexed, memoised view of bootstrap.
+
+   ONE LOAD AT A TIME. Several callers ask at start-up, before the first
+   index exists. Each used to build its own, and the last to finish replaced
+   the others, so anything attached to an earlier copy (attachRecent's recent
+   minutes) vanished from later pages. They now share the load in progress.
+   It lives in MEM, so clearLiveCache drops it with everything else and a
+   Refresh never waits on an old answer. */
+function boot(){
+  if(MEM._bootP)return MEM._bootP;
+  const p=bootIdx();
+  MEM._bootP=p;
+  const done=()=>{if(MEM._bootP===p)delete MEM._bootP;};
+  p.then(done,done);
+  return p;
+}
+async function bootIdx(){
   const old=MEM._idx;
   if(old){
     const why=gwMoved(old);
@@ -8674,6 +8689,7 @@ async function hydrateOnboard(host){
       obSignin()+'</div>';
     return;
   }
+  await attachRecent(b,picks.picks.map(p=>p.element));   /* recent-form minutes, as Home and My Squad use */
   const nf=buildNextFix(b,fixtures);
   const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
   const squad=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
@@ -18770,6 +18786,10 @@ async function hydrateTransfers(host){
   if(stale())return;
   const nf=buildNextFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,6);
+  /* The recommended move is quoted, framed and compared over five, here and
+     on Home, so it is summed over five. The target lists look six ahead and
+     say so. */
+  const hz5=buildHorizon(b,fixtures,5);
   const hzN=(hz[Object.keys(hz)[0]]||[]).length;
   let budget='',replacer='';
   const mid=getMid();
@@ -18783,6 +18803,7 @@ async function hydrateTransfers(host){
       const [picks,trs,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadTransfers(mid).catch(()=>null),loadHistory(mid).catch(()=>null)]);
       const bank=((picks.entry_history&&picks.entry_history.bank)||0);
       const squad0=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
+      await attachRecent(b,squad0.map(e=>e.id));   /* recent-form minutes, as Home and My Squad use */
       /* Every solver below budgets with what the squad SELLS for, worked out
          from the public transfer history, not with today's market price. */
       const pp=purchasePrices(squad0.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
@@ -18798,7 +18819,7 @@ async function hydrateTransfers(host){
       const capM=captainModel(b,nf,xiEls,2);
       const protect=new Set(capM.picks.map(p=>p.el.id));
       const saleById={};squad.forEach(e=>{saleById[e.id]=e;});
-      const best=bestTransfer(b,squad,xiEls.map(e=>saleById[e.id]||e),bank,hz,protect);
+      const best=bestTransfer(b,squad,xiEls.map(e=>saleById[e.id]||e),bank,hz5,protect);
       let recCard;
       if(best){
         const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
@@ -18827,11 +18848,11 @@ async function hydrateTransfers(host){
           '</div>';
       }else{
         const marg=b.elements.filter(e=>e.status==='a'&&e.now_cost&&e.now_cost<=bank+Math.max.apply(null,squad.map(s=>s.now_cost||0)))
-          .sort((a,c)=>horizonXP(b,c,hz)-horizonXP(b,a,hz))[0];
+          .sort((a,c)=>horizonXP(b,c,hz5)-horizonXP(b,a,hz5))[0];
         recCard='<div class="card mb-20">'+cardHead('Recommended move',confChip(72,'Conf'))+
           '<div class="dl-row"><span class="dl-grow"><span class="dl-nm"><b>Hold</b>, no move clears the +1.5 xP bar over 5 GW</span>'+
           '<span class="dl-sub">Your XI is the highest-EV option this week; save the transfer.'+
-          (marg?' Closest upgrade if you must: <b>'+esc(marg.web_name)+'</b> ('+horizonXP(b,marg,hz).toFixed(1)+' xP / 5 GW).':'')+'</span></span></div></div>';
+          (marg?' Closest upgrade if you must: <b>'+esc(marg.web_name)+'</b> ('+horizonXP(b,marg,hz5).toFixed(1)+' xP / 5 GW).':'')+'</span></span></div></div>';
       }
       /* Rank optimiser (P4): reframe the same candidate moves by edge
          over the field, and surface where max-points and max-rank diverge. */
@@ -19342,6 +19363,7 @@ async function hydrateCaptain(host){
   const mid=getMid();
   if(mid){
     try{const picks=await loadPicks(mid,b.cur.id);
+      await attachRecent(b,picks.picks.map(p=>p.element));   /* recent-form minutes, as Home and My Squad use */
       const xi=new Set(picks.picks.filter(p=>p.position<=11).map(p=>p.element));
       const mine=pool.filter(e=>xi.has(e.id));
       if(mine.length){pool=mine;scopeNote='Scored from the eligible captains in your starting XI for GW'+b.cur.id+'.';}
