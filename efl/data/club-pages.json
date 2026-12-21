@@ -1,12 +1,12 @@
 {
- "built": "2026-12-21T00:24:19.215Z",
+ "built": "2026-12-21T10:38:21.261Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-21T00:24:19.215Z",
+  "generatedAt": "2026-12-21T10:38:21.261Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -2261,6 +2261,12 @@
      "news": "Hamstring injury"
     },
     {
+     "name": "J. Koroma",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
      "name": "L. Gordon",
      "position": "DEF",
      "status": "injured",
@@ -2875,14 +2881,6 @@
      "summary": "Started 17 of 20 (85%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "D. Love",
-     "position": "DEF",
-     "rating": 70.9,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 18 of 20 (90%), tough fixture (rated 4 of 5)."
-    },
-    {
      "name": "J. Woods",
      "position": "FWD",
      "rating": 69.6,
@@ -2897,9 +2895,23 @@
      "status": "available",
      "minutesShare": 80,
      "summary": "Started 16 of 20 (80%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "J. Anderson",
+     "position": "DEF",
+     "rating": 65.6,
+     "status": "available",
+     "minutesShare": 75,
+     "summary": "In and out of the side (15 starts in 20), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "D. Love",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "I. Sinclair",
      "position": "MID",
@@ -4114,6 +4126,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "C. Thomas",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "O. Taylor",
      "position": "MID",
@@ -6239,14 +6257,6 @@
      "summary": "Started 20 of 20 (100%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "K. Berkoe",
-     "position": "DEF",
-     "rating": 73.9,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "J. Davison",
      "position": "FWD",
      "rating": 73.3,
@@ -6261,9 +6271,23 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "W. Brook",
+     "position": "GK",
+     "rating": 68.9,
+     "status": "available",
+     "minutesShare": 90,
+     "summary": "Started 18 of 20 (90%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "K. Berkoe",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "J. Ruffels",
      "position": "DEF",
@@ -6545,14 +6569,6 @@
      "summary": "Started 19 of 20 (95%), 9 goals and 4 assists."
     },
     {
-     "name": "A. Weimann",
-     "position": "FWD",
-     "rating": 75.7,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), playing at home."
-    },
-    {
      "name": "W. Stanway",
      "position": "GK",
      "rating": 74.2,
@@ -6575,9 +6591,23 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "B. Stevenson",
+     "position": "MID",
+     "rating": 69.5,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "A. Weimann",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "J. Tomkinson",
      "position": "DEF",
@@ -6715,20 +6745,20 @@
      "summary": "Started 18 of 20 (90%), tough fixture (rated 4 of 5)."
     },
     {
+     "name": "S. Raggett",
+     "position": "DEF",
+     "rating": 65.5,
+     "status": "available",
+     "minutesShare": 75,
+     "summary": "In and out of the side (15 starts in 20), tough fixture (rated 4 of 5)."
+    },
+    {
      "name": "K. Vincent-Young",
      "position": "DEF",
      "rating": 64.7,
      "status": "available",
      "minutesShare": 80,
      "summary": "Started 16 of 20 (80%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "H. Anderson",
-     "position": "MID",
-     "rating": 64.1,
-     "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (15 starts in 20), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
@@ -6743,12 +6773,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Calf Injury"
-    },
-    {
-     "name": "S. Raggett",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Head Injury"
     },
     {
      "name": "P. Digby",
@@ -10786,6 +10810,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "G. Sebine",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Groin Injury, expected back 25 Jan"
+    },
     {
      "name": "F. Tavares",
      "position": "FWD",
