@@ -8626,6 +8626,26 @@ function obSteps(n){
     ['Your Manager ID','Your squad, rated','One thing to do'][i-1]+'</span></li>').join('')+'</ol>';
 }
 function obSkip(){onboardFinish('skip');openPanel('dashboard');}
+/* The squad rating, as numbers only: your starting eleven against the eleven
+   the model would pick. A function of its own because the iPhone app shows the
+   same rating (scripts/extract-mobile.mjs lifts it from here). */
+function squadRating(b,nf,picks){
+  const mine=((picks&&picks.picks)||[]).filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean)
+    .map(e=>({el:e,p:xP(b,e,nf[e.team])}));
+  const myXP=mine.reduce((s,x)=>s+x.p,0);
+  const model=bestXI(scoutScored(b,nf));
+  const modelXP=model?model.total:0;
+  const modelIds=new Set(model?model.xi.map(s=>s.el.id):[]);
+  const overlap=mine.filter(x=>modelIds.has(x.el.id)).length;
+  /* Weakest position: where your average player trails the model's average
+     player by the most expected points. */
+  const avg=rows=>{const o={};[1,2,3,4].forEach(t=>{const r=rows.filter(x=>x.el.element_type===t);o[t]=r.length?r.reduce((s,x)=>s+x.p,0)/r.length:null;});return o;};
+  const mineAvg=avg(mine),modelAvg=avg(model?model.xi:[]);
+  let weakest=null,gap=0;
+  [1,2,3,4].forEach(t=>{if(mineAvg[t]==null||modelAvg[t]==null)return;const d=modelAvg[t]-mineAvg[t];if(d>gap){gap=d;weakest=t;}});
+  const share=modelXP>0?Math.round(100*myXP/modelXP):null;
+  return {mine,myXP,modelXP,overlap,weakest,gap,share};
+}
 async function hydrateOnboard(host){
   const mid=getMid();
   const step=!mid?1:(ONBOARD_STEP===3?3:2);
@@ -8677,19 +8697,7 @@ async function hydrateOnboard(host){
   const nf=buildNextFix(b,fixtures);
   const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
   const squad=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
-  const mine=xiEls.map(e=>({el:e,p:xP(b,e,nf[e.team])}));
-  const myXP=mine.reduce((s,x)=>s+x.p,0);
-  const model=bestXI(scoutScored(b,nf));
-  const modelXP=model?model.total:0;
-  const modelIds=new Set(model?model.xi.map(s=>s.el.id):[]);
-  const overlap=mine.filter(x=>modelIds.has(x.el.id)).length;
-  /* Weakest position: where your average player trails the model's average
-     player by the most expected points. */
-  const avg=rows=>{const o={};[1,2,3,4].forEach(t=>{const r=rows.filter(x=>x.el.element_type===t);o[t]=r.length?r.reduce((s,x)=>s+x.p,0)/r.length:null;});return o;};
-  const mineAvg=avg(mine),modelAvg=avg(model?model.xi:[]);
-  let weakest=null,gap=0;
-  [1,2,3,4].forEach(t=>{if(mineAvg[t]==null||modelAvg[t]==null)return;const d=modelAvg[t]-mineAvg[t];if(d>gap){gap=d;weakest=t;}});
-  const share=modelXP>0?Math.round(100*myXP/modelXP):null;
+  const {myXP,modelXP,overlap,weakest,gap,share}=squadRating(b,nf,picks);
   const gwLabel='GW'+(b.upcoming?b.upcoming.id:b.cur.id);
   window._rating={gw:b.upcoming?b.upcoming.id:b.cur.id,myXP,modelXP,overlap,weakest:weakest?POS_NAMES[weakest]:null,share,
     manager:(picks.entry_history&&picks.entry_history.entry)||mid};
