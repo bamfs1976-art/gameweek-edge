@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Gameweek Edge",
+    "slug": "gameweek-edge",
+    "scheme": "gameweekedge",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "web"],
+    "ios": {
+      "bundleIdentifier": "com.gameweekedge.app",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "web": { "output": "single" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", {
+        "image": "./assets/mark.png",
+        "imageWidth": 120,
+        "backgroundColor": "#f4f6f8",
+        "dark": { "image": "./assets/mark.png", "backgroundColor": "#0a0c0f" }
+      }]
+    ]
+  }
+}
