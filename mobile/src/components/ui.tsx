@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ApiErrorKind } from '../data/api';
 import { useData } from '../data/store';
+import { when } from '../lib';
 import { useTheme, type Theme } from '../theme';
 
 const variants = {
@@ -32,7 +33,6 @@ export function Button({ label, onPress, kind = 'primary', disabled, busy }: { l
   );
 }
 
-const savedTime = (ms: number) => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Every tab: title, pull to refresh, and an honest note when the data is old. */
 export function Screen({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
@@ -48,7 +48,7 @@ export function Screen({ title, subtitle, children }: { title: string; subtitle?
         </View>
         {saved ? (
           <View accessibilityRole="alert" style={[styles.note, { borderColor: t.amber }]}>
-            <Text variant="small">Could not update. Showing data saved {savedTime(saved)}. Pull down to try again.</Text>
+            <Text variant="small">Could not update. Showing data saved {when(saved)}. Pull down to try again.</Text>
           </View>
         ) : null}
         {children}

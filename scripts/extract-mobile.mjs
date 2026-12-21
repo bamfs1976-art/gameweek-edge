@@ -22,12 +22,22 @@ export const MOBILE_FNS = [
   'teamShort', 'fixtureOver', 'fixtureToCome', 'gwAnchor', 'plsimDiff', 'fplScoring', 'euroIndex',
   'buildNextFix', 'xP', 'scoutScored', 'squadRating',
   'captainEligible', 'captainBand', 'captainModel', 'captainConfidence',
+  'buildHorizon', 'fixtureXP', 'horizonXP', 'bestTransfer', 'transferFrame',
+  'sellingPrice', 'purchasePrices', 'saleSquad',
+  'fplPriceMove', 'priceLocked', 'priceSource', 'priceChangeProb', 'priceStatus',
 ];
+const MOBILE_CONSTS = ['MIN_TR_GAIN'];
 
 function grabFn(html, name) {
   const at = html.indexOf('function ' + name + '(');
   if (at < 0) throw new Error('mobile function not found in index.html: ' + name);
   return sliceBalanced(html, at);
+}
+
+function grabLine(html, name) {
+  const at = html.indexOf('const ' + name + '=');
+  if (at < 0) throw new Error('mobile constant not found in index.html: ' + name);
+  return html.slice(at, html.indexOf('\n', at));
 }
 
 export function buildMobileEngine(html) {
@@ -38,7 +48,19 @@ ${buildEngine(html)}
 var GEEngine = window.GEEngine;
 module.exports = (function () {
   var ${engineNames.map((n) => `${n} = GEEngine.${n}`).join(',\n    ')};
+${MOBILE_CONSTS.map((n) => '  ' + grabLine(html, n)).join('\n')}
 ${MOBILE_FNS.map((n) => '  ' + grabFn(html, n).replace(/\n/g, '\n  ')).join('\n')}
+
+  /* bestTransfer sorts by horizonXP, asking for the same player hundreds of
+     times. Remembering each answer per horizon keeps the phone responsive.
+     Same function, same numbers. */
+  var horizonOnce = horizonXP, seen = new WeakMap();
+  horizonXP = function (b, el, hz) {
+    var m = seen.get(hz);
+    if (!m) seen.set(hz, m = new Map());
+    if (!m.has(el)) m.set(el, horizonOnce(b, el, hz));
+    return m.get(el);
+  };
 
   /* The index every model function reads. Mirrors buildIdx in index.html,
      feed by feed; dev/parity-mobile.mjs fails if the two stop agreeing.

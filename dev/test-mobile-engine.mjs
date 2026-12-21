@@ -26,7 +26,7 @@ const b = M.makeIndex(boot, fixtures, null);
 const nf = M.buildNextFix(b, fixtures);
 
 test('every function it calls is in the bundle', () => {
-  const missing = unresolvedReferences(code).filter((x) => x !== 'module');
+  const missing = unresolvedReferences(code).filter((x) => !['module', 'WeakMap'].includes(x));
   assert.deepEqual(missing, []);
   MOBILE_FNS.forEach((f) => assert.equal(typeof M[f], 'function', f));
 });

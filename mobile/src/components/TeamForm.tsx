@@ -19,6 +19,7 @@ export function TeamForm() {
     if (bad === 'notfound') say(`FPL has no team with the ID ${id}. Check the number and try again.`);
     else if (bad === 'offline') say('No connection. Check your signal or Wi-Fi, then try again.');
     else if (bad) say('FPL is not answering at the moment. Try again in a few minutes.');
+    else router.navigate('/squad');
   };
   return (
     <Card>

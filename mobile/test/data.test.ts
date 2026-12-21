@@ -89,11 +89,29 @@ test('no connection: saved data is shown with its own time', async () => {
 });
 
 test('picks: published squad, not published yet, and no connection are three answers', async () => {
-  const { index } = await loadModel(deps(feeds));
-  const path = `fpl/entry/9/event/${index.cur.id}/picks`;
-  assert.equal((await loadPicks(deps({ [path]: json('picks') }), '9', index))?.picks.picks.length, 15);
-  assert.equal(await loadPicks(deps({ [path]: fail('notfound') }), '9', index), null);
-  await assert.rejects(loadPicks(deps({ [path]: fail('offline') }), '9', index), { kind: 'offline' });
+  const m = await loadModel(deps(feeds)), path = `fpl/entry/9/event/${m.index.cur.id}/picks`;
+  const squad = await loadPicks(deps({ [path]: json('picks') }), '9', m);
+  assert.equal(squad?.picks.picks.length, 15);
+  assert.equal(squad?.pricesKnown, false, 'no transfer history: selling prices are assumed and flagged');
+  assert.equal(await loadPicks(deps({ [path]: fail('notfound') }), '9', m), null);
+  await assert.rejects(loadPicks(deps({ [path]: fail('offline') }), '9', m), { kind: 'offline' });
+});
+
+test('recent matches sharpen the squad, and their absence is harmless', async () => {
+  const m = await loadModel(deps(feeds)), p = json('picks'), id = p.picks[0].element;
+  const path = `fpl/entry/9/event/${m.index.cur.id}/picks`;
+  await loadPicks(deps({ [path]: p, [`fpl/element-summary/${id}`]: { history: [{ round: 1, starts: 1, minutes: 90 }] } }), '9', m);
+  assert.equal(m.index.els[id]._recent?.lastStart, 1);
+  assert.equal(m.index.els[p.picks[1].element]._recent, undefined);
+});
+
+test('after a Free Hit, planning uses the squad that comes back', async () => {
+  const m = await loadModel(deps(feeds)), p = json('picks');
+  m.index.cur = { ...m.index.cur, id: 7 }; m.gameweek = 8;
+  const routes = { 'fpl/entry/9/event/7/picks': { ...p, active_chip: 'freehit' }, 'fpl/entry/9/event/6/picks': p };
+  assert.equal((await loadPicks(deps(routes), '9', m))?.gameweek, 6);
+  m.gameweek = 7; /* still being played: the Free Hit squad is the real one */
+  assert.equal((await loadPicks(deps(routes), '9', m))?.gameweek, 7);
 });
 
 test('finding a team returns its name, or says it does not exist', async () => {

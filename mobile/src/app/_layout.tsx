@@ -8,7 +8,7 @@ import { useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-/* Home, Transfers and Live join here as each one is built. */
+/* Live joins here when it is built. */
 function Tabs() {
   const t = useTheme(), { ready } = useData();
   /* Hide the splash after the first load, or after two seconds on a slow signal. */
@@ -20,8 +20,16 @@ function Tabs() {
   return (
     <NativeTabs tintColor={t.green}>
       <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf="house" />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="squad">
         <NativeTabs.Trigger.Icon sf="person.3" />
         <NativeTabs.Trigger.Label>Squad</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="transfers">
+        <NativeTabs.Trigger.Icon sf="arrow.left.arrow.right" />
+        <NativeTabs.Trigger.Label>Transfers</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="captain">
         <NativeTabs.Trigger.Icon sf="star" />

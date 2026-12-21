@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import engine from '../engine';
+import { advise, type Advice } from './advice';
 import { ApiError, createApi, type ApiErrorKind } from './api';
 import { findTeam, loadModel, loadPicks, type Deps, type Model, type Team, type TeamPicks } from './load';
 
@@ -15,6 +16,8 @@ interface Data {
   model: Model | null; team: Team | null;
   /** null: FPL has not published a squad for this team yet. undefined: not loaded. */
   squad: TeamPicks | null | undefined;
+  /** The week's calls, worked out once and shared by every tab. */
+  advice: Advice | null;
   error: ApiErrorKind | null;
   refresh: () => Promise<void>;
   linkTeam: (id: string) => Promise<ApiErrorKind | null>;
@@ -44,7 +47,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try {
       const m = await loadModel(deps, force);
       const t = teamRef.current;
-      const s = t ? await loadPicks(deps, t.id, m.index, force) : undefined;
+      const s = t ? await loadPicks(deps, t.id, m, force) : undefined;
       if (current()) { setModel(m); setSquad(s); setError(null); }
     } catch (e) { if (current()) setError(kindOf(e)); }
   }, []);
@@ -83,7 +86,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.removeItem(TEAM_KEY).catch(() => {});
   }, []);
 
-  const value = useMemo(() => ({ ready, refreshing, model, team, squad, error, refresh, linkTeam, forgetTeam }),
-    [ready, refreshing, model, team, squad, error, refresh, linkTeam, forgetTeam]);
+  const advice = useMemo(() => (model ? advise(engine, model, squad) : null), [model, squad]);
+  const value = useMemo(() => ({ ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam }),
+    [ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
