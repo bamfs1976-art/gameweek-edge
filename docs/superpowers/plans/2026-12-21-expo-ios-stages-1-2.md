@@ -30,40 +30,40 @@
 **Files:** modify `index.html` (`hydrateOnboard`); test `dev/test-mobile-engine.mjs`; modify root `package.json` test chain.
 **Produces:** `squadRating(b,nf,picks)` returning `{mine,myXP,modelXP,overlap,weakest,gap,share}`; `weakest` is a position number or null.
 
-- [ ] Test: rating of the model's own best eleven is `share===100`, `overlap===11`, `weakest===null`; empty picks gives `myXP===0`
-- [ ] Run, expect "engine function not found"
-- [ ] Move the maths out of `hydrateOnboard` unchanged and call it there
-- [ ] Root suite passes; commit
+- [x] Test: rating of the model's own best eleven is `share===100`, `overlap===11`, `weakest===null`; empty picks gives `myXP===0`
+- [x] Run, expect "engine function not found"
+- [x] Move the maths out of `hydrateOnboard` unchanged and call it there
+- [x] Root suite passes; commit
 
 ### Task 2: model bundle for the app
 
 **Files:** create `scripts/extract-mobile.mjs`; modify `scripts/extract-engine.mjs` (`buildEngine(html, extra)`); test `dev/test-mobile-engine.mjs`.
 **Produces:** `buildMobileEngine(html): string`, a CommonJS module exporting the engine plus `makeIndex(boot, fixtures, extras)`, where `extras` is `{coreInsights, euro, elo, odds}`, each nullable. CLI writes `mobile/src/engine/generated.js`.
 
-- [ ] Test: no unresolved references; `buildEngine(html)` output is byte-identical to before; index builds with all extras null
-- [ ] Test: captain picks from mock data are midfielders or forwards, sorted by predicted points
-- [ ] Implement; commit
+- [x] Test: no unresolved references; `buildEngine(html)` output is byte-identical to before; index builds with all extras null
+- [x] Test: captain picks from mock data are midfielders or forwards, sorted by predicted points
+- [x] Implement; commit
 
 ### Task 3: parity with the real page
 
 **Files:** create `dev/parity-mobile.mjs` (needs Chrome, so run by hand and before release, not in `npm test`).
 
-- [ ] Load the real `index.html` against `dev/mock_fpl.py`, read every player's predicted points, captain model and squad rating from the page
-- [ ] Build the same from the app bundle with the same feeds; fail on any difference
-- [ ] Prove it fails when one coefficient is changed; commit
+- [x] Load the real `index.html` against `dev/mock_fpl.py`, read every player's predicted points, captain model and squad rating from the page
+- [x] Build the same from the app bundle with the same feeds; fail on any difference
+- [x] Prove it fails when one coefficient is changed; commit
 
 ### Task 4: app skeleton and data
 
 **Files:** create `mobile/` config, `src/data/{api,cache,team-id,load}.ts`, `src/theme.ts`, tests in `mobile/test/`.
 **Produces:** `parseTeamId(text): string|null`; `ApiError` with `kind: 'notfound'|'offline'|'server'`; `loadCached(key, ttl, fetcher, store, now): {value, savedAt, stale}`; `loadModel()`; `loadPicks(teamId, model)`.
 
-- [ ] Tests for review focus 1, 2, 4 and 5
-- [ ] Implement; type check; commit
+- [x] Tests for review focus 1, 2, 4 and 5
+- [x] Implement; type check; commit
 
 ### Task 5: Squad and Captain tabs
 
 **Files:** create `mobile/src/app/{_layout,index,captain}.tsx`, `mobile/src/components/*`.
 
-- [ ] Squad: team ID entry with skip, rating, pitch, bench, change team, refresh
-- [ ] Captain: three picks with fixture, predicted points, confidence in words, range; league-wide without a team
-- [ ] Type check, iOS bundle export, screens looked at in light and dark at phone width and large text; commit
+- [x] Squad: team ID entry with skip, rating, pitch, bench, change team, refresh
+- [x] Captain: three picks with fixture, predicted points, confidence in words, range; league-wide without a team
+- [x] Type check, iOS bundle export, screens looked at in light and dark at phone width and large text; commit
