@@ -1,6 +1,6 @@
 # Gameweek Edge for iPhone: version 1 design
 
-Status: draft, awaiting Anthony's approval. Two decisions are open (see the end).
+Status: approved by Anthony on 21 December 2026, with sign-in left out of version 1.
 
 ## Purpose
 
@@ -23,7 +23,7 @@ A free iPhone app, built in Expo, to win new Gameweek Edge users. It does five w
 
 ## Not in version 1
 
-Pro, payments, any link to the paid website plan, AI Scout, EFL, rivals, planners, widgets, Android, iPad layout, club crests, player photos, analytics.
+Sign-in, Pro, payments, any link to the paid website plan, AI Scout, EFL, rivals, planners, widgets, Android, iPad layout, club crests, player photos, analytics.
 
 The app would be a failure if it showed different numbers from the website, or if it slowed work on the website.
 
@@ -75,7 +75,7 @@ Stages 1 to 4 touch nothing live. Stage 5 changes the live database and alert jo
 - An iPhone for testing
 - The final press of "Submit for review"
 
-## Open decisions
+## Decisions
 
-1. **Sign-in.** The agreed outline had optional sign-in with in-app account deletion. Recommendation: leave sign-in out of version 1. Every version 1 feature works from a team ID stored on the phone. The login is also shared with Anthony's other apps, so deleting it from this app would remove access to those too.
-2. **FPL data permission.** Recommendation: read the FPL terms and ask the Premier League for permission while stages 1 to 4 proceed, before paying Apple for membership.
+1. **Sign-in: left out (agreed).** The first outline had optional sign-in with in-app account deletion. It is left out of version 1. Every version 1 feature works from a team ID stored on the phone. The login is also shared with Anthony's other apps, so deleting it from this app would remove access to those too.
+2. **FPL data permission: still open.** Recommendation: read the FPL terms and ask the Premier League for permission while stages 1 to 4 proceed, before paying Apple for membership.
