@@ -35,13 +35,13 @@ export function Button({ label, onPress, kind = 'primary', disabled, busy }: { l
 
 
 /** Every tab: title, pull to refresh, and an honest note when the data is old. */
-export function Screen({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function Screen({ title, subtitle, onRefresh, refreshing, children }: { title: string; subtitle?: string; onRefresh?: () => void; refreshing?: boolean; children: ReactNode }) {
   const t = useTheme(), d = useData();
   const saved = d.model && (d.model.stale || d.squad?.stale || d.error) ? Math.min(d.model.savedAt, d.squad?.stale ? d.squad.savedAt : Infinity) : null;
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
-        refreshControl={<RefreshControl refreshing={d.refreshing} onRefresh={d.refresh} tintColor={t.text2} />}>
+        refreshControl={<RefreshControl refreshing={refreshing ?? d.refreshing} onRefresh={onRefresh ?? d.refresh} tintColor={t.text2} />}>
         <View style={{ gap: 2 }}>
           <Text variant="title" accessibilityRole="header">{title}</Text>
           {subtitle ? <Text color="text2">{subtitle}</Text> : null}

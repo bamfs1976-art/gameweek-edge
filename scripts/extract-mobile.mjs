@@ -25,6 +25,8 @@ export const MOBILE_FNS = [
   'buildHorizon', 'fixtureXP', 'horizonXP', 'bestTransfer', 'transferFrame',
   'sellingPrice', 'purchasePrices', 'saleSquad',
   'fplPriceMove', 'priceLocked', 'priceSource', 'priceChangeProb', 'priceStatus',
+  'statsById', 'teamGwFixtures', 'playerGwDone', 'applyAutoSubs', 'projectAutoSubs', 'provBonusPts', 'bonusForFixture',
+  'liveSquadTotal', 'liveSquad', 'normInv', 'estLiveRank', 'fieldGwEstimate',
 ];
 const MOBILE_CONSTS = ['MIN_TR_GAIN'];
 

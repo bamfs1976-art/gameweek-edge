@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import engine from '../engine';
 import { advise, type Advice } from './advice';
 import { ApiError, createApi, type ApiErrorKind } from './api';
+import { loadLive, type LiveData } from './live';
 import { findTeam, loadModel, loadPicks, type Deps, type Model, type Team, type TeamPicks } from './load';
 
 const BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'https://gameweekedge.co.uk/api/';
@@ -22,6 +23,8 @@ interface Data {
   refresh: () => Promise<void>;
   linkTeam: (id: string) => Promise<ApiErrorKind | null>;
   forgetTeam: () => Promise<void>;
+  /** A fresh read of the current gameweek. Throws ApiError. */
+  fetchLive: () => Promise<LiveData | null>;
 }
 const Ctx = createContext<Data | null>(null);
 export function useData(): Data {
@@ -86,8 +89,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.removeItem(TEAM_KEY).catch(() => {});
   }, []);
 
+  const teamId = team?.id ?? null;
+  const fetchLive = useCallback(async () => (model ? loadLive(deps, model, teamId) : null), [model, teamId]);
   const advice = useMemo(() => (model ? advise(engine, model, squad) : null), [model, squad]);
-  const value = useMemo(() => ({ ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam }),
-    [ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam]);
+  const value = useMemo(() => ({ ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, fetchLive }),
+    [ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, fetchLive]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -2,7 +2,7 @@
 
 Expo SDK 58 app. Design: `docs/superpowers/specs/2026-12-21-expo-ios-app-design.md`.
 
-**Built:** Home, Squad, Transfers, Captain. **To come:** Live, alerts, settings.
+**Built:** Home, Squad, Transfers, Captain, Live. **To come:** alerts, settings.
 
 ## Run it
 

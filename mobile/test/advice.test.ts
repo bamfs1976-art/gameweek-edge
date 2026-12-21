@@ -10,7 +10,7 @@ const engine: Engine = createRequire(import.meta.url)('../src/engine/generated.j
 const json = (n: string) => JSON.parse(readFileSync(new URL(`../../dev/fixtures/fpl-mock-${n}.json`, import.meta.url), 'utf8'));
 const make = (): Model => {
   const fixtures = json('fixtures'), index = engine.makeIndex(json('bootstrap'), fixtures, null);
-  return { index, next: engine.buildNextFix(index, fixtures), horizon: engine.buildHorizon(index, fixtures, 5), gameweek: index.upcoming?.id ?? null, savedAt: 0, stale: false };
+  return { index, fixtures, next: engine.buildNextFix(index, fixtures), horizon: engine.buildHorizon(index, fixtures, 5), gameweek: index.upcoming?.id ?? null, savedAt: 0, stale: false };
 };
 const squadOf = (m: Model, ids: number[], bank = 0): TeamPicks => ({
   gameweek: 1, savedAt: 0, stale: false, bank, pricesKnown: true, prices: engine.purchasePrices(ids, null, m.index.els, {}),

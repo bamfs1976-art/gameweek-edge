@@ -8,7 +8,6 @@ import { useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-/* Live joins here when it is built. */
 function Tabs() {
   const t = useTheme(), { ready } = useData();
   /* Hide the splash after the first load, or after two seconds on a slow signal. */
@@ -34,6 +33,10 @@ function Tabs() {
       <NativeTabs.Trigger name="captain">
         <NativeTabs.Trigger.Icon sf="star" />
         <NativeTabs.Trigger.Label>Captain</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="live">
+        <NativeTabs.Trigger.Icon sf="dot.radiowaves.left.and.right" />
+        <NativeTabs.Trigger.Label>Live</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );

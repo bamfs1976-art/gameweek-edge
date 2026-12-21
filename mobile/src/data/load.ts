@@ -3,7 +3,7 @@ import { ApiError, type GetJson } from './api.ts';
 import { loadCached, type Store } from './cache.ts';
 
 export interface Deps { get: GetJson; store: Store; engine: Engine; now?: () => number }
-export interface Model { index: ModelIndex; next: NextFixtures; horizon: Horizon; gameweek: number | null; savedAt: number; stale: boolean }
+export interface Model { index: ModelIndex; fixtures: Fixture[]; next: NextFixtures; horizon: Horizon; gameweek: number | null; savedAt: number; stale: boolean }
 export interface Team { id: string; name: string }
 export interface TeamPicks {
   gameweek: number; picks: Picks; savedAt: number; stale: boolean;
@@ -45,7 +45,7 @@ export async function loadModel(d: Deps, force = false): Promise<Model> {
   ]);
   const index = d.engine.makeIndex(boot.value, fixtures.value, { coreInsights, elo, odds, euro });
   return {
-    index, next: d.engine.buildNextFix(index, fixtures.value),
+    index, fixtures: fixtures.value, next: d.engine.buildNextFix(index, fixtures.value),
     horizon: d.engine.buildHorizon(index, fixtures.value, HORIZON), gameweek: index.upcoming?.id ?? null,
     savedAt: Math.min(boot.savedAt, fixtures.savedAt), stale: boot.stale || fixtures.stale,
   };

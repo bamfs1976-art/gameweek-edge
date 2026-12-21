@@ -16,12 +16,13 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createApi } from '../mobile/src/data/api.ts';
 import { advise } from '../mobile/src/data/advice.ts';
+import { liveView, loadLive } from '../mobile/src/data/live.ts';
 import { loadModel, loadPicks } from '../mobile/src/data/load.ts';
 import { buildMobileEngine } from '../scripts/extract-mobile.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8719, BASE = `http://127.0.0.1:${PORT}`, TEAM = 123456;
-const srv = spawn('python3', ['dev/mock_fpl.py'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+const srv = spawn('python3', ['dev/mock_fpl.py'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), CUR_EVENT: process.env.CUR_EVENT || '8', LIVE_CUR: process.env.LIVE_CUR || '1' }, stdio: 'ignore' });
 const get = async (p) => { const r = await fetch(BASE + p); return r.ok ? r.json() : null; };
 let browser;
 try {
@@ -85,5 +86,17 @@ try {
   const top = a.captain.picks[0], words = `${top.el.web_name} (C) ${top.xp.toFixed(1)} xP`;
   assert.ok(shown.includes(words), `the page says "${shown}", the app says "${words}"`);
   console.log(`site and app agree: GW${app.gw}, ${Object.keys(xp).length} players, rating ${app.rating}%, page reads "${shown.trim()}"`);
+  /* The Live tab against the website's Live rank page, read off the screen. */
+  const cards = await page.evaluate(`(async()=>{
+    const host=document.createElement('div');document.body.appendChild(host);
+    await hydrateLiveRank(host);
+    return [...host.querySelector('.g-4').children].map(e=>e.innerText.replace(/\\s+/g,' ').trim());})()`);
+  const card = (label) => cards.find((c) => c.toLowerCase().startsWith(label.toLowerCase())) ?? null;
+  const live = liveView(M, model, await loadLive(deps, model, String(TEAM)), Date.now()).squad;
+  const pts = card('Live GW Points'), rank = card(live.rank?.official ? 'Overall rank' : 'Live rank (est.)');
+  assert.ok(pts && new RegExp(`(^|\\D)${live.points}(\\D|$)`).test(pts.replace(/live gw points/i, '')), `the page says "${pts}", the app says ${live.points}`);
+  assert.ok(rank && rank.includes(live.rank.value.toLocaleString('en-GB')), `the page says "${rank}", the app says ${live.rank.value}`);
+  console.log('page cards:', cards);
+  console.log(`live agrees: ${live.points} points, ${live.playing} playing, ${live.toPlay} to play, rank ${live.rank.value} (${live.rank.official ? 'official' : 'estimate'})`);
   console.log('move:', app.move);
 } finally { if (browser) await browser.close(); srv.kill(); }

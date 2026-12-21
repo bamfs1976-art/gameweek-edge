@@ -9,13 +9,17 @@ export interface Player {
 export type RecentMinutes = Record<string, number>;
 export interface GameweekEvent {
   id: number; name: string; deadline_time: string; finished: boolean; is_current: boolean; is_next: boolean;
+  average_entry_score?: number; most_captained?: number | null;
 }
 export interface Bootstrap {
   events: GameweekEvent[]; teams: { id: number; name: string; short_name: string }[];
   elements: Player[]; element_types: { id: number; singular_name_short: string }[];
   total_players?: number; game_config?: { settings?: { price_change_deadlines?: string[] } };
 }
-export interface Fixture { id: number; event: number | null; team_h: number; team_a: number; kickoff_time: string | null; finished: boolean }
+export interface Fixture { id: number; event: number | null; team_h: number; team_a: number; kickoff_time: string | null; finished: boolean;
+  finished_provisional?: boolean; started?: boolean | null; minutes?: number; team_h_score?: number | null; team_a_score?: number | null;
+  stats?: { identifier: string; h: { element: number; value: number }[]; a: { element: number; value: number }[] }[];
+}
 export interface Extras { coreInsights: unknown; euro: unknown; elo: unknown; odds: unknown }
 export interface ModelIndex {
   els: Record<number, Player>; teams: Record<number, { short_name: string; name: string }>;
@@ -23,8 +27,8 @@ export interface ModelIndex {
 }
 export interface NextFixture { opp: string; home: boolean; event: number; diff: number }
 export type NextFixtures = Record<number, NextFixture | undefined>;
-export interface Pick { element: number; position: number; is_captain: boolean; is_vice_captain: boolean }
-export interface Picks { picks: Pick[]; active_chip?: string | null; entry_history?: { bank?: number } }
+export interface Pick { element: number; position: number; is_captain: boolean; is_vice_captain: boolean; multiplier?: number }
+export interface Picks { picks: Pick[]; active_chip?: string | null; entry_history?: { bank?: number; event_transfers_cost?: number } }
 export interface SquadRating {
   mine: { el: Player; p: number }[]; myXP: number; modelXP: number; overlap: number;
   weakest: Position | null; gap: number; share: number | null;
@@ -37,7 +41,17 @@ export interface TransferFrame { priceDelta: number; bankAfter: number; netXP: n
 export type PriceDirection = 'rise' | 'fall' | 'flat';
 export interface PriceMove { pct: number; dir: PriceDirection; proj: { offset: number; pct: number }[]; lockedUntil: number | null }
 export type PurchasePrices = Record<number, { now: number; sell: number; estimate: boolean }>;
+export interface LiveFeed { elements: { id: number; stats: { total_points: number; minutes: number } }[] }
+export interface LiveSquad {
+  st: Record<number, { total_points: number; minutes: number }>; prov: Record<number, number>; subGain: number;
+  tot: { total: number; raw: number; prov: number; hit: number };
+  P: { picks: Picks; subs: { out: number; in: number }[]; capSwap: { from: number; to: number; pending: boolean } | null };
+}
 export interface Engine {
+  fixtureOver(f: Fixture): boolean;
+  liveSquad(b: ModelIndex, fixtures: Fixture[], picks: Picks, live: LiveFeed): LiveSquad;
+  fieldGwEstimate(els: Player[], ptsOf: (id: number) => number, provOf: (id: number) => number, capId: number | null | undefined, fplAvg?: number): { value: number; source: 'fpl' | 'estimate' };
+  estLiveRank(o: { players: number; prevRank: number; prevTotal: number; fieldMean: number; gwsDone: number; myGw: number; fieldGw: number }): { rank: number; move: number } | null;
   recentMinutes(history: unknown[], window: number): RecentMinutes;
   buildHorizon(b: ModelIndex, fixtures: Fixture[], n: number): Horizon;
   horizonXP(b: ModelIndex, el: Player, hz: Horizon): number;
