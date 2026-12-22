@@ -2505,6 +2505,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
   border-radius:3px;padding:2px 8px;color:var(--text-3);background:var(--surface);margin-left:8px}
 .mxi-toggle:hover{color:var(--text);border-color:var(--border-3)}
 
+/* studio:start */
 /* ── Social Studio: the card builder ── */
 .soc-build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:18px;align-items:start}
 @media(max-width:760px){.soc-build{grid-template-columns:1fr}}
@@ -2621,6 +2622,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .soc-shotrow:last-of-type{margin-bottom:0}
 .soc-shotrow .soc-bar{padding-left:0;padding-right:0;border-top:0}
 
+/* studio:end */
 /* ── Club bonus leaders: who banks the bonus at each club ── */
 .cbl{display:flex;flex-direction:column}
 .cbl-row{display:flex;align-items:center;gap:10px;min-height:38px;
@@ -5666,6 +5668,7 @@ const NAV = [
       {id:'archive', label:'Ten Seasons', icon:'trophy', tier:'free'}
     ]
   },
+  /* studio:start */
   /* Owner-only. Hidden from the nav, the command palette and the More sheet
      for everyone else, and openPanel refuses the deep link — so it
      simply does not exist unless this device has switched it on. */
@@ -5675,16 +5678,12 @@ const NAV = [
       {id:'social', label:'Social Studio', icon:'grid', tier:'owner'}
     ]
   }
+  /* studio:end */
 ];
 
-/* The studio draws share graphics from public data, so nothing in it is
-   private; it is hidden to keep the menu short. A device switches it on by
-   opening the site once with ?studio=1, and off with ?studio=0. */
-try{
-  const m=/[?&]studio=([01])(?:&|$)/.exec(location.search);
-  if(m){if(m[1]==='1')localStorage.setItem('ge-studio','1');else localStorage.removeItem('ge-studio');}
-  window.GE_OWNER=localStorage.getItem('ge-studio')==='1';
-}catch(_){}
+/* The Studio is the owner's own tool. The published site does not contain it:
+   scripts/strip-studio.mjs removes everything between the studio markers.
+   `npm run studio` builds a private copy with it in and sets GE_OWNER. */
 function ownerOnly(o){return !!o&&o.tier==='owner';}
 /* Two independent gates, and the distinction matters. Owner/Pro gating is
    about *who you are* — a Pro panel still exists for a free user, shown
@@ -6252,10 +6251,12 @@ const PANEL_CONTENT = {
     desc:'Ten seasons of Fantasy Premier League, 2016-17 to 2025-26. The all-time records, any two careers side by side, a new player to guess every day, and every season as a table with the whole career behind each player.',
     layout:'standard'
   },
+  /* studio:start */
   social:{
     desc:'Share-ready graphics built from the live model. Squad cards, price ladders and captain picks, ready to post.',
     layout:'standard'
   },
+  /* studio:end */
   myweek:{
     desc:'Your whole gameweek in five decisions. Captain, transfer, chip, watchlist and a fixture to note, under the figures for how the week is actually going. Tap “Explain this” to see the model’s reasons.',
     layout:'standard'
@@ -6559,12 +6560,15 @@ async function hydrateMore(host){
     }).filter(Boolean).join('');
     return rows?'<h2 class="more-group-h">'+esc(g.label)+'</h2><div class="more-grid">'+rows+'</div>':'';
   }).join('');
-  const studio=window.GE_OWNER
+  let studio='';
+  /* studio:start */
+  studio=window.GE_OWNER
     ?'<h2 class="more-group-h">Studio</h2><div class="more-grid">'+
       [['social','Share-ready graphics from the live model']].map(([id,why])=>{
         const p=PANELS[id];return p?moreRow(p.label,why,'openPanel(\''+id+'\')',p.icon,false):'';
       }).join('')+'</div>'
     :'';
+  /* studio:end */
   host.innerHTML=groups+studio;
 }
 function moreRow(label,why,on,icon,locked){
@@ -10128,6 +10132,7 @@ async function drawPitchCard(spec){
   return await new Promise(r=>cv.toBlob(r,'image/png'));
 }
 
+/* studio:start */
 /* ── SOCIAL STUDIO ────────────────────────────────────────────────────
    Share-ready graphics built from the same model that drives the app, so
    the numbers on a posted card are the numbers in the product. Every card
@@ -10298,6 +10303,7 @@ function gwPackWhy(b,now){
       +'AND FPL has confirmed the bonus points, because a graphic posted on provisional '
       +'numbers is one nobody can go back and correct.';
 }
+/* studio:end */
 /* Ownership under which a haul counts as one the field missed. The app
    already has a definition — the differentials lens and the glossary both
    say under 15% — and a second one living here would mean the same word
@@ -10414,6 +10420,7 @@ function gwDefcon(els,liveEls,scoring,limit){
     points:rows.reduce((s,r)=>s+r.pts,0),
     rows:rows.slice(0,Math.max(1,limit||10))};
 }
+/* studio:start */
 
 /* YOUR gameweek, as a card rather than a screenshot.
 
@@ -12304,6 +12311,7 @@ function socPlanCard(plan,specs){
     'Screenshot the Match Centre mid-match and post it there and then. No competitor can make that post, and scheduling it defeats the point.</p></div>';
 }
 
+/* studio:end */
 /* Clipboard, with the old-school fallback for the browsers and permission
    states where the async API is not there. Silence is the worst outcome, so
    every path either toasts success or toasts failure. */
@@ -12324,6 +12332,7 @@ async function socCopyText(text,label){
     return ok;
   }catch(_){toast('Could not copy. Select the text instead.');return false;}
 }
+/* studio:start */
 function socCopy(i,which){
   const S=window._soc;if(!S||!S.specs[i])return;
   const c=socCaption(S.specs[i].id);if(!c)return;
@@ -12878,6 +12887,7 @@ async function hydrateSocial(host){
       box.innerHTML='<div class="soc-fail">This card couldn’t be drawn.<br>The rest of the gallery is unaffected.</div>';}
   });
 }
+/* studio:end */
 
 /* ── GW Debrief: your gameweek reviewed, with next steps ──
    A per-gameweek report card built entirely from data already in the
@@ -23453,6 +23463,7 @@ function congestedGws(events){
    than twice one side: it is not two independent midweeks, it is a squad
    playing three times in eight days with the weekend in the middle. */
 const BB_CONGEST_PENALTY={1:0.25,2:0.60};
+/* studio:start */
 /* Each club's next N GAMEWEEKS on official FDR as a grid, kindest run first.
    The classic pre-season graphic.
 
@@ -23494,6 +23505,7 @@ function clubFdrGrid(b,fixtures,n){
   }).filter(r=>r.n>0).sort((a,c)=>a.mean-c.mean);
   return {gws:gws,rows:rows};
 }
+/* studio:end */
 
 /* Eleven players, at most three per club: four clubs is the fewest that can
    field a legal XI, and so the fewest that make a gameweek playable. */
@@ -30825,7 +30837,9 @@ const WIRED={
   results:hydrateMatchday,
   seasonsim:SM_HUB.hydrate,
   blog:hydrateBlog,
+  /* studio:start */
   social:hydrateSocial,
+  /* studio:end */
   gwreport:hydrateGwreport,
   gwdebrief:hydrateGwdebrief,
   archive:hydrateArchive,

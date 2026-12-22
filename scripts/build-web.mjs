@@ -12,13 +12,17 @@ import { publishRecord } from './efl/publish-record.mjs';
 import { publishRecord as publishFplRecord } from './record/publish-record.mjs';
 import { buildSeo } from './seo/build.mjs';
 import { minifyShell } from './minify-shell.mjs';
+import { stripStudio, enableStudio } from './strip-studio.mjs';
 import { buildToolPages } from './tools/build.mjs';
 import { buildEflClubPages } from './efl/clubpages/build.mjs';
 import { buildBlog } from './blog/build.mjs';
 import { siteLinks, footerLinksHtml } from './site/links.mjs';
 
 const ROOT = process.cwd();
-const OUT = join(ROOT, 'www');
+/* STUDIO=1 (npm run studio) builds the owner's private copy elsewhere, so it
+   can never be what gets published. */
+const STUDIO = process.env.STUDIO === '1';
+const OUT = join(ROOT, STUDIO ? 'www-studio' : 'www');
 const EFL_OUT = join(OUT, 'fantasy-efl');
 
 /* Static web assets to copy verbatim into www/. Add to this list as
@@ -189,7 +193,7 @@ console.log(`✓ SEO → www/sitemap.xml (${seo.urls} urls), www/robots.txt, ${s
     const p = join(OUT, f);
     if (!existsSync(p)) continue;
     const src = await readFile(p, 'utf8');
-    const min = await minifyShell(src);
+    const min = await minifyShell(STUDIO ? enableStudio(src) : stripStudio(src));
     before += Buffer.byteLength(src); after += Buffer.byteLength(min);
     await writeFile(p, min);
   }

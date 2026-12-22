@@ -82,6 +82,22 @@ section('the visit count carries nothing that identifies a reader');
   ok((await handler({ httpMethod: 'GET' })).statusCode === 405, 'reads are refused');
 }
 
+section('the Social Studio is not in the published app');
+{
+  const { stripStudio } = await import('../scripts/strip-studio.mjs');
+  const pub = stripStudio(html);
+  const code = (h) => h.match(/<script>[\s\S]*?<\/script>/g).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const decls = (h) => new Set([...h.matchAll(/^(?:async )?function ([\w$]+)|^(?:const|let) ([\w$]+)/gm)].map((m) => m[1] || m[2]));
+  const kept = decls(pub), gone = [...decls(html)].filter((n) => !kept.has(n));
+  ok(gone.length > 60 && gone.includes('hydrateSocial') && gone.includes('renderSocialCard'), 'its code is removed (' + gone.length + ' pieces)');
+  const words = new Set(code(pub).match(/[\w$]+/g));
+  const dangling = gone.filter((n) => words.has(n));
+  ok(dangling.length === 0, 'and nothing left behind calls it (' + dangling.join() + ')');
+  ok(!/Social Studio|id:'studio'|ge-studio|\.soc-build/.test(pub.replace(/\/\*[\s\S]*?\*\//g, '')), 'no menu entry, panel, switch or styling remains');
+  for (const s of pub.match(/<script>([\s\S]*?)<\/script>/g)) new Function(s.slice(8, -9));
+  ok(true, 'and what ships still parses');
+}
+
 section('older devices are cleaned');
 {
   const store = { 'ge-anon': 'x', 'ge-src': 'x', 'ge-consent': 'yes', 'ge-mid': '123', 'ge-watch': '[1]', 'sb-abc-auth-token': '{}', 'sb-abc-auth-token-code-verifier': 'v', 'ge-ai-scout-17': 't', 'ge-push-scope': '{}' };

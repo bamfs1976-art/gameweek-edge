@@ -160,8 +160,9 @@ The site stores nothing about its readers. There is no sign-in, no hosted AI, no
 push, email or Telegram, no feedback form and no analytics identifier. A Manager ID,
 watchlist, rivals, plans and settings live in the reader's own browser. What remains on the
 server is a bare visit count (`netlify/functions/track.js`) and football data.
-`dev/test-no-accounts.mjs` fails the build if any of it comes back. The share-graphics
-studio is shown on a device by opening the site once with `?studio=1`.
+`dev/test-no-accounts.mjs` fails the build if any of it comes back. The Social
+Studio is not in the published site: `npm run studio` runs it privately on your own
+computer, with live data.
 
 ## Advanced stats (FPL Core Insights — optional)
 

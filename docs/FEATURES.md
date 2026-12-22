@@ -194,7 +194,7 @@ Football
 └── Ten Seasons          (free)  2016-17 to 2025-26: all-time records, career
                                  comparison, and a daily guess-the-player puzzle
 
-Studio  (hidden — open the site once with ?studio=1 to show it on a device)
+Studio  (not in the published site — `npm run studio` runs it privately)
 └── Social Studio        (owner) Share-ready PNG cards from the live model
 ```
 
