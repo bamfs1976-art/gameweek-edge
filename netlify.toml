@@ -211,23 +211,12 @@
   status = 200
   force = true
 
-# Stripe billing.
+# Payments were removed on 22 December 2026. The old pricing page was public,
+# so it goes to the front door instead of an unknown route.
 [[redirects]]
-  from = "/api/checkout"
-  to = "/.netlify/functions/checkout"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/stripe-webhook"
-  to = "/.netlify/functions/stripe-webhook"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/portal"
-  to = "/.netlify/functions/portal"
-  status = 200
+  from = "/pricing"
+  to = "/"
+  status = 301
   force = true
 
 # Web Push.

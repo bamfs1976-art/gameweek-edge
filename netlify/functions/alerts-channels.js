@@ -1,7 +1,7 @@
 /* Gameweek Edge — email and Telegram alerts (Netlify Scheduled Function).
    Hourly. Two kinds of message, to users who switched them on in Alerts:
      - deadline reminders at 24h, 6h and about 1h (free);
-     - your squad's new fitness flags (Pro), from a diff of the FPL
+     - your squad's new fitness flags (free), from a diff of the FPL
        bootstrap against the last run, matched to each linked squad.
    Web push keeps its own sender (push-cron.js); this one only adds the two
    channels push cannot reach, so nothing is sent twice through one channel.
@@ -71,19 +71,12 @@ exports.handler = async () => {
   const { data: rows } = await sb.from('gwedge_alert_channels').select('*').or('email_on.eq.true,telegram_on.eq.true');
   if (!rows || !rows.length) return { statusCode: 200, body: 'no subscribers' };
 
-  /* Squad alerts are Pro: read the tiers once. */
-  let pro = new Set();
-  if (flagged.length) {
-    const ids = rows.filter((r) => r.flags_on && r.manager_id).map((r) => r.user_id);
-    if (ids.length) {
-      const { data: profs } = await sb.from('gwedge_profiles').select('user_id,tier').in('user_id', ids);
-      pro = new Set((profs || []).filter((p) => p.tier === 'pro').map((p) => p.user_id));
-    }
-  }
+  /* Squad alerts: everyone who switched them on and linked a team. */
+  const wantsFlags = new Set(flagged.length ? rows.filter((r) => r.flags_on && r.manager_id).map((r) => r.user_id) : []);
   const cur = (boot.events || []).find((e) => e.is_current) || next;
   const squads = {};
   if (flagged.length && cur) {
-    const mids = [...new Set(rows.filter((r) => pro.has(r.user_id)).map((r) => r.manager_id))].slice(0, 300);
+    const mids = [...new Set(rows.filter((r) => wantsFlags.has(r.user_id)).map((r) => r.manager_id))].slice(0, 300);
     for (const mid of mids) {
       try {
         const r = await fetch('https://fantasy.premierleague.com/api/entry/' + mid + '/event/' + cur.id + '/picks/', { headers: { 'User-Agent': UA, Accept: 'application/json' } });
@@ -108,7 +101,7 @@ exports.handler = async () => {
     if (due && (!r.windows || r.windows[due.key] !== false)) {
       msgs.push(['deadline', { gwName: next.name, window: due, when: A.whenUk(Date.parse(next.deadline_time)) }]);
     }
-    if (flagged.length && pro.has(r.user_id) && squads[r.manager_id]) {
+    if (flagged.length && wantsFlags.has(r.user_id) && squads[r.manager_id]) {
       const mine = flagged.filter((e) => squads[r.manager_id].has(e.id));
       if (mine.length) msgs.push(['flags', { lines: mine.slice(0, 6).map((e) => A.flagLine(e, teams)) }]);
     }

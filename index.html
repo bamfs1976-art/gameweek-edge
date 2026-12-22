@@ -1697,11 +1697,6 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
   color:var(--text-3);margin-bottom:16px}
 .pro-active .badge svg{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
 /* Upgrade modal extras */
-#pro-body{text-align:center;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
-#pro-body h3{font-family:var(--font-display);font-size:1.3rem;margin:12px 0 6px}
-#pro-body .pro-lede{font-size:.84rem;color:var(--text-2);margin:0 0 20px}
-#pro-body .pro-cmp{margin:0 0 12px}
-#pro-body .pro-cmp-row{padding:7px 12px;font-size:12.5px}
 .pro-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px;align-items:stretch}
 .pro-price{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--text);
   background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--r-md);padding:16px 12px 12px;cursor:pointer;text-align:center;transition:border-color .14s,background .14s}
@@ -3253,7 +3248,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .qd-meta{letter-spacing:.02em}
 .mxi-group,.qd-sub-label{letter-spacing:.09em;font-weight:800}
 /* Display type — headings take the brand grotesque. */
-.page-head h1,.modal-card h3,.pro-hero h2,#pro-body h3,.kbd-sheet h3,
+.page-head h1,.modal-card h3,.pro-hero h2,.kbd-sheet h3,
 .brand-name,.tb-name{font-family:var(--font-display)}
 .stat-v,.kpi-value,.pro-price-v,.qd-count{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
@@ -3558,7 +3553,6 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
            into every pre-rendered shell (those are built from this file) and
            they are there whether or not a script runs. -->
       <p class="sb-foot-links sb-foot-ref">
-        <a href="/pricing">Pricing</a>
         <a href="/tools/">FPL tools</a>
         <a href="/glossary">Glossary</a>
         <a href="/fplbasics">FPL basics</a>
@@ -3802,12 +3796,6 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
     </div>
     <div class="modal-hint" id="fb-hint">We attach the panel you were on and your browser version so a bug can be traced. Nothing else: no name, no team, no email unless you type one.</div>
   </div>
-</div>
-
-<!-- Upgrade / Pro modal -->
-<div class="modal" id="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-title">
-  <div class="modal-bg" data-pro-close></div>
-  <div class="modal-card" id="pro-body"></div>
 </div>
 
 <!-- Account modal -->
@@ -4313,8 +4301,7 @@ function renderConsentBar(){
    A 'no' on the bar is an objection and stops these too. Everything richer
    (the anon id, per-panel events, a persisted channel tag) still waits for
    a yes, exactly as before. */
-const COUNT_ONLY={app_open:1,team_linked:1,onboard_done:1,sign_up:1,upgrade_modal_shown:1,
-  checkout_started:1,checkout_success:1,taster_used:1};
+const COUNT_ONLY={app_open:1,team_linked:1,onboard_done:1,sign_up:1};
 function countOnly(event){
   try{
     const body={event:String(event),count_only:true};
@@ -5579,162 +5566,22 @@ function linkBox(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PRO TIER & PAYWALL
-   A `tier` of free or pro. Free users see a value preview on Pro
-   panels; Pro users get the live tools. Payment is wired in Phase M4
-   (Stripe on web, Apple/Google IAP in the app) — for now an honest
-   in-app preview unlock lets the tier be experienced end to end.
+   EVERYTHING IS FREE (decided 22 December 2026, for this season)
+   There is no paid tier, no price and no checkout. isPro() answers yes for
+   everyone, so every gate in the app stands open. The `tier:'paid'` flags
+   stay on the panels because simple mode uses them to keep its shortlist
+   short, and so a later season can see where the line used to be. The
+   checkout, portal and webhook functions were deleted, not hidden: git
+   history has them. The AI scout still needs a sign-in, and the server caps
+   it per person and per day (netlify/functions/ai.js).
    ═══════════════════════════════════════════════════════════ */
-const PRICE={monthly:'£3.99',season:'£24.99'};
-const PRO_BENEFITS=[
-  ['spark','Scout AI','Ask the Scout about your squad. Transfer, captaincy and chip calls, reasoned from the model.'],
-  ['users','Rival intelligence','Scout rivals, effective ownership and the top template. Your edge in every mini-league.'],
-  ['question','Simulators & depth','What-If and season simulators, plus set-piece order and rotation risk on every player.']
-];
-/* What Pro adds, said as what the manager gets. One list, read by the
-   upgrade sheet and the pricing page, so the two cannot drift apart. */
-const PRO_ADDS=[
-  ['Scout AI.','Reasoned answers about your squad.'],
-  ['Rival Scout.','How to overtake the manager above you.'],
-  ['Ownership.','Which popular players threaten your rank.'],
-  ['Simulators.','Test a transfer before you commit.'],
-  ['Live rank threats.','Danger players and auto-subs, live.'],
-  ['Start chance.','Who is likely to play this week.']
-];
-const PRO_PROOF='Every model prediction is graded in public, gameweek by gameweek. '+
-  '<a href="/record/" target="_blank" rel="noopener">See the record</a>.';
-/* How many months of the monthly price the season pass undercuts. Worked
-   out from PRICE, so the claim moves with the prices and cannot go stale. */
-function proSeasonMonths(){
-  const n=v=>parseFloat(String(v).replace(/[^0-9.]/g,''));
-  const m=n(PRICE.monthly),se=n(PRICE.season);
-  return (m>0&&se>0)?Math.floor(se/m)+1:0;
-}
-/* The two ways to pay. The season pass leads: it is the filled button and
-   carries the saving. Monthly is the quieter second choice. Each is plainly
-   a button with a verb on it; the old pair read as two price labels. */
-function proPricesHtml(){
-  const k=proSeasonMonths();
-  return '<div class="pro-prices">'+
-    '<button type="button" class="pro-price pro-price-main" onclick="startCheckout(\'season\')">'+
-      '<span class="pro-price-tag">Best value</span>'+
-      '<span class="pro-price-v">'+PRICE.season+'</span><span class="pro-price-l">season pass</span>'+
-      '<span class="pro-price-n">One payment, no renewal.'+(k?' Costs less than '+k+' months of monthly.':'')+'</span>'+
-      '<span class="pro-price-go">Get season pass</span></button>'+
-    '<button type="button" class="pro-price" onclick="startCheckout(\'monthly\')">'+
-      '<span class="pro-price-v">'+PRICE.monthly+'</span><span class="pro-price-l">per month</span>'+
-      '<span class="pro-price-n">Pay as you go. Cancel anytime.</span>'+
-      '<span class="pro-price-go">Go monthly</span></button>'+
-  '</div>';
-}
+function isPro(){return true;}
 function getTier(){try{return localStorage.getItem('ge-tier')==='pro'?'pro':'free';}catch(_){return 'free';}}
-function isPro(){return getTier()==='pro';}
-function setTier(t){const v=t==='pro'?'pro':'free';try{localStorage.setItem('ge-tier',v);}catch(_){}reflectTier();cloudProfile({tier:v});}
+function setTier(t){const v=t==='pro'?'pro':'free';try{localStorage.setItem('ge-tier',v);}catch(_){}reflectTier();}
 function reflectTier(){document.documentElement.classList.toggle('is-pro',isPro());if(MEM._idx)ovrApply(MEM._idx);}
-
-/* The value preview shown to free users on a Pro panel. */
-function proPreview(panel,content){
-  const benefits=PRO_BENEFITS.map(b=>
-    '<div class="pro-benefit">'+svg(ICON[b[0]])+'<div><b>'+b[1]+'</b><p>'+b[2]+'</p></div></div>').join('');
-  return '<div class="pro-hero">'+
-    '<span class="pro-chip">'+svg(ICON.lock,'width="12" height="12"')+' Pro</span>'+
-    '<h2>'+esc(panel.label)+'</h2>'+
-    '<p class="pro-lead">'+esc(content.desc)+'</p>'+
-    '<div class="pro-benefits">'+benefits+'</div>'+
-    '<button class="btn btn-primary" onclick="openUpgrade()">Unlock Pro: from '+PRICE.monthly+'/mo</button>'+
-    '<p class="pro-foot">Pro unlocks every paid tool, across all your devices.</p>'+
-  '</div>';
-}
-
-function openUpgrade(){
-  const pro=isPro();
-  if(!pro)track('upgrade_modal_shown');
-  const benefits=PRO_BENEFITS.map(b=>
-    '<div class="pro-benefit">'+svg(ICON[b[0]])+'<div><b>'+b[1]+'</b><p>'+b[2]+'</p></div></div>').join('');
-  /* Free users see exactly what Pro adds, each line written as the outcome
-     it buys rather than the tool's name. */
-  const compare='<div class="pro-cmp"><div class="pro-cmp-row pro-cmp-head"><span>Pro adds</span><span>Free</span><span>Pro</span></div>'+
-    PRO_ADDS.map(f=>'<div class="pro-cmp-row"><span><b>'+f[0]+'</b> '+f[1]+'</span><span class="x" aria-label="Not included">–</span><span class="y" aria-label="Included">✓</span></div>').join('')+
-    '</div>';
-  document.getElementById('pro-body').innerHTML=
-    '<button type="button" class="pro-x" data-pro-close aria-label="Close">'+'<span aria-hidden="true" style="font-size:22px;line-height:1">\u00d7</span>'+'</button>'+
-    '<span class="pro-chip">'+svg(ICON.star,'width="12" height="12"')+' Pro</span>'+
-    '<h3 id="pro-title">'+(pro?'You’re on Pro':'Unlock Pro')+'</h3>'+
-    (pro
-      ? '<div class="pro-benefits">'+benefits+'</div>'+
-        '<div class="modal-row"><button class="btn btn-ghost" onclick="manageOrCancel()">Manage / cancel</button></div>'
-      /* The two buttons come first, so the way to buy is on screen without a
-         scroll on a phone; what Pro adds sits directly beneath them. */
-      : '<p class="pro-lede">Everything in Free stays free. Pro adds the tools for climbing your mini-league.</p>'+
-        proPricesHtml()+
-        '<div class="modal-err" id="pro-err" role="alert"></div>'+
-        compare+
-        '<p class="modal-hint pro-proof">'+PRO_PROOF+'</p>'+
-        '<p class="modal-hint">Secure card payment via Stripe. '+(SESSION?'':'You’ll be asked to sign in first. ')+
-          '<a href="/pricing" onclick="closeUpgrade();openPanel(\'pricing\');return false">Compare the plans in full</a>.</p>');
-  document.getElementById('pro-modal').classList.add('show');focusModal('pro-modal');
-}
-async function manageOrCancel(){
-  if(!SESSION){closeUpgrade();openAccount();return;}
-  try{
-    const r=await fetch(apiBase()+'/api/portal',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({userId:SESSION.user.id})});
-    if(r.ok){const data=await r.json();if(data.url){location.href=data.url;return;}}
-  }catch(_){}
-  /* No Stripe customer (e.g. a preview unlock) or portal unavailable —
-     just switch Pro off locally. */
-  setProPreview(false);
-}
-/* Start a Stripe Checkout. Falls back to an on-device preview unlock only
-   if billing isn't configured yet on the server. */
-async function startCheckout(plan){
-  /* The upgrade sheet and the pricing page each carry a message line; use
-     whichever one the reader is looking at. */
-  const sheet=document.getElementById('pro-modal');
-  const err=document.getElementById(sheet&&sheet.classList.contains('show')?'pro-err':'prc-err')||document.getElementById('pro-err');
-  if(!SESSION){closeUpgrade();openAccount();return;}
-  track('checkout_started',{plan});
-  if(err)err.textContent='Opening secure checkout…';
-  try{
-    const r=await fetch(apiBase()+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({plan,userId:SESSION.user.id,email:SESSION.user.email})});
-    if(r.status===503){checkoutFallback();return;}
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const data=await r.json();
-    if(data.url){location.href=data.url;return;}
-    throw new Error('no url');
-  }catch(e){if(err)err.textContent='Could not open checkout. Please try again.';}
-}
-function checkoutFallback(){
-  document.getElementById('pro-body').innerHTML=
-    '<span class="pro-chip">'+svg(ICON.star,'width="12" height="12"')+' Gameweek Edge Pro</span>'+
-    '<h3>Card billing not switched on yet</h3>'+
-    '<p class="modal-hint" style="margin:0 0 16px">Stripe isn’t configured on the server yet. You can preview the Pro panels on <b>this device only</b> in the meantime. A device preview, not a subscription: it does not unlock the server-side AI scout, which needs a verified Pro account.</p>'+
-    '<button class="btn btn-primary" style="width:100%;justify-content:center" onclick="setProPreview(true)">Preview Pro on this device</button>'+
-    '<div class="modal-row"><button class="btn btn-ghost" data-pro-close>Close</button></div>';
-}
-/* After returning from Stripe, pull the freshly-set tier from the cloud.
-   The webhook may lag a moment, so retry until the session is ready and
-   Pro shows up. */
-async function refreshTierFromCloud(tries){
-  tries=tries||0;
-  if(sb&&uid()){
-    try{const {data}=await sb.from('gwedge_profiles').select('tier').eq('user_id',uid()).maybeSingle();
-      if(data&&data.tier==='pro'){try{localStorage.setItem('ge-tier','pro');}catch(_){}
-        reflectTier();buildNav();syncNav();renderPage(currentPanel);return;}
-    }catch(_){}
-  }
-  if(tries<5)setTimeout(()=>refreshTierFromCloud(tries+1),2500);
-}
-function closeUpgrade(){document.getElementById('pro-modal').classList.remove('show');}
-function setProPreview(on){
-  setTier(on?'pro':'free');
-  closeUpgrade();
-  buildNav();syncNav();
-  renderPage(currentPanel);
-  window.GENative&&(on?GENative.hapticSuccess():GENative.hapticSelection());
-  toast(on?'Pro preview on: this device only (server AI stays locked)':'Switched to Free');
-}
+/* Nothing is locked, so nothing should call this. It stays as a safe landing
+   for any gate still written around isPro(). */
+function openUpgrade(){openAccount();}
 
 /* ═══════════════════════════════════════════════════════════
    ACCOUNTS (Supabase)
@@ -5968,7 +5815,7 @@ async function syncOnLogin(){
     if(addR.length)await sb.from('gwedge_rivals').upsert(addR.map(r=>({user_id:id,rival_manager_id:Number(r)})));
     saveRivals(unionR);
     /* A Pro manager's own team news: merged, newest note per player wins. */
-    if(getTier()==='pro')await ovrSyncLogin();
+    await ovrSyncLogin();
     /* Note: alert preferences persist server-side via the push
        subscription (gwedge_push_subs.prefs, through syncPushPrefs), so
        there is no separate alert-rules sync here. */
@@ -6139,7 +5986,7 @@ function openAccount(){
       '<span class="pro-chip">'+svg(ICON.team,'width="12" height="12"')+(window.GE_OWNER?' Owner':' Account')+'</span>'+
       '<h3 id="acct-title">'+(window.GE_OWNER?'Owner: full access':'You’re signed in')+'</h3>'+
       '<p style="text-align:center;color:var(--text-2);font-size:.86rem;margin-bottom:6px">'+esc(SESSION.user.email||'')+'</p>'+
-      '<p class="modal-hint" style="text-align:center;margin:0 0 16px">'+(window.GE_OWNER?'Every Pro feature is unlocked on this account, on every device you sign in on.':'Your Manager ID, tier, watchlist and rivals sync across every device you sign in on.')+'</p>'+
+      '<p class="modal-hint" style="text-align:center;margin:0 0 16px">'+(window.GE_OWNER?'The owner tools are unlocked on this account, on every device you sign in on.':'Your Manager ID, watchlist and rivals sync across every device you sign in on.')+'</p>'+
       modeSwitchHtml()+consentSwitchHtml()+
       '<button class="btn btn-primary" style="width:100%;justify-content:center" id="acct-signout">Sign out</button>'+
       '<div class="modal-row"><button class="btn btn-ghost" data-acct-close>Close</button></div>';
@@ -6149,7 +5996,7 @@ function openAccount(){
     body.innerHTML=
       '<span class="pro-chip">'+svg(ICON.team,'width="12" height="12"')+' Account</span>'+
       '<h3 id="acct-title">Sign in to sync</h3>'+
-      '<p class="modal-hint" style="margin:0 0 14px">Create an account to carry your team, watchlist and Pro status across devices. It’s optional. The app works without it.</p>'+
+      '<p class="modal-hint" style="margin:0 0 14px">Create an account to carry your team and watchlist across devices, and to use the AI scout. It’s optional. The app works without it.</p>'+
       (STORAGE_OK?'':'<div role="alert" style="background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.4);color:var(--amber);border-radius:4px;padding:8px 10px;font-size:.8rem;line-height:1.35;margin:0 0 12px">This browser won’t remember your sign-in. You’re in Private Browsing or storage is blocked. Open <b>gameweekedge.co.uk</b> in a normal tab, or add it to your Home Screen, to stay signed in.</div>')+
       '<input class="modal-in" id="acct-email" aria-label="Email" type="email" inputmode="email" autocomplete="email" placeholder="Email" style="margin-bottom:10px">'+
       '<input class="modal-in" id="acct-pass" aria-label="Password" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)">'+
@@ -6297,7 +6144,7 @@ function toast(msg){
 /* Move focus into a just-opened dialog for keyboard/screen-reader users. */
 function focusModal(id){
   const m=document.getElementById(id);if(!m)return;
-  setTimeout(()=>{const f=m.querySelector('input:not([disabled]),button:not([data-mid-close]):not([data-pro-close]):not([data-acct-close])');if(f)f.focus();},60);
+  setTimeout(()=>{const f=m.querySelector('input:not([disabled]),button:not([data-mid-close]):not([data-acct-close])');if(f)f.focus();},60);
 }
 /* ── NAVIGATION MODEL — 7 areas: six free, one paid ("The Edge") ──
    Every Pro tool lives under a single, obviously-paid "The Edge" area so
@@ -6537,9 +6384,6 @@ PANELS.design={id:'design',label:'Design System',icon:'grid',tier:'free',areaId:
 PANELS.leaders={id:'leaders',label:'Leaderboards',icon:'grid',tier:'free',areaId:'players',areaLabel:'Players'};
 const AREA_TAB_OF={leaders:'heatmap'};
 PANELS.glossary={id:'glossary',label:'Glossary',icon:'question',tier:'free',areaId:'home',areaLabel:'Home'};
-/* Hidden panel: what is free, what The Edge adds and what it costs, at
-   /pricing. Reached from the upgrade sheet, More and the account sheet. */
-PANELS.pricing={id:'pricing',label:'Pricing',icon:'star',tier:'free',areaId:'home',areaLabel:'Home'};
 /* The More index — the fifth nav destination. A real, grouped screen
    (Plan · Research · Account &amp; help) rather than a drawer with a
    different vocabulary; every panel not on the four main tabs lives here. */
@@ -6839,37 +6683,6 @@ function pricingRows(nav,lvViews,lenses,caps){
   const all=[].concat(...groups.map(g=>g.rows));
   return {groups,free:all.filter(r=>!r.paid).length,paid:all.filter(r=>r.paid).length};
 }
-async function hydratePricing(host){
-  const pro=isPro();
-  const T=pricingRows(NAV,typeof LV_VIEWS!=='undefined'?LV_VIEWS:[],typeof PL_LENSES!=='undefined'?PL_LENSES:[],hasCap);
-  track('pricing_view',{pro});
-  const tick='<span class="prc-y" aria-label="Included">✓</span>',dash='<span class="prc-n" aria-label="Not included">–</span>';
-  const table='<div class="prc-tbl" role="table" aria-label="What each plan includes">'+
-    '<div class="prc-row prc-head" role="row"><span role="columnheader">Feature</span><span role="columnheader">Free</span><span role="columnheader">Pro</span></div>'+
-    T.groups.map(g=>'<div class="prc-grp" role="row"><span role="cell">'+esc(g.label)+'</span></div>'+
-      g.rows.map(r=>'<div class="prc-row'+(r.paid?' prc-paid':'')+'" role="row"><span role="cell">'+esc(r.name)+'</span>'+
-        '<span role="cell">'+(r.paid?dash:tick)+'</span><span role="cell">'+tick+'</span></div>').join('')).join('')+
-    '</div>';
-  const cta=pro
-    ? '<div class="prc-on">'+svg(ICON.star,'width="14" height="14"')+' You are on Pro. Thank you.'+
-      ' <button type="button" class="btn btn-ghost btn-sm" onclick="manageOrCancel()">Manage or cancel</button></div>'
-    : proPricesHtml()+'<div class="modal-err" id="prc-err" role="alert"></div>'+
-      '<p class="dl-sub prc-proof" style="margin:6px 0 0">'+PRO_PROOF+' Secure card payment through Stripe. '+(SESSION?'':'You will be asked to sign in first.')+'</p>';
-  host.innerHTML=
-    '<div class="card mb-20 prc-hero">'+
-      '<h2 class="prc-h">Core features always free</h2>'+
-      '<p class="dl-sub" style="margin:0 0 14px">'+T.free+' of the '+(T.free+T.paid)+' features below cost nothing, with no account needed: your squad, transfers, captaincy, chips, live points, fixtures and the full players table. Pro adds '+T.paid+' more for managers who want to climb their mini-league.</p>'+
-      '<div class="prc-plans">'+
-        '<div class="prc-plan"><div class="prc-name">Free</div><div class="prc-price">£0</div><div class="dl-sub">Free, for good. No account needed.</div></div>'+
-        '<div class="prc-plan prc-edge"><div class="prc-name">'+svg(ICON.star,'width="12" height="12"')+' Pro</div>'+
-          '<div class="prc-price">'+PRICE.season+'<span> a season</span></div>'+
-          '<div class="dl-sub">or '+PRICE.monthly+' a month</div>'+
-          '<ul class="prc-adds">'+PRO_ADDS.map(f=>'<li><b>'+f[0]+'</b> '+f[1]+'</li>').join('')+'</ul></div>'+
-      '</div>'+cta+
-    '</div>'+
-    '<div class="card mb-20"><div class="card-title">What each plan includes</div>'+table+'</div>'+
-    '<div class="dl-sub">Prices in pounds. The season pass is one payment and does not renew. Monthly renews until you cancel, and you can cancel from your account at any time.</div>';
-}
 async function hydrateGlossary(host){
   const rows=Object.keys(GLOSSARY).map(k=>'<div class="dl-row" style="display:block;padding:11px 0">'+
     '<div class="dl-nm mono" style="text-transform:none;color:var(--green-bright)">'+esc(k)+'</div>'+
@@ -6897,7 +6710,7 @@ const FPL_BASICS=[
 const FAQ=[
   {"q": "Is this the official Fantasy Premier League app?", "a": "No. Gameweek Edge is an independent companion that uses the official FPL data to give you deeper analysis. It isn't affiliated with, endorsed by, or connected to the Premier League or the official Fantasy Premier League game."},
   {"q": "How is this different from the official app or a live-rank site?", "a": "The official app is where you set your team, but it has no predicted points and no AI scout. Live-rank sites are great for your in-play rank and effective ownership, but they're ad-supported, desktop-first and stop at the numbers. Gameweek Edge gives you the live rank and EO, from the official data, ad-free and built for your phone. Then adds predicted points and an AI scout that tells you what to actually do next."},
-  {"q": "Do I need to pay?", "a": "No: the Free tier has everything you need to run your own team. Pro unlocks the AI scout, rival intelligence and the simulators. It costs £3.99 a month, renewing until you cancel, or £24.99 for a season pass with no renewal."},
+  {"q": "Do I need to pay?", "a": "No. Every feature is free this season, with no payment details asked for. The AI scout needs a free account and has a daily limit."},
   {"q": "Which devices does it work on?", "a": "Any modern browser, on iPhone and Android. Add it to your home screen for a full-screen, app-like experience that works offline and can send you alerts."},
   {"q": "Is my data safe?", "a": "Yes. Linking a team needs only your public FPL Manager ID. If you create an account we also store your email address. The privacy policy lists everything we keep. Your account, watchlist and preferences are protected with row-level security, and we never sell your data or show ads."},
   {"q": "How accurate is the AI?", "a": "The numbers, predicted points, optimal teams, probabilities, come from our own transparent models built on the official data. The AI explains the picks and is instructed to use only that data, so it won't invent stats."}
@@ -7037,10 +6850,10 @@ async function buildRightRail(){
 const PANEL_CONTENT = {
   more:{desc:'Everything beyond the four main tabs, planning tools, research, account and help, in one grouped index.',layout:'standard'},
   glossary:{desc:'Plain-English definitions of every term the app uses.',layout:'standard'},
-  pricing:{desc:'What is free, what Pro adds, and what it costs. Core features stay free.',layout:'standard'},
+
   fplbasics:{desc:'How Fantasy Premier League works. The whole game in two minutes.',layout:'standard'},
   archive:{
-    desc:'Ten seasons of Fantasy Premier League, 2016-17 to 2025-26. The all-time records, any two careers side by side, a new player to guess every day, and for Pro readers every season as a table with the whole career behind each player.',
+    desc:'Ten seasons of Fantasy Premier League, 2016-17 to 2025-26. The all-time records, any two careers side by side, a new player to guess every day, and every season as a table with the whole career behind each player.',
     layout:'standard'
   },
   social:{
@@ -7338,7 +7151,6 @@ const MORE_GROUPS=[
     ['__account','Sign in, sync and manage your plan'],
     ['accountability','The model, graded in public'],
     ['glossary','Every term, in plain English'],
-    ['pricing','What is free, and what Pro adds'],
     ['fplbasics','New to FPL? The game in two minutes'],
     ['__feedback','Tell the person who builds this what broke']]}
 ];
@@ -7863,7 +7675,7 @@ function syncNav(){
    and a link to them opens the recipient's, not the sender's. */
 const LINKABLE_PANELS=new Set(['allplayers','scoutboard','compare','heatmap','leaders','teamxg','gwreport','price','archive','setpiece','rotation','news',
   'fixtures','results','titlerace','dossier','archive','seasonsim','eo','draft','gwdebrief','gw-actions',
-  'blog','accountability','glossary','fplbasics','pricing']);
+  'blog','accountability','glossary','fplbasics']);
 function pageLinkable(panelId){return LINKABLE_PANELS.has(panelId);}
 function copyViewLink(){
   track('copy_link',{panel:currentPanel});
@@ -8094,9 +7906,6 @@ function renderPage(panelId){
        the one), after which the next question opens the upgrade sheet. */
     if(panelId==='scout')body+='<div id="ask-taster" style="margin-top:16px">'+askCardHtml()+'</div>';
   } else {
-    if(isPaid){
-      body+='<div class="pro-active"><span class="badge badge-green">'+svg(ICON.star,'width="11" height="11"')+' Pro</span> Unlocked</div>';
-    }
     if(WIRED[panelId]){
       body+='<div id="ge-data" class="ge-host">'+skel(5)+'</div>';
     } else {
@@ -10091,13 +9900,13 @@ async function hydrateGwhistory(host){
       '<p class="dl-sub" style="margin-bottom:10px">Did the transfers pay off? For each move we total the points the incoming player has scored since, versus the one sold, assuming both were held.</p>'+
       '<div id="tr-report" style="margin-top:4px">'+skel(3)+'</div></div>'+
     chipsSec+
-    proWrap('chips','<div class="card mb-20"><div class="card-title">Chip effectiveness <span class="badge badge-amber">Pro</span></div>'+
+    proWrap('chips','<div class="card mb-20"><div class="card-title">Chip effectiveness</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">What each chip actually added, against that gameweek’s average score. FPL does not publish the field’s average chip return, so the gameweek average is the benchmark.</p>'+
       '<div id="chip-report">'+skel(2)+'</div></div>','Pro reads what each chip really added.')+
-    proWrap('decisions','<div class="card mb-20"><div class="card-title">Decision timeline <span class="badge badge-amber">Pro</span></div>'+
+    proWrap('decisions','<div class="card mb-20"><div class="card-title">Decision timeline</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">The three decisions that cost the most: an armband, a transfer or a bench call, ranked by the points they left behind.</p>'+
       '<div id="dec-report">'+skel(3)+'</div></div>','Pro names the three calls that cost the most.')+
-    proWrap('narrative','<div class="card mb-20"><div class="card-title">Season narrative <span class="badge badge-amber">Pro</span></div>'+
+    proWrap('narrative','<div class="card mb-20"><div class="card-title">Season narrative</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">A short written read of the season, reasoned only over the figures on this page. It never invents a number.</p>'+
       '<div id="ai-season"><button class="btn btn-primary btn-sm" onclick="genSeasonNarrative()">Write the season narrative</button></div></div>','Pro writes the season up from these figures.');
   /* The deeper analyses fan out per-gameweek requests, so they run after the
@@ -10253,7 +10062,7 @@ async function hydrateRankOdds(b,hist){
         (firstOfficial?'From GW'+firstOfficial+' the lines are the official standings, saved after each gameweek settles. ':'')+
         (firstOfficial===weeks[0]?'':(firstOfficial?'Earlier lines':'The lines')+' are rebuilt from a 495-manager sample'+(RKO_BT&&RKO_BT.matched?' that matched the official lines exactly at GW'+RKO_BT.matched:'')+'.')+'</p>';
     const sec=reportSection('rankoddsweekly');
-    weekly='<div style="margin-top:14px"><div class="card-title" style="font-size:var(--fs-sm,13px)">'+esc(sec?sec.label:'Week by week')+(sec&&sec.tier==='paid'?' <span class="badge badge-amber">Pro</span>':'')+'</div>'+
+    weekly='<div style="margin-top:14px"><div class="card-title" style="font-size:var(--fs-sm,13px)">'+esc(sec?sec.label:'Week by week')+'</div>'+
       (sec&&sec.tier==='paid'&&!isPro()?proLockWrap(table,null,'Pro shows how your odds moved, week by week.'):table)+'</div>';
   }
   host.innerHTML=title+
@@ -26036,9 +25845,8 @@ async function runAI(task,contextFn,boxId,opts){
     if(r.status===401){box.innerHTML=aiSignInBox();return;}
     if(r.status===403||r.status===429){
       const msg=await aiErrText(r);
-      box.innerHTML=stateBox('lock',r.status===403?'Pro unlocks the AI scout':'Daily AI limit reached',
-        msg||'AI features are part of Gameweek Edge Pro.',
-        r.status===403?'<button class="btn btn-primary btn-sm" onclick="openUpgrade()">See Pro</button>':'');
+      box.innerHTML=stateBox('lock','Daily AI limit reached',
+        msg||'The AI scout has answered all it can today. The model tools all still work.');
       return;}
     if(!r.ok)throw new Error('HTTP '+r.status);
     const text=((await r.json()).text||'').trim();
@@ -26311,7 +26119,7 @@ async function sendAsk(text){
     const token=aiToken();
     if(!token){                                      /* signed out: Ask GwE first, then the local engine */
       if(!(await grounded())){
-        ASK_MSGS.push({role:'assistant',content:'_The reply above comes from the free on-device model. Log in and your first answer from the AI scout is free._',local:true});}
+        ASK_MSGS.push({role:'assistant',content:'_The reply above comes from the free on-device model. Sign in, free, to ask the AI scout instead._',local:true});}
     }else{
     track('ai_call',{task:'ask'});
     const r=await fetch(apiBase()+'/api/ai',{method:'POST',
@@ -26321,15 +26129,10 @@ async function sendAsk(text){
     else if(r.status===403||r.status===429){
       const msg=await aiErrText(r);await grounded();
       if(msg)ASK_MSGS.push({role:'assistant',content:'_'+msg+'_',local:true});
-      /* The free AI answer is spent: show what The Edge adds, once a session. */
-      if(r.status===403&&!window.__GE_UPSOLD){window.__GE_UPSOLD=1;try{openUpgrade();}catch(_){}}
     }
     else if(!r.ok)throw new Error('HTTP '+r.status);
     else{const data=await r.json();ASK_MSGS.push({role:'assistant',content:data.text||'(no answer)'});window.GENative&&GENative.hapticLight();
-      if(data.taster){
-        track('taster_used');
-        ASK_MSGS.push({role:'assistant',content:'_That was your free answer from the AI scout. Pro answers every question this way, from '+PRICE.monthly+' a month. The on-device model stays free._'});
-      }}
+      }
     }
   }catch(e){
     if(context)await grounded();                              /* network hiccup: still answer locally */
@@ -26345,7 +26148,7 @@ async function sendAsk(text){
 function askCardHtml(){
   const chips=['Who should I captain this week?','Suggest one transfer for my team','Best differential under 10% owned?','Best value picks right now?','Is my defence strong enough?','Who has the kindest fixtures?'];
   return '<div class="card"><div class="card-title">'+svg(ICON.chat,'width="15" height="15"')+' Ask the Scout</div>'+
-      '<p class="dl-sub" style="margin-bottom:10px">Ask anything about '+(getMid()?'your team, ':'')+'captaincy, transfers, differentials, value or fixtures. Answered straight from our projection model, free. '+(getMid()?'':'<b>Link your team</b> for personalised advice. ')+(isPro()?'':'Log in and your first answer from the AI scout is free.')+'</p>'+
+      '<p class="dl-sub" style="margin-bottom:10px">Ask anything about '+(getMid()?'your team, ':'')+'captaincy, transfers, differentials, value or fixtures. Answered straight from our projection model, free. '+(getMid()?'':'<b>Link your team</b> for personalised advice. ')+(isPro()?'':'Sign in, free, to ask the AI scout instead.')+'</p>'+
       '<div class="ask-thread" id="ask-thread" role="log" aria-live="polite"></div>'+
       '<div class="ask-suggest">'+chips.map(q=>'<button class="ask-chip" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'+
       '<div class="ask-input"><input id="ask-text" placeholder="Ask the scout…" autocomplete="off" aria-label="Ask the scout a question">'+
@@ -27902,7 +27705,7 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
     const cands=b.elements.filter(e=>e.status==='a').map(e=>({id:e.id,name:e.web_name,team:e.team,pos:e.element_type,xp:xP(b,e,nf[e.team])||0}));
     const diffs=lgDifferentials(eo,myAll,cands,8);
     const overlap=lgOverlap(myXI,built.filter(d=>d.entry!==meId).map(d=>({entry:d.entry,name:d.name,xi:d.xi.map(p=>p.id)})));
-    const proBadge=' <span class="badge badge-amber">Pro</span>';
+    const proBadge='';
     const diffCard='<div class="card mb-20"><div class="card-title">Differentials to target'+proBadge+'</div>'+
       '<p class="dl-sub" style="margin-bottom:8px">Players a quarter of this league or fewer own, that you do not, ranked by next-gameweek projection.</p>'+
       (diffs.length?'<div class="dl">'+diffs.map(d=>'<div class="dl-row"><span class="dl-grow"><span class="tr-cell"><span class="dl-nm">'+esc(d.name)+'</span>'+
@@ -29152,7 +28955,7 @@ async function hydrateTitleRace(host){
       '<p class="dl-sub" style="margin-bottom:12px">Title, top-four and relegation probabilities from the fitted team-strength model. Backtested within 0.007 RPS of Pinnacle closing odds. Updated '+esc(snap.date||st.updated||'')+'.</p>'+
       hero+
       '<div class="pl-scroll"><table class="ptable"><thead><tr><th class="num">#</th><th>Club</th><th class="num">Title %</th><th class="num">Top 4 %</th><th class="num">Rel %</th><th>Trend</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<p class="dl-sub" style="margin-top:10px">Full European breakdown, the 20×20 finish grid, pinned-result scenarios and next-5/10/20 projections live in the <b>Season Simulator</b> (Pro), and free at <a href="https://plsimulation.netlify.app" style="color:var(--green-bright)">plsimulation.netlify.app</a>.</p>'+
+      '<p class="dl-sub" style="margin-top:10px">Full European breakdown, the 20×20 finish grid, pinned-result scenarios and next-5/10/20 projections live in the <b>Season Simulator</b>, and free at <a href="https://plsimulation.netlify.app" style="color:var(--green-bright)">plsimulation.netlify.app</a>.</p>'+
     '</div>';
 }
 
@@ -29745,7 +29548,7 @@ const MC_VIEWS=[
   {id:'results',label:'Results',live:true,fn:'hydrateResults',
    desc:'Every match of the gameweek. Scorers, cards, saves, defensive contributions and the bonus race, with your players flagged and the model’s pre-match view graded against what happened.'},
   {id:'forecasts',label:'Forecasts',fn:'hydrateMatchForecast',
-   desc:'Model win/draw/loss and expected goals for every fixture of a matchday. Pro adds BTTS, over/under 2.5 and the most likely scorelines.'},
+   desc:'Model win/draw/loss and expected goals for every fixture of a matchday. Includes BTTS, over/under 2.5 and the most likely scorelines.'},
   {id:'lineups',label:'Line-ups',fn:'hydrateLineups',
    desc:'A data-driven estimate of each club’s likely starting XI from starts, minutes and availability. An estimate from the numbers. Not team news.'}
 ];
@@ -32416,7 +32219,6 @@ const WIRED={
   accountability:hydrateModelHub,
   dashboard:hydrateDashboard,
   glossary:hydrateGlossary,
-  pricing:hydratePricing,
   fplbasics:hydrateFplBasics,
   methodology:hydrateMethodology,
   design:hydrateDesign,
@@ -32466,8 +32268,7 @@ function standardLayout(panel,content){
   return ''+
     '<div class="card mb-20">'+
       '<div class="card-title">'+panel.label+
-        ' <span class="badge '+(panel.tier==='paid'?'badge-amber':'badge-green')+'">'+
-        (panel.tier==='paid'?'Pro':'Free')+'</span></div>'+
+        '</div>'+
       '<div class="ph-bars">'+
         '<div class="ph-bar"></div><div class="ph-bar w90"></div>'+
         '<div class="ph-bar w80"></div><div class="ph-bar w65"></div>'+
@@ -33434,8 +33235,6 @@ function init(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-mid-close]'),
     el=>el.addEventListener('click',closeMidModal));
 
-  /* Pro upgrade modal. */
-  document.addEventListener('click',e=>{if(e.target.closest('[data-pro-close]'))closeUpgrade();});
 
   /* Player detail modal. */
   document.addEventListener('click',e=>{if(e.target.closest('[data-player-close]'))closePlayer();});
@@ -33456,12 +33255,7 @@ function init(){
   /* The app restores scroll itself (see restoreScroll): the browser's own
      attempt fires before the panel has painted and lands at the top. */
   try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(_){}
-  /* Returning from Stripe checkout: pull the new tier and tidy the URL. */
   const q0=urlQuery(location.search);
-  if(q0.upgrade==='success'){
-    track('checkout_success');
-    refreshTierFromCloud(0);
-  }
   /* Deep links, in priority order: ?panel= (push notifications), the legacy
      #hash (old bookmarks and shares — normalised to the path), then the
      real path (/squad, /players …). openPanel writes the canonical URL.
@@ -33524,7 +33318,7 @@ function init(){
      fire from inside a text field too — the manager-id modal is a form, and
      Escape has always closed it. Hence `ignore:()=>false` rather than
      kbdIgnore. */
-  kbdBind({Escape:()=>{closeSidebar();closeMidModal();closeUpgrade();closeAccount();closePlayer();closeXpDrawer();closeLpDrawer();closeTbMenu();}},
+  kbdBind({Escape:()=>{closeSidebar();closeMidModal();closeAccount();closePlayer();closeXpDrawer();closeLpDrawer();closeTbMenu();}},
     {ignore:()=>false});
   /* Any one-shot menu row closes the menu after its own handler runs. */
   document.getElementById('tb-menu').addEventListener('click',e=>{

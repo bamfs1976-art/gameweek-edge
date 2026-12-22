@@ -54,25 +54,24 @@ ul{padding-left:20px;margin:8px 0}
       mini-leagues). This comes from the official FPL API and is public to anyone who
       knows the ID. Your Manager ID is stored on your device.</li>
       <li><b>Optional account data.</b> If you create an account (email + password via
-      Supabase), we store your email, your linked Manager ID, your tier (free/Pro), your
-      watchlist and your rivals list so they sync across devices. Pro members who record
-      their own team news on a player (out, or lost his place) also have those notes
-      stored, so they follow them to every device; they are never shared or used for
+      Supabase), we store your email, your linked Manager ID, your
+      watchlist and your rivals list so they sync across devices. If you record your
+      own team news on a player (out, or lost his place) those notes are stored too, so
+      they follow you to every device; they are never shared or used for
       anyone else's projections. If you switch on email or Telegram alerts, we store
       those settings and, for Telegram, the chat ID the bot receives when you link it;
       reminders are emailed to your account address through our email provider
       (Resend), and every email has a one-click unsubscribe. Rows are protected by
       row-level security: each user can only read and write their own data.</li>
-      <li><b>Billing.</b> Payments are handled entirely by Stripe. We never see or store
-      your card details. We store your Stripe customer and subscription references, your
-      plan status and a log of billing events so we can switch Pro on and off.</li>
+      <li><b>Billing.</b> None. Every feature is free this season, so we take no payments
+      and hold no payment details.</li>
       <li><b>Push notifications.</b> If you enable alerts, we store the push subscription
       your browser issues (an endpoint plus keys) and your alert preferences so we can
       send the notifications you asked for. Disable push at any time from the Alerts
       panel or your browser settings.</li>
       <li><b>A bare tally of visits.</b> So we know whether anyone is using the app at
       all, our own server keeps a count of a few events: page opened, team linked, account
-      created, upgrade sheet shown, checkout started. Each count is the event name, the
+      created. Each count is the event name, the
       channel tag in the link you arrived by (for example "x" or "bluesky"), and whether
       the device looked like a phone, a computer or a crawler. <b>Nothing is stored on
       your device and nothing stored on it is read</b>, there is no identifier, and one
@@ -80,7 +79,7 @@ ul{padding-left:20px;margin:8px 0}
       analytics bar or switch Usage analytics off in Account &amp; settings: the tally
       stops for that device.</li>
       <li><b>First-party analytics, only if you say yes.</b> We count anonymous product
-      events (for example "app opened", "panel viewed", "checkout started") on our own
+      events (for example "app opened", "panel viewed") on our own
       server to understand what to improve. <b>No identifier is stored and no
       per-visitor events are recorded until you allow it.</b> We ask once, on a bar at
       the bottom of the app after your first look around. You can change your mind at any

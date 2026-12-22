@@ -24,7 +24,7 @@ async function handle(update, sb, say) {
     const { data } = await sb.from('gwedge_alert_channels').select('user_id').eq('link_code', m[1]).limit(2);
     if (!data || data.length !== 1) { await say(chatId, 'That code did not match an account. Open Alerts in Gameweek Edge and tap Link Telegram again.'); return 'no match'; }
     await sb.from('gwedge_alert_channels').update({ telegram_chat_id: chatId, telegram_on: true, link_code: null, updated_at: new Date().toISOString() }).eq('user_id', data[0].user_id);
-    await say(chatId, 'Linked. You will get deadline reminders here, and your squad\'s fitness news if you are on Pro. Send /stop at any time.');
+    await say(chatId, 'Linked. You will get deadline reminders here, and your squad\'s fitness news if you switch it on. Send /stop at any time.');
     return 'linked';
   }
   if (/^\/stop\b/.test(text)) {

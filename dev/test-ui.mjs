@@ -2753,8 +2753,7 @@ section('the analytics bar: nothing that identifies a reader leaves before a cho
 
      Every context here is fresh, so localStorage starts empty and the page
      is meeting the reader for the first time. */
-  const COUNT_ONLY = ['app_open','team_linked','onboard_done','sign_up','upgrade_modal_shown',
-    'checkout_started','checkout_success','taster_used'];
+  const COUNT_ONLY = ['app_open','team_linked','onboard_done','sign_up'];
   const body = (route) => { try { return route.request().postDataJSON() || {}; } catch (_) { return { unreadable: true }; } };
   const bare = (e) => e.count_only === true && !('anon_id' in e) && !('props' in e) && COUNT_ONLY.includes(e.event);
   const leaveFirstRun = async (page) => {
@@ -3271,13 +3270,7 @@ section('two reports: one about you, one about the gameweek');
      'the season review renders INSIDE it — the two panels are one destination now');
   ok(mr.titles.some((t) => /Your season/i.test(t)), 'under its own heading');
 
-  /* THE PAID GUARANTEE, as the product now draws it. Phase 3.3 opened the
-     season core (points by gameweek, captaincy, transfers) to free and moved
-     the Pro lock onto three depth sections: chip effectiveness, the decision
-     timeline and the season narrative (test-social pins the tiers). Paid
-     sections use the preview pattern, the real section blurred and inert
-     behind one unlock strip, so the guarantee is that each of the three
-     sits inside an inert .pro-blur, and the free core does not. */
+  /* Every feature is free (22 December 2026): nothing sits behind a lock. */
   const free = await rp.evaluate(() => {
     const card = (re) => Array.from(document.querySelectorAll('.card-title')).find((n) => re.test(n.textContent));
     const lockedCard = (re) => { const t = card(re); return !!(t && t.closest('.pro-blur[inert]')); };
@@ -3287,10 +3280,9 @@ section('two reports: one about you, one about the gameweek');
       depthLocked: [/Chip effectiveness/i, /Decision timeline/i, /Season narrative/i].map(lockedCard),
     };
   });
-  ok(free.locked === true, 'a free reader meets the Pro lock in the season review');
+  ok(free.locked === false, 'every feature is free: no lock in the season review');
   ok(free.coreOpen === true, 'the free season core renders in the open');
-  ok(free.depthLocked.every(Boolean),
-    'and each Pro depth section sits blurred and inert behind it (' + free.depthLocked.join(',') + ')');
+  ok(free.depthLocked.every((x) => !x), 'and the depth sections are open');
 
   /* And with Pro, the same section actually produces the report. */
   const pro = await rp.evaluate(async () => {

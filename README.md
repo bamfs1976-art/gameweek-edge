@@ -182,28 +182,9 @@ conceded), which sharpens the keeper projection. It is fully optional and needs
 
 See `docs/FEATURES.md` §5 and `docs/MODELLING.md` (P7) for details.
 
-## Billing (Stripe)
+## No paid tier
 
-Pro is a real paid tier. Free users see a value preview + the upgrade modal; subscribing via **Stripe Checkout** sets their tier server-side.
-
-- `netlify/functions/checkout.js` — creates a Checkout session (monthly subscription or season-pass one-off).
-- `netlify/functions/stripe-webhook.js` — verifies Stripe's signature and sets `gwedge_profiles.tier` using the Supabase **service-role** key (the only place tier is set authoritatively), logging to `gwedge_billing_events`.
-- The client opens Checkout, and on return pulls the new tier from the cloud (with a short retry for webhook lag).
-
-**To switch it on**, set these env vars on the Netlify site (Site configuration → Environment variables):
-
-| Variable | Where to get it |
-|---|---|
-| `STRIPE_SECRET_KEY` | Stripe dashboard → Developers → API keys |
-| `STRIPE_PRICE_MONTHLY` | Stripe → Products → your monthly price ID (`price_…`) |
-| `STRIPE_PRICE_SEASON` | Stripe → Products → your season-pass price ID |
-| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → add endpoint `https://<site>/api/stripe-webhook` → signing secret |
-| `SUPABASE_URL` | `https://knodunjnsxelmpziupwk.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project settings → API → service_role key (**secret**, server-only) |
-
-Until configured, the upgrade modal falls back to the on-device "Preview Pro" unlock. Set the Stripe webhook to send at least `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
-
-> **iOS App Store note:** Stripe web checkout is fine for the **web/PWA**. If you ship the Capacitor app to the App Store, Apple requires **in-app purchase** for digital subscriptions there — that's a separate integration (e.g. RevenueCat) from this Stripe web flow.
+Every feature is free this season. Payments were removed on 22 December 2026: there is no checkout, portal or webhook, and `isPro()` in `index.html` answers yes for everyone. The AI scout needs a sign-in and is capped per person and per day across the site (`DAILY_QUOTA` and `SITE_DAILY_QUOTA` in `netlify/functions/ai.js`). Bringing payments back needs terms, cancellation rights and the UK subscription rules in force from 1 January 2027.
 
 ## Push alerts (Web Push)
 
@@ -265,7 +246,6 @@ the official SDK — its header says why, and when to swap it out.
 | Feature | Variables |
 |---|---|
 | AI (all Claude features) | `ANTHROPIC_API_KEY` |
-| Billing | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_SEASON`, `STRIPE_WEBHOOK_SECRET` |
 | Accounts/billing/push backend | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
 | Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |
 
