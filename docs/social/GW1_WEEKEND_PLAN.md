@@ -1,5 +1,8 @@
 # Gameweek Edge — GW1 weekend plan
 
+> **Withdrawn 22 December 2026.** GWE is free this season: no Pro, no prices. The
+> "Free vs Pro" post and its card are deleted. Do not reuse any Pro wording below.
+
 ### Fri 21 Aug (early evening) → Tue 25 Aug · **X + Bluesky** · picks up where `CONTENT_PACK_16-21_AUG.md` ends
 
 The seventeen-day run-in sold a promise. This weekend the product has to keep

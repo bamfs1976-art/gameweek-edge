@@ -1,5 +1,8 @@
 # Gameweek Edge — the month
 
+> **Withdrawn 22 December 2026.** GWE is free this season: no Pro, no prices. The
+> "Free vs Pro" post and its card are deleted. Do not reuse any Pro wording below.
+
 ### Sun 23 Aug → Sun 20 Sep 2026 · **X + Bluesky**
 
 > **The app now carries this.** Studio → Social Studio opens on a **Posting

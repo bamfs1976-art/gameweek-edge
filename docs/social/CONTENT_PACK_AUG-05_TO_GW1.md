@@ -8,6 +8,9 @@
 
 # Gameweek Edge — content pack
 
+> **Withdrawn 22 December 2026.** GWE is free this season: no Pro, no prices. The
+> "Free vs Pro" post and its card are deleted. Do not reuse any Pro wording below.
+
 ### Wed 5 Aug → GW1 deadline (Fri 21 Aug, early evening) · **X + Bluesky, one pack**
 
 Supersedes the three separate packs (`contentpack20260804`, `contentpackaugtogw1`,

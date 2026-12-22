@@ -182,7 +182,7 @@ try{
      surface). --text-4 marks absence only and is held to the 3:1 UI bar. */
   --text:#e8ecf1;
   --text-2:#aab3be;
-  --text-3:#8d97a3;
+  --text-3:#9ba5b1;
   --text-4:#68727f;
 
   /* Brand: the one green. --on-brand is the ink that sits on it. */
@@ -202,7 +202,7 @@ try{
   --lock:#f5a524;
   --lock-on:#0a0c0f;
   --tab-on:#00d26a;
-  --red:#ff4d4f;
+  --red:#ff6163;
   --red-soft:rgba(255,77,79,.12);
   --blue:#4f92ff;
   --blue-soft:rgba(79,146,255,.12);
@@ -243,7 +243,7 @@ try{
   /* Confidence scale */
   --conf-high:#00d26a; --conf-high-soft:rgba(0,210,106,.14);
   --conf-med:#f5a524;  --conf-med-soft:rgba(245,165,36,.14);
-  --conf-low:#8d97a3;  --conf-low-soft:rgba(141,151,163,.13);
+  --conf-low:#9ba5b1;  --conf-low-soft:rgba(141,151,163,.13);
 
   /* Type scale: 1.125 (major second). --fs-min is the floor; nothing under
      10px survives a phone in daylight and dev/test-tokens.mjs holds the line.
@@ -297,39 +297,39 @@ try{
   --border-2:rgba(12,16,20,.13);
   --border-3:rgba(12,16,20,.22);
   --text:#10171e;
-  --text-2:#586673;
-  --text-3:#626f7d;
+  --text-2:#4a5763;
+  --text-3:#55616e;
   --text-4:#78899a;
   --hero-a:#147e48;
   --hero-b:#0b5c34;
   --hero-ink:#ffffff;
-  --green:#147e48;
-  --green-bright:#0f6d3d;
+  --green:#0f6d3d;
+  --green-bright:#0c5c33;
   --green-soft:rgba(31,157,92,.11);
   --green-glow:rgba(31,157,92,.20);
   --amber:#8f5a12;
   --amber-soft:rgba(185,116,26,.11);
   --lock:#8a5410;
   --lock-on:#ffffff;
-  --tab-on:#0f6d3d;
-  --red:#c93834;
+  --tab-on:#0c5c33;
+  --red:#b02a27;
   --red-soft:rgba(204,61,57,.10);
   --blue:#2e6ac2;
   --blue-soft:rgba(47,109,199,.10);
   --purple:#795ac6;
   --purple-soft:rgba(122,92,199,.10);
-  --accent-cta:#147e48;--accent-cta-ink:#ffffff;
+  --accent-cta:#0f6d3d;--accent-cta-ink:#ffffff;
   --accent-alert:#c23632;
-  --accent-warn:#8a690e;
+  --accent-warn:#785b0b;
   --shadow:0 1px 3px rgba(12,16,20,.07),0 6px 16px rgba(12,16,20,.05);
   --shadow-lg:0 4px 12px rgba(12,16,20,.1),0 16px 40px rgba(12,16,20,.08);
-  --pos-gk:#8a690e;  --pos-gk-soft:rgba(184,146,30,.14);
+  --pos-gk:#785b0b;  --pos-gk-soft:rgba(184,146,30,.14);
   --pos-def:#2e6ac2; --pos-def-soft:rgba(46,106,194,.12);
-  --pos-mid:#147e48; --pos-mid-soft:rgba(20,126,72,.12);
-  --pos-fwd:#c93834; --pos-fwd-soft:rgba(201,56,52,.11);
-  --conf-high:#147e48;   --conf-high-soft:rgba(20,126,72,.12);
-  --conf-med:#8a690e;    --conf-med-soft:rgba(184,146,30,.14);
-  --conf-low:#626f7d;    --conf-low-soft:rgba(98,111,125,.12);
+  --pos-mid:#0f6d3d; --pos-mid-soft:rgba(20,126,72,.12);
+  --pos-fwd:#b02a27; --pos-fwd-soft:rgba(201,56,52,.11);
+  --conf-high:#0f6d3d;   --conf-high-soft:rgba(20,126,72,.12);
+  --conf-med:#785b0b;    --conf-med-soft:rgba(184,146,30,.14);
+  --conf-low:#55616e;    --conf-low-soft:rgba(98,111,125,.12);
   --hot:#0f6d3d;
   --chip:#e7ebef;
   --on-brand:#ffffff;
@@ -685,7 +685,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 /* Two lines per cell: the lens's projection, then the fixture it comes from.
    The opponent is deliberately quieter — it is the context, not the answer. */
 .fdr .fdr-val{display:block;font-size:.86rem;font-weight:800;line-height:1.15}
-.fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;opacity:.72;line-height:1.15;margin-top:1px}
+.fdr .fdr-opp{display:block;font-size:.63rem;font-weight:700;line-height:1.15;margin-top:1px}
 .ptable th.on{color:var(--green)}
 .fdr-star{background:none;border:0;padding:0 4px 0 0;cursor:pointer;color:var(--text-3);font-size:14px;line-height:1;vertical-align:middle;min-width:18px;min-height:24px}
 .fdr-star::before{content:'\2606'}
@@ -698,12 +698,12 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .ld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .ld-grid .card{margin:0}
 .fdr td.fdr-tot{background:var(--surface-3);color:var(--text);min-width:92px}
-.fdr .fdr-unit{font-size:var(--fs-min);font-weight:700;opacity:.6}
+.fdr .fdr-unit{font-size:var(--fs-min);font-weight:700}
 /* The run as bars, one per gameweek: the shape a summed total hides. */
 .fdr .fdr-spark{display:flex;align-items:flex-end;gap:2px;height:16px;margin:3px auto 2px;width:max-content}
 .fdr .fdr-spark i{display:block;width:6px;border-radius:1px}
 .fdr .fdr-spark i.fdr-gap{height:12%;background:var(--surface-2,rgba(255,255,255,.12))}
-.fdr td.fdr-tot .fdr-opp{opacity:.6}
+.fdr td.fdr-tot .fdr-opp{color:var(--text-2)}
 /* Squad rows carry two sticky label columns instead of one, so the second
    needs its own offset — both at left:0 would stack the name on the price. */
 .fdr .tm-px{left:0;width:56px;min-width:56px}
@@ -1010,7 +1010,6 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .sugg-row:hover{background:var(--border-2)}
 /* Inline fixture-difficulty tag (next opponent) */
 .badge.fdrtag{color:#0c1014;padding:0 6px;font-weight:800}
-.fdrtag.fdr-5{color:#fff}
 /* Alert preference toggle row */
 .alert-tog{display:flex;align-items:center;justify-content:space-between;
   padding:11px 2px;border-bottom:1px solid var(--border);font-size:.86rem;font-weight:600}
@@ -1068,8 +1067,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .pd-news{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text);background:var(--surface-3);border-left:3px solid var(--amber);padding:8px 10px;border-radius:var(--r-md);margin-bottom:12px}
 .pd-tick{display:flex;gap:6px;flex-wrap:wrap}
 .pd-fx{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:6px 4px;border-radius:var(--r-md);font-size:.74rem;font-weight:800;color:#16241b}
-.pd-fx b{font-size:var(--fs-min);opacity:.8;font-weight:600;margin-top:1px}
-.pd-fx.fdr-5{color:#fff}
+.pd-fx b{font-size:var(--fs-min);font-weight:600;margin-top:1px}
 .pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pd-stat{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--surface-3);border-radius:var(--r-md)}
 .pd-sl{font-size:.78rem;color:var(--text-2)}.pd-sv{font-weight:700;font-size:.84rem}
@@ -1156,7 +1154,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .lensbtn:hover{color:var(--text)}
 /* Dark ink on the bright fill, not white. White on #00D26A is 2.0:1.
    --on-brand is dark on the dark theme's bright
-   green and white on the light theme's #0f6d3d, which clears AA in both. */
+   green and white on the light theme's dark green, which clears AA in both. */
 .lensbtn.on{background:var(--green-bright);border-color:var(--green-bright);color:var(--on-brand)}
 .lensbtn.lk{color:var(--lock)}
 .lensbtn.lk.on{background:var(--lock);border-color:var(--lock);color:var(--lock-on)}
@@ -1294,7 +1292,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
   border:1px solid var(--border-2);white-space:nowrap;line-height:1.4}
 .pr-chip.rise{color:var(--green-bright);border-color:color-mix(in srgb,var(--green) 50%,transparent);
   background:color-mix(in srgb,var(--green) 12%,transparent)}
-.pr-chip.rise.strong{background:var(--green);border-color:var(--green);color:#06140c}
+.pr-chip.rise.strong{background:var(--green);border-color:var(--green);color:var(--on-brand)}
 .pr-chip.fall{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent);
   background:color-mix(in srgb,var(--red) 10%,transparent)}
 .pr-chip.fall.strong{background:var(--red);border-color:var(--red);color:#fff}
@@ -1364,7 +1362,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
   transition:background .15s,color .15s;
 }
 a.sb-game-btn:hover{color:var(--text);background:var(--border-2)}
-.sb-game-btn.active{background:var(--green);color:#fff}
+.sb-game-btn.active{background:var(--green);color:var(--on-brand)}
 a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset:1px}
 
 /* Gameweek strip */
@@ -1914,7 +1912,6 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .sb-fxc{display:inline-flex;gap:3px}
 .sb-fx{display:inline-flex;align-items:center;justify-content:center;min-width:32px;padding:1px 4px;
   border-radius:3px;font-size:var(--fs-min);font-weight:800;letter-spacing:.02em;color:#0c1014;text-transform:uppercase}
-.sb-fx.fdr-5{color:#fff}
 .sb-fx-none{background:var(--surface-3);color:var(--text-4)}
 /* Points Planner: per-gameweek cell (opponent label above the projected xP). */
 .pp-table th{text-align:center}
@@ -2745,7 +2742,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .vb-hd:hover{background:none;box-shadow:none}
 .vb-pos{flex:0 0 auto;width:30px;font-family:var(--font-mono);font-size:var(--fs-min);
   font-weight:700;color:var(--text-3)}
-.vb-pos.p2{color:#5a96f0}.vb-pos.p3{color:var(--accent-warn)}.vb-pos.p4{color:var(--green)}
+.vb-pos.p2{color:var(--pos-def)}.vb-pos.p3{color:var(--accent-warn)}.vb-pos.p4{color:var(--green)}
 .vb-hd .vb-pos{color:var(--text-3)}
 .vb-nm{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -2823,8 +2820,8 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
    the text tokens; only the marks carry a series colour. */
 .cmp-metrics{display:flex;flex-wrap:wrap;gap:6px}
 .cmp-metrics .tchip.on{border-color:var(--green);color:var(--green)}
-.cmp-metrics .tchip.off{opacity:.55;text-decoration:none}
-.cmp-metrics .tchip.off:hover,.cmp-metrics .tchip.off:focus-visible{opacity:.9}
+.cmp-metrics .tchip.off{opacity:1;color:var(--text-3);text-decoration:none}
+.cmp-metrics .tchip.off:hover,.cmp-metrics .tchip.off:focus-visible{color:var(--text)}
 .cmp-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .cmp-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:0;font-size:.86rem;font-weight:600}
 .cmp-chart{margin-top:8px}
@@ -2866,7 +2863,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .hm-c4{background:var(--hm-4);color:var(--hm-ink-4)}
 .hm-c5{background:var(--hm-5);color:var(--hm-ink-5)}
 .hm-c6{background:var(--hm-6);color:var(--hm-ink-6)}
-.hm-dnp{opacity:.5}
+.hm-dnp{font-style:italic;font-weight:400;text-decoration:underline dotted}
 .hm-table td.hm-sum{background:var(--surface-3);color:var(--text);font-weight:700}
 .hm-table td.hm-sum.on{color:var(--green)}
 .hm-sp td{padding:0;height:auto;min-width:0;background:none}
@@ -3022,7 +3019,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .sb-chip{font-size:var(--fs-min);font-weight:800;letter-spacing:.05em;
   padding:3px 9px;border-radius:var(--r-pill);white-space:nowrap;
   background:var(--surface-2);color:var(--text-2)}
-.sb-chip.is-live{background:var(--green);color:#fff}
+.sb-chip.is-live{background:var(--green);color:var(--on-brand)}
 .sb-chip.is-prov,.sb-chip.is-part{background:var(--amber-soft);color:var(--amber)}
 .sb-chip.is-done{background:var(--surface-3);color:var(--text-3)}
 /* The countdown: one monospaced clock, split into labelled cells so it
@@ -3375,7 +3372,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 /* ── Live pitch (Live · Pitch view) — player-card state during matchday.
    Colours are fixed, not tokens: these cells sit on the green pitch and
    the dark photo tiles, which do not change with the app theme. */
-.lvp .pp.to-play{opacity:.55}
+.lvp .pp.to-play .pp-fig{opacity:.55}
 .lvp .pp.live-now .pp-fig{box-shadow:0 0 0 2px #4ade80,0 3px 8px rgba(0,0,0,.3)}
 .lvp .pp-sub .bn-on{background:#bff0d2;color:#0c5c33;font-weight:800}
 .lvp .pp-sub .bn-prov{background:#f9e9c0;color:#7a5410;font-weight:800}
@@ -8815,7 +8812,7 @@ async function hydrateAccountability(host){
               :'<span class="badge badge-amber" title="Expected-goals columns do not exist for this season. The same model structure was fed realised rates instead. A different, noisier model, shown for shape only and never pooled into a headline.">proxy</span>')+
           '</span>'+
           '<span class="dl-col mono">'+s.appear.model.toFixed(3)+'</span>'+
-          '<span class="dl-col mono" style="opacity:.7">'+s.appear.form.toFixed(3)+'</span>'+
+          '<span class="dl-col mono dl-sub">'+s.appear.form.toFixed(3)+'</span>'+
           '<span class="dl-col">'+(beat?'<span class="badge badge-green">beats form</span>':'<span class="badge badge-red">no</span>')+'</span>'+
         '</div>';
       }).join('');
@@ -14699,7 +14696,7 @@ function fdrBodyHtml(view){
       const split=(!benched&&r.bench)?(benched=true,
         '<tr><td class="tm" colspan="99" style="padding:4px 8px;font-size:10px;letter-spacing:.08em;'+
         'text-transform:uppercase;color:var(--text-3)">Bench</td></tr>'):'';
-      return split+'<tr'+(r.bench?' style="opacity:.62"':'')+'>'+
+      return split+'<tr>'+
         '<td class="tm tm-px mono">'+esc(money(el.now_cost))+'</td>'+
         '<td class="tm tm-nm">'+crest(b,el.team,16)+esc(el.web_name)+cap+'</td>'+
         run.sums+run.cells+'</tr>';
@@ -19203,8 +19200,8 @@ async function hydrateCaptain(host){
       '<div class="statgrid"><div class="stat"><div class="stat-l">xP</div><div class="stat-v">'+p.xp.toFixed(1)+'</div></div>'+
         '<div class="stat"><div class="stat-l">Capt EO</div><div class="stat-v">'+Math.round(p.eo)+'%</div></div>'+
         '<div class="stat"><div class="stat-l">EV vs field</div><div class="stat-v '+evCls+'">'+(p.ev>=0?'+':'')+p.ev.toFixed(1)+'</div></div></div>'+
-      '<div class="dl-sub" style="margin-top:8px">Outcome band (as captain): <b>'+p.band.p10+'</b> · <b>'+p.band.p50+'</b> · <b>'+p.band.p90+'</b> <span style="opacity:.7">P10/P50/P90</span></div>'+
-      (p.haul!=null?'<div class="dl-sub" style="margin-top:4px"><span class="pos">'+Math.round(p.haul*100)+'% haul</span> · <span class="neg">'+Math.round(p.blank*100)+'% blank</span> <span style="opacity:.7">(simulated)</span></div>':'')+
+      '<div class="dl-sub" style="margin-top:8px">Outcome band (as captain): <b>'+p.band.p10+'</b> · <b>'+p.band.p50+'</b> · <b>'+p.band.p90+'</b> <span>P10/P50/P90</span></div>'+
+      (p.haul!=null?'<div class="dl-sub" style="margin-top:4px"><span class="pos">'+Math.round(p.haul*100)+'% haul</span> · <span class="neg">'+Math.round(p.blank*100)+'% blank</span> <span>(simulated)</span></div>':'')+
       /* The same two numbers as they have actually happened, over a career.
          Where the simulation and the record disagree, that gap is the story —
          a model saying 25% haul about a man who has hauled 9% of the time is
@@ -19214,7 +19211,7 @@ async function hydrateCaptain(host){
         return '<div class="dl-sub" style="margin-top:4px">'+
           '<span class="pos">'+Math.round(sh.haulRate*100)+'% haul</span> · '+
           '<span class="neg">'+Math.round(sh.blankRate*100)+'% blank</span> '+
-          '<span style="opacity:.7">(career, '+sh.apps+' apps)</span>'+
+          '<span>(career, '+sh.apps+' apps)</span>'+
           (sh.home!=null&&sh.away!=null&&Math.abs(sh.home-sh.away)>=1
             ?' · <span title="Points per appearance at home versus away, weighted toward recent seasons.">'+
               (sh.home>sh.away?'stronger at home':'stronger away')+' ('+sh.home+' v '+sh.away+')</span>':'')+
@@ -20204,7 +20201,7 @@ async function hydrateHeatmap(host){
       '')+'</div>';
   let m=hmMetric(S.metric);
   const legend='<div class="hm-legend" aria-hidden="true"><span>0</span>'+Array.from({length:HM_STEPS+1},(_,i)=>'<i class="hm-c'+i+'"></i>').join('')+'<span id="hm-max"></span></div>'+
-    '<p class="dl-sub" style="margin-top:6px">Colour runs from zero to the largest value in view and the number is always printed, so the scale reads without colour. A dimmed figure is a gameweek the player did not play.</p>';
+    '<p class="dl-sub" style="margin-top:6px">Colour runs from zero to the largest value in view and the number is always printed, so the scale reads without colour. A dotted underline marks a gameweek the player did not play.</p>';
   host.innerHTML=statsViewSwitch('heatmap')+
     sectionCard({cls:'mb-20',title:'Stats per gameweek',body:controls+
       '<p class="hm-count" id="hm-count"></p><div id="hm-grid" aria-live="polite"></div>'+legend});
@@ -22270,7 +22267,7 @@ async function hydrateRotation(host){
       'point of it. The figure is the lift against <b>that club\'s own average</b>, not the raw '+
       'count: habit spans 1.6 changes a match to 3.3, so a heavy rotator reading "3.4" is '+
       'unremarkable and "+0.4 on their own average" is the signal. '+
-      '<span style="opacity:.8">Fitted on 740 team-fixtures of 2025-26; +0.35 above club habit '+
+      '<span>Fitted on 740 team-fixtures of 2025-26; +0.35 above club habit '+
       '(95% CI 0.11–0.58). It predicts selection only. Rest days do not move a card count.</span></p>'+
       (rotKnown.length?'<div class="dl">'+rotKnown.slice(0,12).map(rotRow).join('')+'</div>':'')+
       (rotKnown.some(r=>r.restProvisional)
@@ -23597,7 +23594,7 @@ function histRecordTable(idx,key,pos){
   if(rec.filter)list=list.filter(rec.filter);
   if(pos)list=list.filter(v=>v.pos===pos);
   return list.slice().sort(rec.sort).slice(0,15).map((v,i)=>
-    '<div class="dl-row"><span class="dl-col mono" style="opacity:.6;min-width:26px">'+(i+1)+'</span>'+
+    '<div class="dl-row"><span class="dl-col mono" style="color:var(--text-3);min-width:26px">'+(i+1)+'</span>'+
     '<span class="dl-grow"><span class="dl-nm">'+esc(v.n)+'</span>'+
     '<span class="dl-sub">'+(POS_SHORT[v.pos]||'')+' · '+v.seasons+(v.seasons===1?' season':' seasons')+' · '+
       v.seasonKeys[0]+'–'+v.seasonKeys[v.seasonKeys.length-1]+'</span></span>'+
@@ -24020,7 +24017,7 @@ function archMysteryRender(){
   const done=st.solved||st.gaveUp||shown>=m.clues.length&&wrong>=m.clues.length;
 
   const clues=m.clues.slice(0,shown).map((c,i)=>
-    '<div class="dl-row"><span class="dl-col mono" style="opacity:.6;min-width:26px">'+(i+1)+'</span>'+
+    '<div class="dl-row"><span class="dl-col mono" style="color:var(--text-3);min-width:26px">'+(i+1)+'</span>'+
     '<span class="dl-grow"><span class="dl-nm" style="font-weight:400">'+esc(c)+'</span></span></div>').join('');
   const guesses=st.guesses.length
     ?'<div class="dl-sub" style="margin-top:8px">Guesses: '+st.guesses.map(g=>
