@@ -1097,12 +1097,6 @@ section('a rival opens, on a pitch, marked against my own XI');
   const rp = await browser.newPage();
   const rErrors = [];
   rp.on('pageerror', (e) => rErrors.push(e.message));
-  /* ge-tier MUST be seeded. Rivals is a Pro panel — "Rival intelligence" is
-     one of the three listed PRO_BENEFITS — so a free tier gets the real panel
-     rendered blurred and `inert` behind the unlock strip. Without this line
-     the harness was testing the LOCKED panel and calling it working, because
-     element.click() fires through `inert` and `pointer-events:none` exactly
-     as if neither existed. The locked state is asserted separately below. */
   await rp.addInitScript(() => { try {
     localStorage.setItem('ge-mid', '1234567');
     localStorage.setItem('ge-tier', 'pro');
@@ -1117,17 +1111,13 @@ section('a rival opens, on a pitch, marked against my own XI');
      ancestor is inert, or whether pointer-events is off, so it can pass on a
      button no human can press. That is exactly the gap that let "clicking a
      rival does nothing" ship green. */
-  /* FIRST, the state the owner actually reported from: signed out. Rivals is
-     a paid panel and Pro rides on the account — renderPage's own comment
-     says "no session means no Pro on this device" — so the real panel is
-     rendered blurred and inert behind the unlock strip, and NOTHING in it is
-     clickable. That is correct, and it is pinned here so nobody "fixes"
-     a future report of this by deleting the inert attribute. */
+  /* Signed out, the panel is fully live: every feature is free (22 December
+     2026). It used to sit blurred and inert behind an unlock strip. */
   await rp.evaluate(() => { try { openPanel('rivals'); } catch (_) {} });
   await rp.waitForTimeout(1800);
   const locked = await rp.evaluate(() => {
     const b = document.querySelector('[data-rival]');
-    if (!b) return { err: 'no rival row rendered even locked' };
+    if (!b) return { err: 'no rival row rendered' };
     const r = b.getBoundingClientRect();
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     let n = b, inertAncestor = null;
@@ -1135,18 +1125,11 @@ section('a rival opens, on a pitch, marked against my own XI');
     return { inertAncestor, topEl: top ? top.className : null,
       strip: !!document.querySelector('.pro-lockstrip') };
   });
-  ok(!locked.err, 'the locked panel still renders the real rows (' + (locked.err || '') + ')');
-  ok(/pro-blur/.test(locked.inertAncestor || ''), 'signed out, the rivals panel is inert');
-  ok(locked.strip === true, 'and shows the unlock strip that explains why');
-  ok(/pro-lockstrip/.test(locked.topEl || ''),
-    'so a click lands on the unlock strip, not the rival — this is the reported behaviour');
+  ok(!locked.err, 'signed out, the rivals panel renders its rows (' + (locked.err || '') + ')');
+  ok(locked.inertAncestor === null, 'signed out, the rivals panel is live, not inert');
+  ok(locked.strip === false, 'and no unlock strip is drawn over it');
 
-  /* NOW unlock it. The tier is set after load rather than seeded, because the
-     auth check strips a stored 'pro' when there is no Supabase session and
-     this harness has none. */
   await rp.evaluate(() => {
-    try { localStorage.setItem('ge-tier', 'pro'); } catch (_) {}
-    try { reflectTier(); } catch (_) {}
     try { renderPage('rivals'); } catch (_) {}
   });
   await rp.waitForTimeout(1800);
@@ -1487,7 +1470,10 @@ section('the title race renders, and the odds add up on screen');
     const card = [...document.querySelectorAll('.card')]
       .find((c) => /title race/i.test((c.querySelector('.card-title') || {}).innerText || ''));
     if (!card) return { found: false };
-    const pcts = [...card.querySelectorAll('.dl-row .dl-col')]
+    /* Manager rows carry a bar; the header row above them does not. Win odds
+       are the last column, after Top 3. */
+    const rowEls = [...card.querySelectorAll('.dl-row')].filter((r) => r.querySelector('.tr-bar'));
+    const pcts = rowEls.map((r) => [...r.querySelectorAll('.dl-col')].pop())
       .map((e) => parseFloat(e.textContent.replace('%', '')))
       .filter((n) => Number.isFinite(n));
     const bar = card.querySelector('.tr-bar');
@@ -1496,14 +1482,14 @@ section('the title race renders, and the odds add up on screen');
       found: true,
       text: card.innerText,
       pcts,
-      rows: card.querySelectorAll('.dl-row').length,
+      rows: rowEls.length,
       mine: card.querySelectorAll('.dl-row.league-me').length,
       strip: !!card.querySelector('.tr-me'),
       barBg: bar ? getComputedStyle(bar).backgroundColor : null,
       fillW: fill ? fill.getBoundingClientRect().width : 0,
       barW: bar ? bar.getBoundingClientRect().width : 0,
       stack: (() => {
-        const row = card.querySelector('.dl-row');
+        const row = rowEls[0];
         const nm = row.querySelector('.dl-nm').getBoundingClientRect();
         const sub = row.querySelector('.dl-sub').getBoundingClientRect();
         const br = row.querySelector('.tr-bar').getBoundingClientRect();
