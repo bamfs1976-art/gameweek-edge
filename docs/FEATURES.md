@@ -14,6 +14,11 @@ source, not from memory.
 
 ---
 
+> **Changed on 22 December 2026.** Accounts, cloud sync, the hosted AI scout, email,
+> Telegram and push alerts, the feedback form and identified analytics were all removed,
+> so the site stores nothing about its readers. Where the text below still describes one of
+> them, it is history. `dev/test-no-accounts.mjs` fails the build if one comes back.
+
 ## 1. What Gameweek Edge is
 
 A single‑page web app (also packaged as an iOS app via Capacitor) that layers a
@@ -30,11 +35,11 @@ the 2026/27 season opens, the app populates automatically — no manual update.
 
 | Pillar | Delivered by |
 |---|---|
-| Model‑driven xP picks | Captaincy Lab, Scout AI, Transfer Planner, Fixtures |
+| Model‑driven xP picks | Captaincy Lab, Scout, Transfer Planner, Fixtures |
 | Gameweek snapshot | Overview, My Week |
 | Live matchday | Live (Percentile, Bonus, DEFCON, Rank threats, Auto-subs views), Simulators |
 | Team linking | My Squad, Transfer Planner, Captaincy Lab, Live, Manager Report, Mini‑Leagues |
-| Intelligence & AI | Scout AI, Ask the Scout, EO/Template/Rival tools |
+| Intelligence | Scout, Ask the Scout, EO/Template/Rival tools |
 | Content | The Wire (auto blog), Team of the Week |
 
 ---
@@ -54,7 +59,7 @@ in **Terminal** mode. The app has two **display modes**, persisted per user
   that already carried a linked team when the setting shipped keeps Terminal.
 
 Simple mode filters navigation only: the More index, the command palette, deep
-links and push notifications reach every panel in both modes, and nothing is
+links reach every panel in both modes, and nothing is
 deleted. The toggle lives in Account & settings and at the top of the More
 index; `resolveDisplayMode()` is unit-tested in `dev/test-core.mjs` and the
 rail contract in `dev/test-simplenav.mjs`. The older **Depth** control
@@ -132,18 +137,18 @@ Home
 ├── Gameweek recap       (free)  What just happened, and what it cost you
 ├── Gameweek Debrief     (free)  The whole gameweek, scored against the model
 ├── The Wire             (free)  Auto-written data briefings + Team of the Week
-├── Scout AI             (Pro)   Model XI, scout report and the ask box
+├── Scout                (free)  Model XI and the ask box
 └── The Model            (free)  Track record first, then how it works
     ├── Track record             Every published call, graded
     └── How it works             The engine, the xP model, the price estimate
 
 My Team
 ├── My Squad             (free)  Live pitch from your picks + live points
-├── Transfer Planner     (free)  Solver view: beam solver + replacement finder + AI plan;
+├── Transfer Planner     (free)  Solver view: beam solver + replacement finder;
 │                                Six-week plan view: transfers, captain and chip per GW
 ├── Captaincy Lab        (free)  Captain ranking by xP (safe + differential)
-├── Chip Strategy        (free)  Chip allocation + best GWs (AI-assisted)
-├── Squad Planner        (free)  Squad builder — real FPL rules, xP6, AI diagnosis
+├── Chip Strategy        (free)  Chip allocation + best GWs
+├── Squad Planner        (free)  Squad builder — real FPL rules, xP6, squad diagnosis
 └── Manager Report       (free)  Your gameweek reviewed, plus the season: points, rank, chips, captain/transfer ROI
 
 Live
@@ -169,7 +174,7 @@ Planner
 │   ├── Season                   Full-season Monte Carlo (absorbed Scenario Lab)
 │   └── What-if                  Rank impact of a goal / assist / clean sheet
 ├── Watchlist            (free)  Saved players
-└── Alerts               (free)  Price/injury/deadline + model-watch alerts
+└── Alerts               (free)  On-screen fitness, price-fall and card flags
 
 Rivals
 ├── Mini-Leagues         (free)  Classic + H2H + your own league; squads, captains, transfers; Pro rival tools
@@ -189,10 +194,8 @@ Football
 └── Ten Seasons          (free)  2016-17 to 2025-26: all-time records, career
                                  comparison, and a daily guess-the-player puzzle
 
-Studio  (owner only — hidden unless the signed-in email is on the owner allowlist)
-├── Social Studio        (owner) Share-ready PNG cards from the live model
-├── Analytics            (owner) External visitors and area usage
-└── Feedback             (owner) What people sent from the feedback button
+Studio  (hidden — open the site once with ?studio=1 to show it on a device)
+└── Social Studio        (owner) Share-ready PNG cards from the live model
 ```
 
 Two panels sit outside the areas and are reachable by hash only: **Glossary**
@@ -621,7 +624,7 @@ had not signed up. Free, for the same reason: this is the card that travels.
 **Rival Scout** — track up to five rivals; squad overlap, differentials each way,
 points gaps; AI rival brief.
 
-**Scout AI** — the model's **Team of the Week** on a pitch + top predicted by
+**Scout** — the model's **Team of the Week** on a pitch + top predicted by
 position + an on‑demand AI scout report.
 
 **Ask the Scout** — the hybrid AI coach (see §6). Answers captaincy, transfer,

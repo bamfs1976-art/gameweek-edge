@@ -22,7 +22,6 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-const aiSrc = readFileSync(join(ROOT, 'netlify/functions/ai.js'), 'utf8');
 /* The card-ban ladder is vendored, not written in index.html: suspRisk and
    suspCutoff call PLDCore.nextSuspension against GE_SUSPENSION, both loaded
    here exactly as the browser loads them, so what is graded is the rule
@@ -111,15 +110,6 @@ const pieces = [
     + 'function __lsKeys(){return Object.keys(__LS);}\n'
     + 'function __lsClear(){Object.keys(__LS).forEach((k)=>delete __LS[k]);}\n'
     + 'function __lsSet(k,v){__LS[k]=String(v);}',
-  /* The consent gate. Pure over the storage stub above, so the whole
-     question "was anything written before a choice" is answerable here
-     rather than only in a browser. */
-  extractLine(html, /const CONSENT_KEY='ge-consent';/),
-  extractFn(html, 'analyticsConsent'),
-  extractFn(html, 'consentGiven'),
-  extractFn(html, 'setAnalyticsConsent'),
-  extractFn(html, 'anonId'),
-  extractFn(html, 'attribSrc'),
   extractLine(html, /const MEM=\{\};/),
   extractFn(html, 'ck'),
   /* The tips board: verdicts, the board and the owner's edits. Pure over
@@ -128,7 +118,6 @@ const pieces = [
   extractLine(html, /const TIPS_FIT=[^\n]+/),
   extractLine(html, /const TIPS_BUY_OWN_MAX=[^\n]+/),
   extractLine(html, /const TIPS_ORDER=[^\n]+/),
-  extractFn(html, 'geAuthStorage'),
   extractFn(html, 'tipsOwn'),
   extractFn(html, 'tipsVerdict'),
   extractFn(html, 'tipsPick'),
@@ -339,7 +328,6 @@ const pieces = [
   extractFn(html, 'tpBestXI'),
   extractFn(html, 'tpEvaluate'),
   extractFn(html, 'tpModelSquad'),
-  extractFn(html, 'tpMergeDrafts'),
   /* Mini-Leagues: your own league and the league insight builders. */
   extractFn(html, 'lgParseIds'),
   extractFn(html, 'lgCustomRows'),
@@ -355,7 +343,6 @@ const pieces = [
   extractFn(html, 'resolvePanel'),
   extractFn(html, 'panelAliases'),
   extractFn(html, 'urlIdList'),
-  extractFn(aiSrc, 'fitJSON'),
   /* bestTransfer drives the dashboard/debrief suggestion; stub its only
      dependency (horizonXP) so we test the logic, not the xP maths. */
   'function horizonXP(_b, el, _hz){ return el._hx || 0; }',
@@ -501,7 +488,7 @@ const pieces = [
 ];
 const core = new Function(
   pieces.join('\n') +
-  '\nreturn {SCORING, SCORING_FALLBACK, fplScoring, cmdkSearch, cmdkSearchFallback, CMDK_KEYS, CMDK_FUSE, sparkPoints, sparkColor, transferMovers, gwPackEvent, gwPackLine, gwStatsPack, gwDefcon, managerCard, socRowFont, SOC_ROW_H, socLadderItemX, SOC_LADDER_X, SOC_LADDER_LEFT, gwPackWhy, GW_PACK_DIFF, bonusForFixture, provBonusPts, gwDayStatus, boardDeadline, plsimMatch, esc, nativeXP, xP, priceChangeProb, fplPriceMove, priceLocked, priceSource, fixtureOver, fixtureToCome, gwAnchor, gwsPlayedOut, bootBehind, gwMoved, __setPeek, __resetRecheck, __resetFloor, BOOT_RECHECK_MS, cached, memo, cacheOk, CACHE_SKEW_MS, pruneCache, CACHE_PRUNE_AGE, bootStale, bootBehindNow, BOOT_BEHIND_GRACE_MS, clearLiveCache, ck, MEM, __lsKeys, BOOT_TTL, raceSpread, gwsRemaining, titleRace, RACE_SD_PRIOR, raceChipsInHand, raceChipGains, raceChipValues, RACE_CHIP_PRIOR, RACE_CHIP_PRIOR_N, squadMatchday, leagueEO, leagueAwards, LEAGUE_SORTS, leagueSortSpec, sortLeagueRows, leagueStdRow, leagueLivePos, PANEL_NEW, NEW_DAYS, panelIsNew, gwMonths, compManager, COMP_TIES, compTieSpec, compRank, tcCaptainGain, COMP_UNNORMALISED, managerDetail, freeTransfers, rivalChipSummary, CHIP_SHORT, leagueSwing, gwFixturesByTeam, teamGwState, playerGwStates, suspCutoff, suspRisk, bestXI, minutesSecurity, projectXI, lgScoreGrid, lgCleanSheets, plannerBudget, tilePoints, squadDiff, plannerMoves, draftValidate, draftCanAdd, draftBuild, draftFillGaps, fitJSON, bestTransfer, MIN_TR_GAIN, gwPhase, fixtureStuck, MATCH_MAX_MS, BLIND_LIVE_MS, confTier, captainEligible, captainBand, captainModel, captainConfidence, transferFrame, eventShape, capHintFrom, chipAdvice, captainFeatures, transferFeatures, chipFeatures, fdrAttack, fdrDefence, STRENGTH_KEYS, STRENGTH_BANDS, teamStrength, strengthEdge, strengthGrade, setPieceConfidence, benchBoostReadiness, lineupCheck, LG_FORM_N, lgForm, lgFormHtml, LP_STAT_LABEL, lpBreakdown, priceStatus, priceChip, avInitials, mcMinute, mcLoser, fplIdFrom, leagueIdFrom, lfNorm, lfMatch, pricingRows, mcTeamStats, lgOvertakes, communityAggregate, topSelectedByPos, differentials, rotationPairs, bestFixtureRun, fdrGrade, fdrPatchFor, FDR_PATCH_MAX, FDR_RUN_TOUGH, FDR_NEAR_DECAY, fdrRunLabel, fdrWeightedMean, fdrVenues, chipSwings, chipPlaysByGw, timeAgo, latestNews, seasonKeyFrom, plsimPrior, eloPrior, eloMean, fdrCellValue, fdrRunTotal, fdrLens, FDR_LENS, fdrOfficial, dcRate90, dcThreshold, dcReal, dcHasBasis, dcHitRate, dcHitLabel, oopThreat, oopQuantile, oopBenchmarks, oopFlag, OOP_MIN_MINUTES, OOP_PCTL, OOP_MIN_POOL, setPieceByClub, setPieceClubRows, rotationChain, ROT_SWITCH, clubSplit, poorAttacks, clubVsPoorAttacks, OPP_SPLIT_MIN, venueSplit, valueFit, valueResiduals, VALUE_MIN_FIT, clubVenueVerdict, clubLean, SPLIT_MIN_GAMES, clubDepth, DEPTH_TIE, DEPTH_FRINGE, DEPTH_MAX, PLSIM_PROMOTED, PLSIM, PLSIM_ALIAS, bundleSeasonStale, bundleResultsLag, recentMinutes, minutesModel, concedePts, savePts, dcHitProb, effGoalRate, negRate90, HAUL_CAL, calibrateHaul, pointsDist, fixtureXP, horizonXPreal, recencyWeight, availAttackMult, squadSim, normCdf, effEdge, edgeDelta, rankEV, rankOptimiser, calibration, resolveDisplayMode, DISPLAY_MODES, urlQuery, urlQueryString, mergeQuery, urlHref, urlPick, urlIdList, __setUrl, urlEntryOnce, __enter, PANEL_ALIAS, PANEL_SYNONYMS, resolvePanel, panelAliases, retryBtn, hubFailText, tableCellValue, tableSortValue, tableFilterable, TBL_FILTER_MAX, CMP_METRICS, CMP_DEFAULT, CMP_SERIES, cmpNum, cmpPer90, cmpMetric, cmpParseMetrics, cmpFmt, cmpRows, cmpBestIndex, cmpBarsSvg, cmpRadarSvg, cmpLegendHtml, FDR_RAMP, fdrBg, fdrInk, HM_METRICS, HM_PRICE_BANDS, HM_OWN_BANDS, HM_SORTS, HM_STEPS, HM_ROW_H, HM_VIRTUAL_CELLS, HM_DEFAULT_SPAN, hmMetric, hmBand, hmInBand, hmParseRange, hmStats, hmRows, hmSort, hmBin, hmWindow, hmFmt, hmLastGw, LD_STATS, LD_RANGES, ldMinMinutes, ldRange, ldSumLive, ldBoard, TXG_SORTS, txgFixMinutes, txgBuild, txgSort, fdrOrderRows, fdrOwnedCounts, CHIP_API_LABEL, srTeamId, srSeasonCurves, srCaptaincy, srOwnership, srChipEffect, srDecisions, srLineSvg, TP_CHIPS, TP_HORIZON, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad, tpMergeDrafts, lgParseIds, lgCustomRows, lgCaptains, lgWeekTransfers, lgDifferentials, lgOvertake, lgOverlap, PR_FLOW_HOURS, PR_HISTORY_DAYS, priceBarSpec, priceBarHtml, fmtCountdown, priceFlowFor, priceMomentum, priceMomentumBoard, prFold, priceHistoryDays, histCols, shSeasons, shSeasonRow, shRows, shFilter, shCareer, SH_SEASONS_MAX, SH_POS, CONSENT_KEY, analyticsConsent, consentGiven, setAnalyticsConsent, anonId, attribSrc, __lsClear, __lsSet, tipsVerdict, tipsPick, tipsApplyEdits, TIPS_CAP, geAuthStorage};'
+  '\nreturn {SCORING, SCORING_FALLBACK, fplScoring, cmdkSearch, cmdkSearchFallback, CMDK_KEYS, CMDK_FUSE, sparkPoints, sparkColor, transferMovers, gwPackEvent, gwPackLine, gwStatsPack, gwDefcon, managerCard, socRowFont, SOC_ROW_H, socLadderItemX, SOC_LADDER_X, SOC_LADDER_LEFT, gwPackWhy, GW_PACK_DIFF, bonusForFixture, provBonusPts, gwDayStatus, boardDeadline, plsimMatch, esc, nativeXP, xP, priceChangeProb, fplPriceMove, priceLocked, priceSource, fixtureOver, fixtureToCome, gwAnchor, gwsPlayedOut, bootBehind, gwMoved, __setPeek, __resetRecheck, __resetFloor, BOOT_RECHECK_MS, cached, memo, cacheOk, CACHE_SKEW_MS, pruneCache, CACHE_PRUNE_AGE, bootStale, bootBehindNow, BOOT_BEHIND_GRACE_MS, clearLiveCache, ck, MEM, __lsKeys, BOOT_TTL, raceSpread, gwsRemaining, titleRace, RACE_SD_PRIOR, raceChipsInHand, raceChipGains, raceChipValues, RACE_CHIP_PRIOR, RACE_CHIP_PRIOR_N, squadMatchday, leagueEO, leagueAwards, LEAGUE_SORTS, leagueSortSpec, sortLeagueRows, leagueStdRow, leagueLivePos, PANEL_NEW, NEW_DAYS, panelIsNew, gwMonths, compManager, COMP_TIES, compTieSpec, compRank, tcCaptainGain, COMP_UNNORMALISED, managerDetail, freeTransfers, rivalChipSummary, CHIP_SHORT, leagueSwing, gwFixturesByTeam, teamGwState, playerGwStates, suspCutoff, suspRisk, bestXI, minutesSecurity, projectXI, lgScoreGrid, lgCleanSheets, plannerBudget, tilePoints, squadDiff, plannerMoves, draftValidate, draftCanAdd, draftBuild, draftFillGaps, bestTransfer, MIN_TR_GAIN, gwPhase, fixtureStuck, MATCH_MAX_MS, BLIND_LIVE_MS, confTier, captainEligible, captainBand, captainModel, captainConfidence, transferFrame, eventShape, capHintFrom, chipAdvice, captainFeatures, transferFeatures, chipFeatures, fdrAttack, fdrDefence, STRENGTH_KEYS, STRENGTH_BANDS, teamStrength, strengthEdge, strengthGrade, setPieceConfidence, benchBoostReadiness, lineupCheck, LG_FORM_N, lgForm, lgFormHtml, LP_STAT_LABEL, lpBreakdown, priceStatus, priceChip, avInitials, mcMinute, mcLoser, fplIdFrom, leagueIdFrom, lfNorm, lfMatch, pricingRows, mcTeamStats, lgOvertakes, communityAggregate, topSelectedByPos, differentials, rotationPairs, bestFixtureRun, fdrGrade, fdrPatchFor, FDR_PATCH_MAX, FDR_RUN_TOUGH, FDR_NEAR_DECAY, fdrRunLabel, fdrWeightedMean, fdrVenues, chipSwings, chipPlaysByGw, timeAgo, latestNews, seasonKeyFrom, plsimPrior, eloPrior, eloMean, fdrCellValue, fdrRunTotal, fdrLens, FDR_LENS, fdrOfficial, dcRate90, dcThreshold, dcReal, dcHasBasis, dcHitRate, dcHitLabel, oopThreat, oopQuantile, oopBenchmarks, oopFlag, OOP_MIN_MINUTES, OOP_PCTL, OOP_MIN_POOL, setPieceByClub, setPieceClubRows, rotationChain, ROT_SWITCH, clubSplit, poorAttacks, clubVsPoorAttacks, OPP_SPLIT_MIN, venueSplit, valueFit, valueResiduals, VALUE_MIN_FIT, clubVenueVerdict, clubLean, SPLIT_MIN_GAMES, clubDepth, DEPTH_TIE, DEPTH_FRINGE, DEPTH_MAX, PLSIM_PROMOTED, PLSIM, PLSIM_ALIAS, bundleSeasonStale, bundleResultsLag, recentMinutes, minutesModel, concedePts, savePts, dcHitProb, effGoalRate, negRate90, HAUL_CAL, calibrateHaul, pointsDist, fixtureXP, horizonXPreal, recencyWeight, availAttackMult, squadSim, normCdf, effEdge, edgeDelta, rankEV, rankOptimiser, calibration, resolveDisplayMode, DISPLAY_MODES, urlQuery, urlQueryString, mergeQuery, urlHref, urlPick, urlIdList, __setUrl, urlEntryOnce, __enter, PANEL_ALIAS, PANEL_SYNONYMS, resolvePanel, panelAliases, retryBtn, hubFailText, tableCellValue, tableSortValue, tableFilterable, TBL_FILTER_MAX, CMP_METRICS, CMP_DEFAULT, CMP_SERIES, cmpNum, cmpPer90, cmpMetric, cmpParseMetrics, cmpFmt, cmpRows, cmpBestIndex, cmpBarsSvg, cmpRadarSvg, cmpLegendHtml, FDR_RAMP, fdrBg, fdrInk, HM_METRICS, HM_PRICE_BANDS, HM_OWN_BANDS, HM_SORTS, HM_STEPS, HM_ROW_H, HM_VIRTUAL_CELLS, HM_DEFAULT_SPAN, hmMetric, hmBand, hmInBand, hmParseRange, hmStats, hmRows, hmSort, hmBin, hmWindow, hmFmt, hmLastGw, LD_STATS, LD_RANGES, ldMinMinutes, ldRange, ldSumLive, ldBoard, TXG_SORTS, txgFixMinutes, txgBuild, txgSort, fdrOrderRows, fdrOwnedCounts, CHIP_API_LABEL, srTeamId, srSeasonCurves, srCaptaincy, srOwnership, srChipEffect, srDecisions, srLineSvg, TP_CHIPS, TP_HORIZON, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad, lgParseIds, lgCustomRows, lgCaptains, lgWeekTransfers, lgDifferentials, lgOvertake, lgOverlap, PR_FLOW_HOURS, PR_HISTORY_DAYS, priceBarSpec, priceBarHtml, fmtCountdown, priceFlowFor, priceMomentum, priceMomentumBoard, prFold, priceHistoryDays, histCols, shSeasons, shSeasonRow, shRows, shFilter, shCareer, SH_SEASONS_MAX, SH_POS, __lsClear, __lsSet, tipsVerdict, tipsPick, tipsApplyEdits, TIPS_CAP};'
 )();
 
 /* ── tiny assertion harness ─────────────────────────────── */
@@ -1319,49 +1306,6 @@ section('Refresh actually refreshes — including the player list');
   const d = load('fourth');
   ok(await core.cached('boot', TTL, d) === 'fourth',
      'and the next attempt still reaches the network');
-}
-
-section('Sign-in storage: the session survives a lost localStorage write');
-{
-  /* Reported from an iPhone Home Screen app: the team stayed linked, the
-     sign-in did not. Stand-ins for both stores, so each failure is chosen. */
-  const mkLs = () => { const m = {}; return { m, getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; };
-  const mkIdb = () => { const m = {}; const f = async (op, k, v) => { if (op === 'get') return k in m ? m[k] : undefined; if (op === 'put') m[k] = v; else delete m[k]; return null; }; f.m = m; return f; };
-  const K = 'sb-x-auth-token';
-
-  let ls = mkLs(), idb = mkIdb(), st = core.geAuthStorage(ls, idb);
-  await st.setItem(K, 'S1');
-  ok(ls.m[K] === 'S1' && idb.m[K] === 'S1', 'a sign-in is written to both stores');
-
-  delete ls.m[K];                       /* the iPhone case: the localStorage write never landed */
-  ok(await st.getItem(K) === 'S1', 'a session lost from localStorage is read back from IndexedDB');
-  ok(ls.m[K] === 'S1', 'and copied back, so the rest of the page sees it too');
-
-  /* Token rotation: a localStorage copy that missed the latest renewal holds
-     a refresh token the server has already used. The durable copy wins. */
-  ls.m[K] = 'S0-old'; idb.m[K] = 'S2-new';
-  ok(await st.getItem(K) === 'S2-new', 'when the two disagree, IndexedDB wins: a stale refresh token would end the session');
-
-  /* Devices signed in before this change hold the session in localStorage only. */
-  ls = mkLs(); idb = mkIdb(); st = core.geAuthStorage(ls, idb);
-  ls.m[K] = 'LEGACY';
-  ok(await st.getItem(K) === 'LEGACY' && idb.m[K] === 'LEGACY', 'an existing localStorage sign-in is kept and moved across, so nobody is signed out by the change');
-
-  await st.removeItem(K);
-  ok(!(K in ls.m) && !(K in idb.m), 'signing out clears both stores');
-  ok(await st.getItem(K) === null, 'and nothing comes back after sign-out');
-
-  /* Either store failing alone leaves the other working. */
-  const deadIdb = async () => null;
-  st = core.geAuthStorage(mkLs(), deadIdb);
-  await st.setItem(K, 'S3');
-  ok(await st.getItem(K) === 'S3', 'with IndexedDB unavailable, localStorage still holds the sign-in');
-  const throwingLs = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
-  idb = mkIdb(); st = core.geAuthStorage(throwingLs, idb);
-  await st.setItem(K, 'S4');
-  ok(await st.getItem(K) === 'S4', 'with localStorage blocked, IndexedDB still holds the sign-in');
-  st = core.geAuthStorage(null, mkIdb());
-  ok(await st.getItem(K) === null, 'and an empty device simply has no session');
 }
 
 section('Tips board: buy, hold and sell, and the owner\u2019s edits');
@@ -3031,72 +2975,6 @@ section('tcCaptainGain: one multiple, from what actually happened');
      'and a missing live feed is unknown rather than nought');
 }
 
-section('the analytics gate: nothing is stored before a choice');
-{
-  /* The finding this was built for: track() wrote a random id to
-     localStorage and fired on the first panel view, with no consent
-     anywhere. Under PECR reg 6 that is storage on someone's device that
-     they did not ask for, and first-party analytics are not exempt.
-
-     The assertion that matters is not "track returns early". It is that
-     NOTHING WAS WRITTEN, which is why every check below reads the key list
-     off the storage stub rather than trusting a return value. */
-  core.__lsClear();
-
-  ok(core.analyticsConsent() === null, 'unasked reads as null, not as a no');
-  ok(core.consentGiven() === false, 'and null is treated as no');
-  ok(core.anonId() === null, 'anonId hands back nothing before a choice');
-  ok(core.__lsKeys().length === 0,
-     'and wrote nothing at all doing it (' + core.__lsKeys().join(',') + ')');
-  ok(core.attribSrc() === null, 'the attribution tag is withheld too');
-  ok(core.__lsKeys().length === 0, 'still nothing written');
-
-  /* A decline is a decision, and it must be remembered, or the bar asks
-     again on every load and the answer stops meaning anything. */
-  core.setAnalyticsConsent('no');
-  ok(core.analyticsConsent() === 'no', 'a decline is remembered');
-  ok(core.consentGiven() === false, 'and still counts as no');
-  ok(core.anonId() === null, 'no identifier after a decline');
-  ok(core.__lsKeys().join(',') === 'ge-consent',
-     'the only thing on the device is the choice itself (' + core.__lsKeys().join(',') + ')');
-
-  /* Consent turns it on, and only then does an identifier exist. */
-  core.setAnalyticsConsent('yes');
-  const id = core.anonId();
-  ok(typeof id === 'string' && id.length > 6, 'consent produces an identifier');
-  ok(core.anonId() === id, 'and the same one on the next call, not a new one each time');
-  ok(core.__lsKeys().includes('ge-anon'), 'which is now stored');
-
-  /* Withdrawal has to undo something. Stopping new sends while leaving the
-     identifier behind would be theatre. */
-  core.setAnalyticsConsent('no');
-  ok(!core.__lsKeys().includes('ge-anon'),
-     'withdrawing deletes the identifier rather than merely muting it');
-  ok(core.analyticsConsent() === 'no', 'and records the new choice');
-
-  /* Anything that is not the string yes is a no. A typo must fail closed. */
-  core.setAnalyticsConsent('YES');
-  ok(core.consentGiven() === false, 'only the exact string yes grants consent');
-  core.setAnalyticsConsent(true);
-  ok(core.consentGiven() === false, 'a truthy non-string does not either');
-
-  /* The attribution tag rides in memory until consent, then persists once. */
-  core.__lsClear();
-  globalThis.window = { __GE_SRC: 'reddit' };
-  ok(core.attribSrc() === null, 'a tag in memory is not read before consent');
-  ok(core.__lsKeys().length === 0, 'and is not written before consent');
-  core.setAnalyticsConsent('yes');
-  ok(core.__lsKeys().includes('ge-src'), 'consent persists the tag');
-  ok(core.attribSrc() === 'reddit', 'and it reads back');
-  globalThis.window = { __GE_SRC: 'x' };
-  core.setAnalyticsConsent('yes');
-  ok(core.attribSrc() === 'reddit', 'first tag wins, as it always did');
-  core.setAnalyticsConsent('no');
-  ok(!core.__lsKeys().includes('ge-src'), 'and a decline deletes it with the rest');
-  delete globalThis.window;
-  core.__lsClear();
-}
-
 section('panelIsNew: a badge that takes itself down');
 {
   const shipped = Date.parse('2026-09-15T00:00:00Z');
@@ -4009,18 +3887,6 @@ const keptIds = new Set(kept.map(e => e.id));
 ok(filled.length === 15 && core.draftValidate(filled).saveable, 'fills a partial squad to a legal 15');
 ok(kept.every(e => filled.some(f => f.id === e.id)), 'every kept player is retained');
 ok(core.draftFillGaps(bpool, bxp, built).length === 15, 'a complete squad is left untouched');
-
-/* ── fitJSON (ai.js): valid JSON within budget ──────────── */
-section('fitJSON always yields valid JSON within budget');
-const big = { players: Array.from({ length: 500 }, (_, i) => ({ n: 'Player ' + i, xP: i % 9, next: 'OPP (H)' })) };
-const out = core.fitJSON(big, 9000);
-ok(out.length <= 9000, 'output within budget');
-let parsed = null;
-try { parsed = JSON.parse(out); } catch (_) {}
-ok(parsed !== null, 'output parses as JSON (never cut mid-token)');
-ok(Array.isArray(parsed.players), 'structure preserved (arrays trimmed, not mangled)');
-const small = { a: 1 };
-ok(core.fitJSON(small, 9000) === JSON.stringify(small), 'small contexts pass through untouched');
 
 /* ── bestTransfer: coherent, captain-safe suggestions ───── */
 section('bestTransfer never sells a protected pick, holds below threshold');
@@ -6304,20 +6170,13 @@ section('chipPlaysByGw reports what was played, never what has not happened');
 }
 
 /* ── display mode: simple until somebody says otherwise ─────── */
-section('resolveDisplayMode: local choice, then cloud, then simple');
+section('resolveDisplayMode: the device choice, then simple');
 {
-  const { resolveDisplayMode, DISPLAY_MODES } = core;
-  ok(DISPLAY_MODES.join(',') === 'simple,terminal', 'exactly two modes exist');
-  ok(resolveDisplayMode(null, null) === 'simple', 'a signed-out visitor with no choice gets simple');
-  ok(resolveDisplayMode(undefined, undefined) === 'simple', 'undefined is the same as no choice');
-  ok(resolveDisplayMode('terminal', null) === 'terminal', 'the device choice wins when there is no cloud value');
-  ok(resolveDisplayMode('simple', 'terminal') === 'simple', 'the device choice wins over the cloud value');
-  ok(resolveDisplayMode('terminal', 'simple') === 'terminal', 'in both directions');
-  ok(resolveDisplayMode(null, 'terminal') === 'terminal', 'a signed-in user with no device choice gets their cloud mode');
-  ok(resolveDisplayMode('expert', 'terminal') === 'terminal', 'a stale or foreign local value is ignored, not trusted');
-  ok(resolveDisplayMode('beginner', null) === 'simple', 'the retired density values are not modes');
-  ok(resolveDisplayMode('', 'garbage') === 'simple', 'a bad cloud value falls back to simple rather than throwing');
-  ok(resolveDisplayMode('TERMINAL', null) === 'simple', 'values are exact: the setting is written by this app, never typed');
+  const { resolveDisplayMode } = core;
+  ok(resolveDisplayMode(null) === 'simple' && resolveDisplayMode(undefined) === 'simple', 'no choice gets simple');
+  ok(resolveDisplayMode('terminal') === 'terminal' && resolveDisplayMode('simple') === 'simple', 'the device choice wins');
+  ok(resolveDisplayMode('beginner') === 'simple', 'the retired density values are not modes');
+  ok(resolveDisplayMode('') === 'simple' && resolveDisplayMode('TERMINAL') === 'simple', 'anything else falls back rather than throwing');
 }
 
 /* ── URL state ──────────────────────────────────────────── */
@@ -6639,7 +6498,7 @@ section('Manager Season Report: team ids, curves, captaincy, ownership, chips, d
 
 section('Team Planner: chips per half, the six-week walk, a model squad and draft merging');
 {
-  const { TP_CHIPS, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad, tpMergeDrafts } = core;
+  const { TP_CHIPS, TP_FT_MAX, TP_HIT, tpHalf, tpChipAvailable, tpBestXI, tpEvaluate, tpModelSquad } = core;
   ok(TP_CHIPS.length === 4 && TP_HIT === 4 && TP_FT_MAX === 5, 'four chips, a four-point hit, five banked transfers at most');
   ok(tpHalf(19) === 1 && tpHalf(20) === 2, 'the season halves at GW19/20');
   const used = [{ name: '3xc', event: 3 }];
@@ -6686,8 +6545,6 @@ section('Team Planner: chips per half, the six-week walk, a model squad and draf
   ok(model.complete && counts[1] === 2 && counts[2] === 5 && counts[3] === 5 && counts[4] === 3 && model.cost <= 1000, 'a model squad fills the quota inside the budget');
   const cheap = tpModelSquad(cands, 950);
   ok(cheap.complete && cheap.cost <= 950 && cheap.cost <= model.cost, 'a tighter budget walks the squad down');
-  const merged = tpMergeDrafts([{ id: 'a', name: 'A', updated: 5, plan: 1 }, { id: 'b', name: 'B', updated: 9, plan: 1 }], [{ id: 'a', name: 'A2', updated: 8, plan: 2 }, { id: 'c', name: 'C', updated: 1, plan: 3 }]);
-  ok(merged.length === 3 && merged.find((d) => d.id === 'a').name === 'A2' && merged[0].id === 'b' && merged[2].id === 'c', 'the newer copy of a draft wins and the list is newest first');
   ok(!/—/.test(JSON.stringify(ev.rows.map((r) => r.warnings))), 'no em dash in the warnings');
 }
 

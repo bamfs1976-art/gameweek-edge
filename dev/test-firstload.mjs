@@ -1,15 +1,12 @@
 /*
  * First load: what stands between a visit and the first usable screen.
  *
- * Two bundles used to be blocking <script> tags in front of the app:
- * the account client (auth.js, 212KB) and the share-card kit (84KB). Both
- * now load on demand. These checks stop either coming back as a tag, and
- * hold the rules that make the deferral safe:
- *   - the account client loads once, after the first frame, and a sign-in
- *     tapped before it arrives waits for it instead of failing;
- *   - the share kit loads once, in dependency order, and a failed load is
- *     retried on the next tap rather than cached as a failure;
- *   - the service worker still precaches both, so they work offline.
+ * The share-card kit (84KB) used to be a blocking <script> tag in front of
+ * the app and now loads on demand. These checks stop it coming back as a
+ * tag, and hold the rules that make the deferral safe:
+ *   - it loads once, in dependency order, and a failed load is retried on
+ *     the next tap rather than cached as a failure;
+ *   - the service worker still precaches it, so it works offline.
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -25,26 +22,9 @@ let passes = 0, fails = 0;
 const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('  ✗ ' + msg); } };
 
 console.log('\n• first load: no deferred bundle is a blocking tag');
-for (const f of ['auth.js', 'vendor/share.js', 'vendor/save.js', 'lib/gwe-share.js']) {
+for (const f of ['vendor/share.js', 'vendor/save.js', 'lib/gwe-share.js']) {
   ok(!new RegExp('<script[^>]*src="/?' + f.replace(/[./]/g, m => '\\' + m) + '"').test(live), f + ' is not a <script> tag');
   ok(sw.includes("'/" + f + "'"), 'sw.js still precaches /' + f);
-}
-
-console.log('\n• first load: the account client');
-{
-  const init = extractFn(html, 'initAuth');
-  ok(/requestAnimationFrame\(\(\)=>requestAnimationFrame\(go\)\)/.test(init), 'loads after the first painted frame');
-  ok(/setTimeout\(/.test(init), 'and has a timer fallback for a tab that gets no frames');
-  ok(/if\(AUTH_READY\)return AUTH_READY/.test(init), 'initAuth is idempotent');
-  const load = extractFn(html, 'loadAuthKit');
-  ok(/if\(AUTH_KIT\)return AUTH_KIT/.test(load), 'two callers share one load');
-  ok(/'\/auth\.js'/.test(load), 'by an absolute path, so deep routes resolve it');
-  ok(/if\(AUTH_STARTED\)return/.test(extractFn(html, 'startAuth')), 'the client is created once');
-  for (const fn of ['doAuth', 'doReset']) {
-    const body = extractFn(html, fn);
-    ok(body.indexOf('await AUTH_READY') > -1 && body.indexOf('await AUTH_READY') < body.indexOf('if(!sb)'),
-      fn + ' waits for the client before deciding accounts are unavailable');
-  }
 }
 
 console.log('\n• first load: the share kit');

@@ -18,8 +18,7 @@
   # The Supabase project URL is public client configuration — it ships in
   # index.html by design (Supabase's model: RLS + anon key in the client),
   # so the secrets scanner must not fail the build on it. Real secrets
-  # (service-role key, Stripe/Anthropic keys, VAPID private key) are still
-  # scanned.
+  # (the service-role key) are still scanned.
   SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"
 
 [functions]
@@ -35,12 +34,12 @@
 # The app is a single-file page with inline scripts/styles and inline
 # event handlers, so script-src/style-src need 'unsafe-inline'. The
 # CSP is built from the origins the app actually uses:
-#   connect-src : own /api/* functions, Supabase (auth + REST),
+#   connect-src : own /api/* functions and
 #                 plsimulation.netlify.app (shared model.json)
 #   img-src     : self + data: + resources.premierleague.com
 #                 (club crests, player photos)
-#   style/font  : Google Fonts (stylesheet + font files)
-# worker-src 'self' keeps the service worker (and push) working.
+#   style/font  : self only; the fonts are served from /fonts
+# worker-src 'self' keeps the service worker working.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -48,7 +47,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://resources.premierleague.com; connect-src 'self' https://knodunjnsxelmpziupwk.supabase.co https://plsimulation.netlify.app; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://resources.premierleague.com; connect-src 'self' https://plsimulation.netlify.app; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 
 # The availability admin page edits a local draft only, but it is not for
 # search engines. robots.txt disallows it too; this covers a direct link.
@@ -104,7 +103,7 @@
 # (efl/app/ → www/fantasy-efl/, copied by scripts/build-web.mjs), so it needs
 # no redirect: Netlify's pretty URLs already serve /fantasy-efl/fixtures from
 # fixtures/index.html. It needs no CSP change either — everything it loads is
-# same-origin apart from Google Fonts, which is already allowed, and its only
+# same-origin, and its only
 # data request goes to /api/efl/* below.
 #
 # The official Fantasy EFL feed. Three documents — squads, players, rounds —
@@ -149,13 +148,6 @@
   status = 200
   force = true
 
-# AI features (Claude) — scout report, chat, transfers, digest, etc.
-[[redirects]]
-  from = "/api/ai"
-  to = "/.netlify/functions/ai"
-  status = 200
-  force = true
-
 # Public "Ask the model" (right-rail stub — canned, no auth).
 [[redirects]]
   from = "/api/public/ask"
@@ -179,35 +171,10 @@
   status = 200
   force = true
 
-# Owner-only feedback inbox. Separate function from the public write above:
-# one handler doing both means a single wrong branch exposes every message.
-[[redirects]]
-  from = "/api/feedback-inbox"
-  to = "/.netlify/functions/feedback-inbox"
-  status = 200
-  force = true
-
-# User feedback. Unlike /api/track this one reports its failures rather than
-# no-opping: somebody is watching for confirmation, so a silent 204 would tell
-# them a message was received when it was dropped. See netlify/functions/feedback.js.
-[[redirects]]
-  from = "/api/feedback"
-  to = "/.netlify/functions/feedback"
-  status = 200
-  force = true
-
-# First-party analytics (fire-and-forget event pings).
+# The visit count: a bare tally, no identifier.
 [[redirects]]
   from = "/api/track"
   to = "/.netlify/functions/track"
-  status = 200
-  force = true
-
-# Owner analytics. Reads the event table, so the function verifies the
-# caller's Supabase token against the owner allowlist before answering.
-[[redirects]]
-  from = "/api/analytics"
-  to = "/.netlify/functions/analytics"
   status = 200
   force = true
 
@@ -217,25 +184,6 @@
   from = "/pricing"
   to = "/"
   status = 301
-  force = true
-
-# Web Push.
-[[redirects]]
-  from = "/api/push-key"
-  to = "/.netlify/functions/push-key"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/push-subscribe"
-  to = "/.netlify/functions/push-subscribe"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/push-unsubscribe"
-  to = "/.netlify/functions/push-unsubscribe"
-  status = 200
   force = true
 
 [[redirects]]
@@ -259,7 +207,7 @@
   force = true
 
 # Price Centre feed: hourly transfer momentum and the day-by-day price
-# changes the hourly push sender records (netlify/lib/price-feed.js).
+# changes the hourly recorder keeps (netlify/lib/price-feed.js).
 [[redirects]]
   from = "/api/price-feed"
   to = "/.netlify/functions/price-feed"
@@ -271,26 +219,6 @@
 [[redirects]]
   from = "/api/euro-fixtures"
   to = "/.netlify/functions/euro-fixtures"
-  status = 200
-  force = true
-
-# Email and Telegram alerts: the channel config the app reads, the signed
-# one-click unsubscribe, and the Telegram bot's webhook.
-[[redirects]]
-  from = "/api/alerts-config"
-  to = "/.netlify/functions/alerts-config"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/alerts-unsubscribe"
-  to = "/.netlify/functions/alerts-unsubscribe"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/telegram-webhook"
-  to = "/.netlify/functions/telegram-webhook"
   status = 200
   force = true
 
@@ -379,6 +307,12 @@
   to = "/index.html"
   status = 200
 
+# Self-hosted fonts: fixed files, so cache them for a year.
+[[headers]]
+  for = "/fonts/*.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # History is immutable between rebuilds, so cache it hard. stale-while-
 # revalidate means a new season's data rolls out without anyone waiting on it.
 [[headers]]
@@ -412,10 +346,9 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# Scheduled push sender (hourly).
 # The MCP server runs the SHIPPING model, extracted from index.html at
 # runtime the same way the prediction logger does, and reads the same
-# vendored card ladder the app and the push sender read. All three files
+# vendored card ladder the app reads. All three files
 # must travel with the function or the tools that need them say so and the
 # rest keep working.
 [functions."mcp"]
@@ -425,26 +358,9 @@
 [functions."ask"]
   included_files = ["index.html", "vendor/suspension_core.js", "vendor/suspension_scheme.js"]
 
-# Email and Telegram alerts: deadline reminders and Pro squad flags.
-[functions."alerts-channels"]
+# Hourly price recorder for the Price Centre.
+[functions."price-recorder"]
   schedule = "@hourly"
-
-# Fantasy EFL push deadline reminders. Declared here because this site's
-# deploys register schedules from netlify.toml, not from exports.config.
-[functions."efl-push-cron"]
-  schedule = "*/15 * * * *"
-
-# Live matchday pushes (goals, assists, bonus, defcon, subs). Runs every
-# 2 minutes and exits fast when no fixture is in play. Declared here for the
-# same reason as efl-push-cron: exports.config alone never registered it.
-[functions."push-live"]
-  schedule = "*/2 * * * *"
-
-[functions."push-cron"]
-  schedule = "@hourly"
-  # The card-ban ladder comes from the same two vendored files the app loads
-  # (netlify/lib/suspension.js), so they travel with the function.
-  included_files = ["vendor/suspension_core.js", "vendor/suspension_scheme.js"]
 
 # FPL Core Insights aggregator — pulls the open advanced-stats dataset and
 # refreshes public.gwedge_core_insights twice daily, ~1h after upstream.
