@@ -117,7 +117,7 @@ ok(sw.includes("'/lib/rank-odds.js'"), 'the shared maths file is precached');
    is the file this VERSION shipped with: change the file, bump both. */
 const { createHash } = await import('node:crypto');
 const libHash = createHash('sha256').update(readFileSync(join(ROOT, 'lib/rank-odds.js'))).digest('hex').slice(0, 12);
-const RKO_SHIPPED = { 'ge-v19': 'e6ea2531d2a8' };
+const RKO_SHIPPED = { 'ge-v20': 'e6ea2531d2a8' };
 const swVersion = (sw.match(/const VERSION = '([^']+)'/) || [])[1];
 ok(RKO_SHIPPED[swVersion] === libHash, 'lib/rank-odds.js changed without a service worker VERSION bump (now ' + libHash + ' under ' + swVersion + ')');
 const bt = JSON.parse(readFileSync(join(ROOT, 'data/rank-odds-backtest.json'), 'utf8'));

@@ -98,7 +98,7 @@ console.log('\n• pwa: a dismissal snoozes for 30 days');
   store['ge-install-dismissed'] = 'junk';
   ok(installSnoozed(NOW) === false, 'an unreadable stamp does not snooze');
   const bar = extractFn(html, 'renderInstallBar');
-  ok(/consentUp/.test(bar) && /onboarding/.test(bar), 'the bar waits for the consent bar and the first run');
+  ok(/onboarding/.test(bar), 'the bar waits for the first run');
 }
 
 console.log('\n' + (fails ? '✗' : '✓') + ' pwa — ' + passes + '/' + (passes + fails) + ' checks passed');

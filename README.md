@@ -154,16 +154,15 @@ On Android, Chrome shows an **Install app** prompt for the same site.
 
 > PWA notes: works offline after first load; push notifications require iOS 16.4+ and are added in a later phase; it is not listed in the App Store. For a store-listed native build, see the cloud-build options in `README_MOBILE.md`.
 
-## Accounts (Supabase)
+## No accounts (since 22 December 2026)
 
-Sign-in is **optional** — signed out, everything works locally on the device. Sign in (sidebar → *Sign in to sync*) and your **Manager ID, tier, watchlist and rivals sync to the cloud** and follow you across devices.
-
-- Email/password sign-up, sign-in and password reset via Supabase Auth.
-- Data lives in `gwedge_*` tables with **row-level security** (`auth.uid() = user_id` on every policy) — each user can only read/write their own rows.
-- On first sign-in, local and cloud data are **merged** (nothing is lost), then the cloud becomes the working copy.
-- The Supabase URL + publishable key are in `index.html` (`SUPA`). The publishable key is public-safe; RLS does the protecting. The client SDK is bundled locally into `www/auth.js` (no third-party CDN).
-
-> **One Supabase setting for email links:** in the Supabase dashboard → Authentication → URL Configuration, set the **Site URL** (and add to **Redirect URLs**) to your deployed Netlify URL, so sign-up confirmation and password-reset links return to the app.
+The site stores nothing about its readers. There is no sign-in, no hosted AI, no alerts by
+push, email or Telegram, no feedback form and no analytics identifier. A Manager ID,
+watchlist, rivals, plans and settings live in the reader's own browser. What remains on the
+server is a bare visit count (`netlify/functions/track.js`) and football data.
+`dev/test-no-accounts.mjs` fails the build if any of it comes back. The Social
+Studio is not in the published site: `npm run studio` runs it privately on your own
+computer, with live data.
 
 ## Advanced stats (FPL Core Insights — optional)
 
@@ -185,17 +184,6 @@ See `docs/FEATURES.md` §5 and `docs/MODELLING.md` (P7) for details.
 ## No paid tier
 
 Every feature is free this season. Payments were removed on 22 December 2026: there is no checkout, portal or webhook, and `isPro()` in `index.html` answers yes for everyone. The AI scout needs a sign-in and is capped per person and per day across the site (`DAILY_QUOTA` and `SITE_DAILY_QUOTA` in `netlify/functions/ai.js`). Bringing payments back needs terms, cancellation rights and the UK subscription rules in force from 1 January 2027.
-
-## Push alerts (Web Push)
-
-Price-change, injury and deadline alerts delivered even when the app is closed — on the **PWA**, with **no Apple Developer account** (Web Push, not APNs).
-
-- Subscriptions live in `gwedge_push_subs` (RLS-locked to the service role).
-- `push-key` / `push-subscribe` / `push-unsubscribe` functions manage subscriptions; the service worker shows notifications and deep-links to the relevant panel.
-- `push-cron` (scheduled hourly) diffs the FPL bootstrap for overnight price changes and new injury flags, and sends a deadline reminder in the final hours.
-- Enable from the **Alerts** panel; the price/injury/deadline toggles control what you receive.
-
-Env vars: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (a `mailto:` you own), plus `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (shared with billing). Generate keys with `npx web-push generate-vapid-keys`.
 
 ## Ask the model from your assistant (MCP)
 
@@ -245,9 +233,7 @@ the official SDK — its header says why, and when to swap it out.
 
 | Feature | Variables |
 |---|---|
-| AI (all Claude features) | `ANTHROPIC_API_KEY` |
-| Accounts/billing/push backend | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
-| Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |
+| Visit count and price history | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
 
 Every feature degrades gracefully (a tidy setup note) until its keys are set.
 
@@ -258,26 +244,12 @@ All data comes live from the official FPL API via the proxy (the FPL API has no 
 **All 38 panels (7 areas) are wired to live data** — see `docs/FEATURES.md` for the full panel reference.
 
 - **Free:** My Week, Overview, Gameweek recap, Gameweek Debrief, The Wire, The Model, My Squad, Transfer Planner, Captaincy Lab, Chip Strategy, Squad Planner, Manager Report, Live (Percentile and Bonus views), Players (with the Differentials and Fitness lenses), Scout Board, Player Compare, Price Predictor, Latest News, Fixtures (grid, points and clean-sheet views), Watchlist, Alerts, Mini-Leagues, Matchday, Title Race, Clubs, Ten Seasons.
-- **Pro** (gated behind the paywall): **Scout AI**, the DEFCON, Rank threats and Auto-subs views of Live, Set Piece Register, Rotation Risk, Simulators (season and what-if), Rival Scout, Ownership (your EO and the template). Live is an estimated percentile, not a true live rank, and says so.
+- **Once Pro, open to everyone this season:** the Scout, the DEFCON, Rank threats and Auto-subs views of Live, Set Piece Register, Rotation Risk, Simulators (season and what-if), Rival Scout, Ownership (your EO and the template). Live is an estimated percentile, not a true live rank, and says so.
 
 Panel names are canonical across the app, the landing page and the docs: see `docs/NAMING.md`.
 
-**Scout AI** is our own answer to third-party prediction sites, built on the data we already have plus Claude:
+**The Scout** is our own answer to third-party prediction sites, built on the data we already have:
 - A transparent **predicted-points (xP)** model — FPL's expected points scaled by availability and fixture difficulty — feeds an optimiser that picks the **Team of the Week** (best valid XI, max 3 per club) and the **captain**. Captaincy Lab now ranks by xP too.
-
-### Claude AI features
-
-All Claude calls go through **one** server function, `netlify/functions/ai.js` (per-task prompts). The **numbers come from our own models**; Claude reasons over the JSON we pass and is told not to invent data. Models are chosen per task (Haiku 4.5 for high-volume, Sonnet 4.6 for chat/reasoning).
-
-- **Ask the Scout** — a chat coach grounded in your squad, xP, fixtures and candidates.
-- **Scout AI report** — captain, gameweek picks and a read on your team.
-- **AI Transfer Planner** — concrete moves (out → in, cost, hit y/n) from your squad and fixtures.
-- **Weekly Digest** & **Last Gameweek Review** — Overview cards.
-- **Player verdicts** (Watchlist), **Chip Adviser** (Chip Strategy), **Rival Brief** (Rival Scout).
-
-The Anthropic key stays server-side — set `ANTHROPIC_API_KEY` on the Netlify site to switch them all on (without it, each shows a tidy setup note). On-demand generations are **cached per gameweek** and the buttons on free panels are **Pro-gated** to control cost.
-
-**Pro paywall:** free users see a value preview and an upgrade prompt on each Pro panel; Pro users get the live tools (lock badges disappear). The tier is real and gated end to end. Card/in-app payment is wired in Phase M4 — for now an honest in-app "Preview Pro" unlock lets the Pro experience be used and tested on the device.
 
 ## Ten seasons of history
 

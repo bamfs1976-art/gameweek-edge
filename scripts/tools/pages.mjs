@@ -194,7 +194,7 @@ function pageInjuries(snap, links) {
     edge.map(({ c, n }) => '<tr><td>' + name(c) + '</td><td>' + esc(teamShort(snap, c.team)) + '</td><td>' + POS[c.pos] + '</td><td class="num">' + c.yc + '</td><td>' + n.at + ' cards, ' + n.ban + ' match' + (n.ban === 1 ? '' : 'es') + '</td><td>' + esc(n.by ? 'by ' + n.by : '') + '</td></tr>').join('') + '</tbody></table></div>' +
     '<p class="muted" style="margin:10px 0 0">From the Premier League’s caution ladder, the same rule the app’s suspension watch reads.</p></div>' : '';
   const body = (sections || '<div class="card"><p class="muted">Nobody is flagged right now.</p></div>') + bans +
-    '<p class="muted">In the app: the <a href="/injuries">Fitness lens</a> on the players table, sorted by ownership, and push alerts for new flags.</p>';
+    '<p class="muted">In the app: the <a href="/injuries">Fitness lens</a> on the players table, sorted by ownership.</p>';
   return frame({ title: 'FPL injuries and suspensions: every flagged player with the official news | Gameweek Edge',
     desc: 'Every Fantasy Premier League player flagged injured, doubtful, suspended or unavailable, with the official news and chance of playing, plus who is one yellow card from a ban.',
     path: '/tools/injuries/', h1: 'Injuries and suspensions', lede: 'Every flagged player with the official news and chance of playing, most-owned first, and the players one caution from a ban.', body, snap, links, current: '/tools/injuries/' });

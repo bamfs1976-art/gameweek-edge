@@ -18,7 +18,7 @@ export const SITE_TITLE = 'Gameweek Edge: the calm, clear edge for FPL managers'
 /* The front door's own description, the same string the app writes for
    its home screen (SITE_DESC in index.html); dev/test-seo.mjs holds the
    two together. */
-export const SITE_DESC = 'The calm, clear companion for Fantasy Premier League managers: predicted points, an AI scout, live matchday tracking, mini-leagues, price predictions and alerts, built on the official FPL data.';
+export const SITE_DESC = 'The calm, clear companion for Fantasy Premier League managers: predicted points, live matchday tracking, mini-leagues and price predictions, built on the official FPL data.';
 /* Panels the More sheet reaches rather than an area; the first-run flow
    and the More index itself are screens, not pages. */
 const HIDDEN_SKIP = new Set(['more', 'onboard']);
