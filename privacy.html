@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#15824a">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <style>
-:root{--green:#15824a;--ink:#10171e;--ink-2:#586673;--bg:#f4f6f8;--surface:#fff;--border:rgba(12,16,20,.10)}
+:root{--green:#0f6d3d;--ink:#10171e;--ink-2:#586673;--bg:#f4f6f8;--surface:#fff;--border:rgba(12,16,20,.10)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Public Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:40px 22px 64px}
@@ -37,7 +37,7 @@ ul{padding-left:20px;margin:8px 0}
 <div class="wrap">
   <a class="back" href="/">← Back to Gameweek Edge</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: November 2026</p>
+  <p class="updated">Last updated: December 2026</p>
 
   <div class="card">
     <h2 style="margin-top:0">The short version</h2>
@@ -64,7 +64,8 @@ ul{padding-left:20px;margin:8px 0}
       (Resend), and every email has a one-click unsubscribe. Rows are protected by
       row-level security: each user can only read and write their own data.</li>
       <li><b>Billing.</b> Payments are handled entirely by Stripe. We never see or store
-      your card details: only whether your subscription is active.</li>
+      your card details. We store your Stripe customer and subscription references, your
+      plan status and a log of billing events so we can switch Pro on and off.</li>
       <li><b>Push notifications.</b> If you enable alerts, we store the push subscription
       your browser issues (an endpoint plus keys) and your alert preferences so we can
       send the notifications you asked for. Disable push at any time from the Alerts
@@ -105,7 +106,8 @@ ul{padding-left:20px;margin:8px 0}
     <ul>
       <li>No ads, ever.</li>
       <li>No third-party trackers, no advertising SDKs, no data brokers.</li>
-      <li>No analytics at all until you have said yes.</li>
+      <li>No analytics identifier until you have said yes. Before that, only the bare tally
+      described above.</li>
       <li>We never sell or share your data.</li>
       <li>We don't ask for your FPL login. The app uses only public endpoints.</li>
     </ul>
@@ -115,7 +117,9 @@ ul{padding-left:20px;margin:8px 0}
     local storage on your device. Account, push and analytics data live in our Supabase
     (PostgreSQL) database. Serverless functions run on Netlify. AI features send only the
     match/squad statistics shown in the app to Anthropic's Claude API to generate a
-    response; no account identifiers are included in that context. If you load a squad
+    response; no account identifiers are included in that context. Fonts load from Google Fonts,
+    and club badges and player photos load from the Premier League's image servers, so
+    those services receive your IP address when a page opens. If you load a squad
     from a screenshot, that image is sent to the same API to read the player names, and
     we do not store it. Crop out anything personal you would rather not send.</p>
 
@@ -125,6 +129,9 @@ ul{padding-left:20px;margin:8px 0}
       <li>Delete your account data: sign in and contact us (below) and we'll remove your
       profile, watchlist, rivals, team-news notes, alert settings and push subscriptions.</li>
       <li>Clear local data any time via your browser's site-data settings.</li>
+      <li>Ask us for a copy of your data, or ask us to correct it, using the address
+      below. If you are unhappy with our answer you can complain to the Information
+      Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</li>
     </ul>
 
     <h2>Contact</h2>

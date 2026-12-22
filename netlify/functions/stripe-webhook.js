@@ -11,6 +11,13 @@
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 
+/* What the audit log keeps. Stripe's full object carries the buyer's name,
+   email and billing address, which the log has no use for. */
+function auditPayload(o) {
+  return { id: o.id, object: o.object, mode: o.mode, status: o.status, payment_status: o.payment_status,
+    customer: o.customer, subscription: o.subscription, amount_total: o.amount_total, currency: o.currency };
+}
+
 exports.handler = async (event) => {
   const key = process.env.STRIPE_SECRET_KEY;
   const whsec = process.env.STRIPE_WEBHOOK_SECRET;
@@ -62,7 +69,7 @@ exports.handler = async (event) => {
 
     /* Audit log (stripe_event_id is unique → ignore duplicate deliveries). */
     await sb.from('gwedge_billing_events')
-      .upsert({ stripe_event_id: evt.id, event_type: evt.type, user_id: userId, payload: obj },
+      .upsert({ stripe_event_id: evt.id, event_type: evt.type, user_id: userId, payload: auditPayload(obj) },
         { onConflict: 'stripe_event_id', ignoreDuplicates: true });
   } catch (e) {
     return { statusCode: 500, body: 'Handler error' };

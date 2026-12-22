@@ -304,7 +304,7 @@ try{
   --hero-b:#0b5c34;
   --hero-ink:#ffffff;
   --green:#147e48;
-  --green-bright:#1f9d5c;
+  --green-bright:#0f6d3d;
   --green-soft:rgba(31,157,92,.11);
   --green-glow:rgba(31,157,92,.20);
   --amber:#8f5a12;
@@ -1144,7 +1144,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
   border-radius:var(--r-pill);padding:6px 11px;font-size:.74rem;font-weight:600;cursor:pointer;
   white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
 .cp-tg:hover{color:var(--text)}
-.cp-tg.on{background:var(--green-bright);border-color:var(--green-bright);color:#0A0C0F}
+.cp-tg.on{background:var(--green-bright);border-color:var(--green-bright);color:var(--on-brand)}
 .cp-tie{display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0}
 .cp-tie>span{font-size:var(--fs-min);font-weight:800;color:var(--text-3);flex:0 0 auto}
 .cp-rules summary{cursor:pointer;font-size:.76rem;font-weight:600;color:var(--green)}
@@ -1154,10 +1154,10 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
   border-radius:var(--r-pill);padding:6px 12px;font-size:.76rem;font-weight:600;cursor:pointer;
   white-space:nowrap;transition:background .14s,color .14s,border-color .14s}
 .lensbtn:hover{color:var(--text)}
-/* Dark ink on the bright fill, not white. White on #00D26A is 2.0:1 and on
-   the light theme's #1f9d5c it is 3.5:1 — both well under AA at this size.
-   #0A0C0F clears it in both (9.7:1 and 5.6:1). */
-.lensbtn.on{background:var(--green-bright);border-color:var(--green-bright);color:#0A0C0F}
+/* Dark ink on the bright fill, not white. White on #00D26A is 2.0:1.
+   --on-brand is dark on the dark theme's bright
+   green and white on the light theme's #0f6d3d, which clears AA in both. */
+.lensbtn.on{background:var(--green-bright);border-color:var(--green-bright);color:var(--on-brand)}
 .lensbtn.lk{color:var(--lock)}
 .lensbtn.lk.on{background:var(--lock);border-color:var(--lock);color:var(--lock-on)}
 .lensbtn svg{vertical-align:-1px}
@@ -6192,7 +6192,7 @@ function consentSwitchHtml(){
     '<div class="seg mode-seg">'+opt('no','Off','Nothing is counted and no identifier is stored')+
       opt('yes','On','Anonymous counts of which panels get used')+'</div>'+
     '<p class="modal-hint" style="margin:6px 0 12px">'+
-      (c==null?'You have not chosen yet, so it is off.':'Turning it off deletes the identifier from this device.')+
+      (c==null?'You have not chosen yet, so only a bare tally of visits runs, with no identifier.':'Turning it off deletes the identifier from this device.')+
       ' <a href="/privacy.html" style="color:var(--green-bright)">What we collect</a></p></div>';
 }
 function wireConsentSwitch(root){
@@ -6896,10 +6896,10 @@ const FPL_BASICS=[
    page. dev/test-seo.mjs holds this and landing.html's FAQ together. */
 const FAQ=[
   {"q": "Is this the official Fantasy Premier League app?", "a": "No. Gameweek Edge is an independent companion that uses the official FPL data to give you deeper analysis. It isn't affiliated with, endorsed by, or connected to the Premier League or the official Fantasy Premier League game."},
-  {"q": "How is this different from the official app or a live-rank site?", "a": "The official app is where you set your team, but it has no predictions, no AI and a reputation for freezing on big gameweeks. Live-rank sites are great for your in-play rank and effective ownership, but they're ad-supported, desktop-first and stop at the numbers. Gameweek Edge gives you the live rank and EO, from the official data, ad-free and built for your phone. Then adds predicted points and an AI scout that tells you what to actually do next."},
-  {"q": "Do I need to pay?", "a": "No: the Free tier has everything you need to run your own team. Pro unlocks the AI scout, rival intelligence and the simulators for £3.99/month or £24.99 a season, and you can cancel anytime."},
+  {"q": "How is this different from the official app or a live-rank site?", "a": "The official app is where you set your team, but it has no predicted points and no AI scout. Live-rank sites are great for your in-play rank and effective ownership, but they're ad-supported, desktop-first and stop at the numbers. Gameweek Edge gives you the live rank and EO, from the official data, ad-free and built for your phone. Then adds predicted points and an AI scout that tells you what to actually do next."},
+  {"q": "Do I need to pay?", "a": "No: the Free tier has everything you need to run your own team. Pro unlocks the AI scout, rival intelligence and the simulators. It costs £3.99 a month, renewing until you cancel, or £24.99 for a season pass with no renewal."},
   {"q": "Which devices does it work on?", "a": "Any modern browser, on iPhone and Android. Add it to your home screen for a full-screen, app-like experience that works offline and can send you alerts."},
-  {"q": "Is my data safe?", "a": "Yes. We only use your public FPL Manager ID and the official data. Your account, watchlist and preferences are protected with row-level security, and we never sell your data or show ads."},
+  {"q": "Is my data safe?", "a": "Yes. Linking a team needs only your public FPL Manager ID. If you create an account we also store your email address. The privacy policy lists everything we keep. Your account, watchlist and preferences are protected with row-level security, and we never sell your data or show ads."},
   {"q": "How accurate is the AI?", "a": "The numbers, predicted points, optimal teams, probabilities, come from our own transparent models built on the official data. The AI explains the picks and is instructed to use only that data, so it won't invent stats."}
 ];
 async function hydrateFplBasics(host){
