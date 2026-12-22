@@ -32,6 +32,11 @@ import { dirname, join, extname } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WWW = join(ROOT, 'www');
+/* The published app has no Social Studio (scripts/strip-studio.mjs), so the
+   checks on its cards load the source file, which the private copy is built
+   from. Everything else on this page is the published build. */
+const withStudio = (p) => p.route('**/index.html', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
+  body: readFileSync(join(ROOT, 'index.html'), 'utf8') }));
 const PORT = 8094, API_PORT = 8095;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -1872,6 +1877,7 @@ section('the gameweek stats pack renders, and only for a scored gameweek');
     const p = await browser.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
+    await withStudio(p);
     await p.route('**/api/fpl/bootstrap-static*', async (route) => {
       const res = await route.fetch();
       const body = JSON.parse(await res.text());
@@ -3135,6 +3141,7 @@ section('the gameweek pack actually builds its cards');
   const sp = await browser.newPage();
   const sErrors = [];
   sp.on('pageerror', (e) => sErrors.push(e.message));
+  await withStudio(sp);
   await sp.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await sp.waitForTimeout(1400);
 
