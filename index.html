@@ -1903,6 +1903,64 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .mw-exp[open] summary::before{transform:rotate(90deg)}
 .mw-exp ul{margin:8px 0 2px;padding-left:15px}
 .mw-exp li{font-size:.76rem;color:var(--text-2);line-height:1.5;margin-bottom:4px}
+/* ── Simple pages (Home, Transfers, Captain in Simple mode) ── */
+.sp,.sp-head{max-width:640px}
+.sp{display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.45}
+.sp-head{margin-bottom:18px}
+.sp-head h1{font-size:var(--fs-xl);line-height:1.15;letter-spacing:-.02em;margin:0}
+.sp-sub{margin:4px 0 0;color:var(--text-2);font-size:15px}
+.sp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:-12px;color:var(--green);font-weight:600;font-size:15px;text-decoration:none}
+.sp p,.sp ul,.sp dl,.sp dd{margin:0}
+.sp ul{padding:0;list-style:none;color:var(--text-2);display:grid;gap:4px}
+.sp h2{font-size:17px;font-weight:700;margin:0;color:var(--text)}
+.sp h3{font-size:14px;font-weight:600;margin:6px 0 0;color:var(--text-2)}
+.sp-card{display:flex;flex-direction:column;gap:10px;border-color:var(--border-2)}
+.card.sp-flush{padding:0;gap:0;overflow:hidden}
+.sp-lead{border-color:var(--green)}
+.sp-lead h2{font-size:14px;color:var(--green)}
+.sp-grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.sp-lab{font-size:13px;color:var(--text-2);display:block}
+.sp-call{font-size:var(--fs-lg);font-weight:700;line-height:1.25;display:block;color:var(--text)}
+.sp-why{font-size:14px;color:var(--text-2);display:block;font-weight:400}
+.sp-row{display:flex;align-items:center;gap:12px;padding:14px 16px;color:var(--text);text-decoration:none}
+.sp-row+.sp-row{border-top:1px solid var(--border)}
+.sp-num{text-align:right;flex:0 0 auto}
+.sp-num b{display:block;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;line-height:1.2}
+.sp-num b.sp-hero{font-size:var(--fs-2xl)}
+.sp-go{color:var(--text-3);font-size:24px;line-height:1;flex:0 0 auto}
+.sp .pos{color:var(--green)}.sp .neg{color:var(--red)}.sp .warn{color:var(--amber)}
+.sp-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.sp h2+.sp-item,.sp h3+.sp-item,#sp-targets .sp-item:first-child{border-top:0}
+.sp-item b{font-size:16px;font-weight:600}
+.sp-item+.sp-item{margin-top:-10px}
+#sp-targets .sp-item+.sp-item{margin-top:0}
+.sp-tag{font-weight:600;font-size:14px;text-align:right;flex:0 0 auto}
+.sp-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:18px;flex:0 0 auto}
+.sp-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;overflow-wrap:anywhere}
+.sp-arrow{color:var(--green);font-size:22px}
+.sp-big{font-size:17px;border-top:1px solid var(--border);padding-top:12px}
+.sp-big b{font-family:var(--font-mono);font-size:var(--fs-lg);font-weight:600}
+.sp-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sp-seg button{min-height:44px;border:1px solid var(--border-3);border-radius:var(--r-md);background:var(--surface-3);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sp-seg button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.sp-more{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;font:inherit;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
+.sp-top{display:flex;align-items:flex-start;gap:12px}
+.sp-name{font-size:var(--fs-xl);font-weight:700;line-height:1.2}
+.sp-det>summary{cursor:pointer}
+.sp-card .sp-det>summary{min-height:44px;display:flex;align-items:center;color:var(--green);font-weight:600}
+.sp-plan>summary::-webkit-details-marker{display:none}
+.sp-plan[open]>summary{margin-bottom:12px}
+.sp-plan[open]>summary .sp-go{transform:rotate(90deg)}
+.sp-det dl{display:grid;gap:8px;border-top:1px solid var(--border);padding:12px 0;font-size:14px}
+.sp-det dl div{display:flex;justify-content:space-between;gap:12px}
+.sp-det dt{color:var(--text-2)}
+.sp-det dd{font-family:var(--font-mono);font-weight:600}
+.sp-link{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;background:none;color:var(--green);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.sp-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2)}
+.sp .sp-legal{font-size:13px;line-height:1.5;color:var(--text-3)}
+.sp-offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.sp-offer .sp-grow{flex:1 1 220px}
+.sp-offer .btn{min-height:44px}
 @media(max-width:520px){.mw-lab{width:100%;margin-bottom:2px}.mw-head{flex-wrap:wrap}.mw-exp{margin-left:0}}
 
 /* ── Community aggregate strip ─────────────────────────── */
@@ -4858,6 +4916,9 @@ function getMid(g){try{return localStorage.getItem(midKey(g))||'';}catch(_){retu
 function setMid(v,g){
   const id=g||GAME.id,key=midKey(id),col=MID_COL[id];
   try{v?localStorage.setItem(key,String(v)):localStorage.removeItem(key);}catch(_){}
+  /* Linking keeps the mode on screen. Without this, migrateDisplayMode read
+     every newly linked team as an old one and moved it to Terminal. */
+  try{if(v&&!localStorage.getItem('ge-mode'))localStorage.setItem('ge-mode',displayMode());}catch(_){}
 }
 
 /* ── Formatting helpers ────────────────────────────────── */
@@ -5521,7 +5582,7 @@ function modeSwitchHtml(){
     '<b>'+label+'</b><span>'+why+'</span></button>';
   return '<div class="mode-switch" role="group" aria-label="Display mode">'+
     '<div class="mode-switch-h">Display mode</div>'+
-    '<div class="seg mode-seg">'+opt('simple','Simple','Five panels in the rail; everything else under More')+
+    '<div class="seg mode-seg">'+opt('simple','Simple','Short pages and five panels; everything else under More')+
       opt('terminal','Terminal','Every panel, the full app')+'</div>'+
     '<p class="modal-hint" style="margin:6px 0 12px">Saved on this device.</p></div>';
 }
@@ -7297,6 +7358,7 @@ function renderPage(panelId){
 
   pages.innerHTML=
     '<main class="page active" id="main" tabindex="-1">'+
+      (simplePage(panelId)?spHeadHtml(panelId):
       '<div class="page-head">'+
         '<div class="page-head-row">'+
           '<div class="ph-text">'+
@@ -7309,7 +7371,7 @@ function renderPage(panelId){
           pageToolsHtml(panelId)+
         '</div>'+
       '</div>'+
-      areaTabsHtml(panelId)+
+      areaTabsHtml(panelId))+
       body+
     '</main>';
 
@@ -7949,6 +8011,218 @@ async function hydrateOnboard(host){
     '</div>';
 }
 
+/* ── SIMPLE PAGES ─────────────────────────────────────────
+   Simple mode gives Home, Transfers and Captain a short page each: the
+   answer first, in plain words, with the workings one tap away. Terminal
+   mode keeps the full pages untouched. The numbers come from the same
+   functions as the full pages, so the two never give different advice.
+   simplePage() is the only switch. */
+const SP_TITLE={myweek:'Your week',transfers:'Transfers',captain:'Captain'};
+function simplePage(id){
+  if(!SP_TITLE[id]||!simpleNav())return false;
+  if(id==='myweek')return !!getMid();
+  return !(id==='transfers'&&TP_VIEW==='plan');
+}
+function spHeadHtml(id){
+  return '<div class="sp-head">'+(id==='captain'&&getMid()
+      ?'<a class="sp-back" href="/week" onclick="openPanel(\'myweek\');return false"><span aria-hidden="true">‹</span> Your week</a>':'')+
+    '<h1>'+SP_TITLE[id]+'</h1><p class="sp-sub" id="sp-sub">&nbsp;</p></div>';
+}
+function spSub(host,text){
+  const m=host.closest('main'),el=m&&m.querySelector('#sp-sub');if(el)el.textContent=text;
+}
+const spMoney=t=>'£'+((t||0)/10).toFixed(1)+'m';
+const spPts=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+function spClub(b,id){return (b.teams[id]||{}).name||teamShort(b,id);}
+/* The next match in words. It names the gameweek only when that is not the
+   one the page is about, which is how a blank shows up. */
+function spMatch(b,n,gw){
+  if(!n)return 'No match scheduled';
+  const t=Object.values(b.teams).find(x=>x&&x.short_name===n.opp);
+  return (n.home?'At home to ':'Away to ')+(t?t.name:n.opp)+(gw&&n.event&&n.event!==gw?' in Gameweek '+n.event:'');
+}
+function spDeadline(b,fixtures){
+  const dl=boardDeadline(gwPhase(b,fixtures).target||b.upcoming||null,b.events,null);
+  return {gw:dl.event?dl.event.id:null,text:dl.event?'Gameweek '+dl.event.id+' deadline: '+fmtDeadline(dl.event.deadline_time):'The season is complete'};
+}
+/* The recommended transfer, for Home and Transfers alike. It budgets with
+   what the squad sells for, as the full Transfer Planner does. */
+async function spMove(b,fixtures,nf,picks,mid,hist){
+  const squad0=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
+  await attachRecent(b,squad0.map(e=>e.id));
+  const trs=await loadTransfers(mid).catch(()=>null);
+  const squad=saleSquad(squad0,purchasePrices(squad0.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
+    chips:hist?hist.chips:[],startGw:hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99}));
+  const byId={};squad.forEach(e=>{byId[e.id]=e;});
+  const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
+  const capM=captainModel(b,nf,xiEls,3);
+  const bank=(picks.entry_history&&picks.entry_history.bank)||0;
+  const best=bestTransfer(b,squad,xiEls.map(e=>byId[e.id]||e),bank,buildHorizon(b,fixtures,5),new Set(capM.picks.slice(0,2).map(p=>p.el.id)));
+  return {best,fr:transferFrame(best,bank,1,5,hasCap('transferCost')),squad:squad0,xiEls,capM};
+}
+/* Chips come in two sets, so a chip played in the first half of the season
+   is back in hand for the second. */
+function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
+  const g=gw||b.cur.id,half=tpHalf(g);
+  const used=((hist&&hist.chips)||[]).filter(c=>tpHalf(Number(c.event))===half).map(c=>c.name);
+  const left=['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k));
+  if(!left.length)return {call:'All played',why:half===1?'You get a new set in Gameweek '+(TP_HALF_GWS+1):'You have used every chip this season'};
+  /* Only gameweeks still open to change. A round already under way has few
+     matches left, which chipAdvice would read as a blank and suggest a chip
+     nobody can play any more. */
+  const at0=x=>x.window==='now'?g:Number(String(x.window).replace(/\D/g,''));
+  const a=chipAdvice(b,fixtures.filter(f=>f.event>=g),left,xiEls,capHintFrom(capM,nf)).all.find(x=>x.window!=='hold'&&at0(x)>=g);
+  if(!a)return {call:'Save them',why:'No chip stands out for Gameweek '+g};
+  const at=at0(a);
+  const why=a.chip==='wildcard'?'Several of your starting eleven are doubtful or out'
+    :a.chip==='freehit'?'Some clubs have no match that week'
+    :/double/.test(a.reason)?'Some clubs play twice that week':'Your captain has a standout match';
+  return at===g?{call:'Consider '+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
+}
+function spRow(to,label,call,why,num,unit,cls){
+  return '<a class="sp-row" href="'+(PANEL_PATH[to]||'/'+to)+'" onclick="openPanel(\''+to+'\');return false">'+
+    '<span class="sp-grow"><span class="sp-lab">'+label+'</span><span class="sp-call">'+call+'</span><span class="sp-why">'+why+'</span></span>'+
+    (num?'<span class="sp-num"><b class="'+(cls||'')+'">'+num+'</b><span class="sp-lab">'+unit+'</span></span>':'')+
+    '<span class="sp-go" aria-hidden="true">›</span></a>';
+}
+/* The full notice lives in the side menu, which a phone keeps shut, so Home
+   repeats it from there word for word. */
+function spFoot(full){
+  const n=document.querySelector('.sb-foot-legal');
+  return '<div class="sp-mode"><span>You are in Simple mode</span><button type="button" class="sp-link" onclick="setDisplayMode(\'terminal\')">Show everything</button></div>'+
+    '<p class="sp-legal">'+esc(full&&n?n.textContent.trim():'Projections are estimates, can be wrong and are never a guarantee.')+'</p>';
+}
+function spLinkCard(why){
+  return '<section class="card sp-card"><h2>Add your team</h2><p class="sp-why">'+why+'</p>'+linkTeamFlowHtml({browse:false})+'</section>';
+}
+async function simpleWeek(host,mid){
+  const b=await boot();
+  const [fixtures,picks,hist]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),loadHistory(mid)]);
+  const nf=buildNextFix(b,fixtures),M=await spMove(b,fixtures,nf,picks,mid,hist);
+  let pts=null;
+  try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
+  catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
+  if(!host.isConnected)return;
+  const dl=spDeadline(b,fixtures),cap=M.capM.picks[0],best=M.best,chip=spChip(b,fixtures,hist,M.xiEls,M.capM,nf,dl.gw);
+  spSub(host,dl.text);
+  const out=M.squad.filter(e=>e.status&&e.status!=='a'||e.chance_of_playing_next_round!=null&&e.chance_of_playing_next_round<100);
+  const news=out.map(e=>{const c=e.chance_of_playing_next_round,no=c===0||c==null&&e.status!=='d';
+    return '<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b>'+
+      '<span class="sp-why">'+esc(e.news||STATUS_LABEL[e.status]||'Doubtful')+'</span></span>'+
+      '<span class="sp-tag '+(no?'neg':'warn')+'">'+(no?'Out':c==null?'Doubtful':c+'% to play')+'</span></button>';}).join('');
+  const fit=M.squad.length-out.length,done=!!b.cur.finished;
+  host.innerHTML='<div class="sp">'+
+    '<section class="card sp-card sp-flush" aria-label="Your decisions">'+
+      (cap?spRow('captain','Captain',esc(cap.el.web_name),esc(spMatch(b,nf[cap.el.team],dl.gw)),cap.xp.toFixed(1),'points')
+        :spRow('captain','Captain','No pick yet','No attacker in your eleven is fit to captain'))+
+      (best?spRow('transfers','Transfer',esc(best.out.web_name)+' → '+esc(best.cand.web_name),'Over five fixtures, '+spMoney(M.fr.bankAfter*10)+' left',spPts(best.gain),'points','pos')
+        :spRow('transfers','Transfer','Save it','No move gains enough over five fixtures'))+
+      spRow('chips','Chip',esc(chip.call),esc(chip.why))+
+    '</section>'+
+    '<section class="card sp-card"><h2>Team news</h2>'+news+
+      '<p class="sp-why">'+(out.length?(fit?'Your other '+fit+' player'+(fit===1?' is':'s are')+' fit.':''):'All '+fit+' of your players are fit.')+'</p></section>'+
+    (pts==null?'':'<section class="card sp-card sp-flush" aria-label="Your points">'+
+      spRow(done?'gwreport':'liverank','Gameweek '+b.cur.id+(done?'':' so far'),pts+' points',
+        done&&b.cur.average_entry_score?'The FPL average was '+b.cur.average_entry_score:'See your live points')+'</section>')+
+    spFoot(true)+'</div>';
+}
+let SP_POS=3;
+function spTargetsHtml(){
+  const S=window._spT;if(!S)return '';
+  return S.b.elements.filter(e=>e.element_type===SP_POS&&e.status==='a'&&e.minutes>0&&!S.own.has(e.id))
+    .map(e=>({e,h:horizonXP(S.b,e,S.hz)})).sort((a,c)=>c.h-a.h).slice(0,5)
+    .map(({e,h})=>'<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b>'+
+      '<span class="sp-why">'+esc(spClub(S.b,e.team))+', '+spMoney(e.now_cost)+'</span></span><span class="sp-val">'+h.toFixed(1)+'</span></button>').join('')
+    ||'<p class="sp-why">No players to show yet.</p>';
+}
+function spPick(pos,btn){
+  SP_POS=pos;
+  btn.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+  const el=document.getElementById('sp-targets');if(el)el.innerHTML=spTargetsHtml();
+}
+/* FPL's own price figure when it publishes one, our estimate when it does
+   not: the rule the Price Predictor uses. */
+function spPrices(b,squad){
+  const now=Date.now(),src=priceSource(b.elements,now),total=(b.raw&&b.raw.total_players)||10e6;
+  const read=e=>{
+    if(src.official){const m=fplPriceMove(e);if(!m||priceLocked(m,now))return null;
+      const p=m.proj.length?m.proj[0].pct:m.pct;return {e,st:priceStatus(p,'official'),w:Math.abs(p)};}
+    const p=priceChangeProb(e,total);return p.dir==='flat'?null:{e,st:priceStatus(p.prob,'estimate',p.dir),w:p.prob};};
+  const own=new Set(squad.map(e=>e.id)),all=b.elements.map(read).filter(x=>x&&x.st.tone!=='flat').sort((a,c)=>c.w-a.w);
+  const row=x=>'<button type="button" class="sp-item" onclick="openPlayer('+x.e.id+')"><span class="sp-grow"><b>'+esc(x.e.web_name)+'</b>'+
+    '<span class="sp-why">'+esc(spClub(b,x.e.team))+', '+spMoney(x.e.now_cost)+'</span></span><span class="sp-tag '+(x.st.tone==='rise'?'pos':'neg')+'">'+esc(x.st.label)+'</span></button>';
+  const mine=all.filter(x=>own.has(x.e.id)),others=all.filter(x=>!own.has(x.e.id)&&x.st.tone==='rise').slice(0,2);
+  return '<section class="card sp-card"><h2>Next price changes</h2>'+
+    (squad.length?(mine.length?'<h3>In your team</h3>'+mine.map(row).join(''):'<p class="sp-why">None of your players is likely to change.</p>'):'')+
+    (others.length?(squad.length?'<h3>Players you could buy</h3>':'')+others.map(row).join(''):squad.length?'':'<p class="sp-why">Nobody is likely to rise.</p>')+
+    '<a class="sp-link" href="/prices" onclick="openPanel(\'price\');return false">All price changes</a></section>';
+}
+async function simpleTransfers(host,b,fixtures,stale){
+  const mid=getMid(),nf=buildNextFix(b,fixtures);
+  let M=null;
+  if(mid){
+    const [picks,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadHistory(mid).catch(()=>null)]);
+    M=await spMove(b,fixtures,nf,picks,mid,hist);
+  }
+  if(stale())return;
+  const best=M&&M.best,hit=best?best.gain-4:0;
+  window._spT={b,hz:buildHorizon(b,fixtures,5),own:new Set((M?M.squad:[]).map(e=>e.id))};
+  spSub(host,'Over the next five fixtures');
+  const side=(l,e)=>'<div><span class="sp-lab">'+l+'</span><span class="sp-call">'+esc(e.web_name)+'</span><span class="sp-why">'+spMoney(e.now_cost)+'</span></div>';
+  host.innerHTML='<div class="sp">'+
+    (!M?spLinkCard('See your best move, worked out from your own squad and budget.')
+      :best?'<section class="card sp-card sp-lead"><h2>Your best move</h2>'+
+        '<div class="sp-swap">'+side('Sell',best.out)+'<span class="sp-arrow" aria-hidden="true">→</span>'+side('Buy',best.cand)+'</div>'+
+        '<p class="sp-big"><b class="pos">'+spPts(best.gain)+'</b> predicted points</p>'+
+        '<p class="sp-why">'+(hit>0?'Still ahead after a 4-point hit: '+spPts(hit)+'.':'Not worth a 4-point hit.')+'</p>'+
+        '<p class="sp-why">Leaves '+spMoney(M.fr.bankAfter*10)+' in the bank.</p></section>'
+      :'<section class="card sp-card sp-lead"><h2>Your best move</h2><p class="sp-call">Save your transfer</p>'+
+        '<p class="sp-why">No move gains more than '+MIN_TR_GAIN+' points over five fixtures.</p></section>')+
+    '<section class="card sp-card"><h2>Players to target</h2><p class="sp-why">Predicted points over five fixtures'+(M?', leaving out your players':'')+'</p>'+
+      '<div class="sp-seg" role="group" aria-label="Position">'+[[1,'GK','Goalkeepers'],[2,'DEF','Defenders'],[3,'MID','Midfielders'],[4,'FWD','Forwards']].map(p=>
+        '<button type="button" aria-label="'+p[2]+'" aria-pressed="'+(p[0]===SP_POS)+'" onclick="spPick('+p[0]+',this)">'+p[1]+'</button>').join('')+'</div>'+
+      '<div id="sp-targets">'+spTargetsHtml()+'</div></section>'+
+    spPrices(b,M?M.squad:[])+
+    (M?'<button type="button" class="card sp-more" onclick="tpGo(\'plan\')"><span class="sp-grow">Plan six weeks ahead</span><span class="sp-go" aria-hidden="true">›</span></button>':'')+
+    spFoot()+'</div>';
+}
+function simpleCaptain(host,b,fixtures,nf,model,mine){
+  const dl=spDeadline(b,fixtures),gw=dl.gw;
+  spSub(host,(gw?'Gameweek '+gw+', ':'')+(mine?'from your starting eleven':'from every club'));
+  const [top,...rest]=model.picks,e=top.el,conf=confWord(confTier(captainConfidence(model).value));
+  const band=p=>p.band.p10+' to '+p.band.p90+' points';
+  const line=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+  host.innerHTML='<div class="sp">'+
+    '<section class="card sp-card sp-lead"><div class="sp-top"><div class="sp-grow"><h2>Top pick</h2><span class="sp-name">'+esc(e.web_name)+'</span>'+
+      '<span class="sp-why">'+esc(spClub(b,e.team))+'. '+esc(spMatch(b,nf[e.team],gw))+'</span></div>'+
+      '<span class="sp-num"><b class="sp-hero">'+top.xp.toFixed(1)+'</b><span class="sp-lab">points</span></span></div>'+
+      '<p>As captain, '+band(top)+' in most outcomes.</p>'+
+      '<ul>'+(e.penalties_order===1?'<li>First-choice penalty taker</li>':'')+'<li>'+conf+' confidence</li></ul>'+
+      '<details class="sp-det"><summary>Show the detail</summary><dl>'+
+        (top.haul!=null?line('Chance of 10 points or more',Math.round(top.haul*100)+'%')+line('Chance of 2 points or fewer',Math.round(top.blank*100)+'%'):'')+
+        line('Owned by',e.selected_by_percent+'%')+line('Gain on the average captain',spPts(top.ev))+
+      '</dl><p class="sp-why">The two chances are before the captain’s double.</p></details></section>'+
+    (rest.length?'<section class="card sp-card"><h2>Other choices</h2>'+rest.map(p=>
+      '<button type="button" class="sp-item" onclick="openPlayer('+p.el.id+')"><span class="sp-grow"><b>'+esc(p.el.web_name)+'</b>'+
+        '<span class="sp-why">'+esc(spClub(b,p.el.team))+'. '+esc(spMatch(b,nf[p.el.team],gw))+'</span><span>'+band(p)+' in most outcomes</span></span>'+
+        '<span class="sp-val">'+p.xp.toFixed(1)+'</span></button>').join('')+'</section>':'')+
+    (getMid()?'':spLinkCard('See the best captain from your own squad.'))+
+    '<details class="sp-det sp-plan"><summary class="card sp-more"><span class="sp-grow">Captains for the next seven weeks</span><span class="sp-go" aria-hidden="true">›</span></summary>'+captainPlanCard(b,fixtures,7)+'</details>'+
+    '<p class="sp-legal">Points are the forecast before the captain’s double.</p>'+spFoot()+'</div>';
+}
+/* People who linked a team before Simple mode existed were put in Terminal
+   and have never been shown the choice. Asked once, on Home. */
+function spOfferHtml(){
+  try{if(displayMode()!=='terminal'||localStorage.getItem('ge-simple-offer'))return '';}catch(_){return '';}
+  return '<div class="card sp-offer" id="sp-offer"><span class="sp-grow"><b>Try a simpler view</b><span class="sp-why">Your captain, transfer and chip first. Switch back at any time.</span></span>'+
+    '<button type="button" class="btn btn-primary btn-sm" onclick="spOfferDone();setDisplayMode(\'simple\')">Try it</button>'+
+    '<button type="button" class="btn btn-ghost btn-sm" onclick="spOfferDone()">No thanks</button></div>';
+}
+function spOfferDone(){
+  try{localStorage.setItem('ge-simple-offer','done');}catch(_){}
+  const el=document.getElementById('sp-offer');if(el)el.remove();
+}
+
 /* ── My Week: the six-line personalised briefing ──────────
    Rank · Captain · Transfer · Chip · Watchlist · Fixture. The
    Captain / Transfer / Chip rows carry an "Explain this" drawer with the
@@ -7966,6 +8240,7 @@ async function hydrateMyWeek(host){
       linkTeamFlowHtml()+
       '</div>';
     return;}
+  if(simplePage('myweek'))return simpleWeek(host,mid);
   const b=await boot();
   const [fixtures,picks,hist,entry]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),
     loadHistory(mid),loadEntry(mid).catch(()=>null)]);
@@ -8066,7 +8341,7 @@ async function hydrateMyWeek(host){
      has to open both or half the audience never sees it — which is
      exactly the half that has a team. Same builder, same cards. */
   host.innerHTML=
-    dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
+    spOfferHtml()+dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
     '<div class="card mw-card">'+
       '<div class="qd-head"><span class="qd-label"><span class="tk-dot" aria-hidden="true"></span>Your week</span>'+
         '<span class="qd-meta">'+esc(phaseNote)+' · '+stamp+'</span></div>'+
@@ -17721,8 +17996,9 @@ async function hydrateTransfers(host){
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   if(stale())return;
   if(urlEntryOnce('transfers'))TP_DRAFT=urlPick('draft',TP_DRAFT,null,v=>String(v).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||null);
-  const bar='<div class="lensbar" id="tp-views">'+TP_VIEWS.map(v=>'<button class="lensbtn'+(v.id===TP_VIEW?' on':'')+'" data-view="'+v.id+'" onclick="tpGo(\''+v.id+'\')">'+esc(v.label)+'</button>').join('')+'</div>';
+  const bar='<div class="lensbar" id="tp-views">'+TP_VIEWS.map(v=>'<button class="lensbtn'+(v.id===TP_VIEW?' on':'')+'" data-view="'+v.id+'" onclick="tpGo(\''+v.id+'\')">'+esc(v.id==='solver'&&simpleNav()?'Best move':v.label)+'</button>').join('')+'</div>';
   if(TP_VIEW==='plan'){await renderPlanView(host,b,fixtures,bar,stale);return;}
+  if(simplePage('transfers')){await simpleTransfers(host,b,fixtures,stale);return;}
   /* Career context for the move itself. The single most expensive transfer
      mistake is buying the back of a hot streak — and the streak is visible in
      the form table, while the reason it will end is not. */
@@ -18266,16 +18542,18 @@ async function hydrateCaptain(host){
   let pool=b.elements.filter(captainEligible);
   let scopeNote='Eligible captains across the league. Attackers only (MID/FWD), 60%+ to play.';
   const mid=getMid();
+  let own=false;
   if(mid){
     try{const picks=await loadPicks(mid,b.cur.id);
       await attachRecent(b,picks.picks.map(p=>p.element));   /* recent-form minutes, as Home and My Squad use */
       const xi=new Set(picks.picks.filter(p=>p.position<=11).map(p=>p.element));
       const mine=pool.filter(e=>xi.has(e.id));
-      if(mine.length){pool=mine;scopeNote='Scored from the eligible captains in your starting XI for GW'+b.cur.id+'.';}
+      if(mine.length){pool=mine;own=true;scopeNote='Scored from the eligible captains in your starting XI for GW'+b.cur.id+'.';}
     }catch(_){}
   }
   const model=captainModel(b,nf,pool,3);
   if(!model.picks.length){host.innerHTML=stateBox('star','No eligible captain yet','Captain picks appear once fixtures are set and an attacker is 60%+ to play.');return;}
+  if(simplePage('captain')){if(host.isConnected)simpleCaptain(host,b,fixtures,nf,model,own);return;}
   const conf=captainConfidence(model);
   const ranked=pool.map(e=>({e,xp:epn(e)})).filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
   const diff=model.picks.map(p=>p.el).find(e=>parseFloat(e.selected_by_percent)<15);
