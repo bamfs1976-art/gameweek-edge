@@ -236,8 +236,8 @@ try {
    new — and a stale marker fails loudly here rather than silently passing,
    because the string will still be present and the check will simply stop
    being informative. Hence the date. */
-const MARKER = { text: 'f.event<=cur.id', since: '2026-09-05',
-  what: 'the staleness check that notices a LATER gameweek has kicked off' };
+const MARKER = { text: 'id="acct-label">Settings', since: '2026-12-22',
+  what: 'the no-accounts version (the account button reads Settings)' };
 /* Rotated from 'function chipPlaysByGw' (2026-09-04), confirmed live by
    run 72 — the first run in eight days whose green meant anything.
 

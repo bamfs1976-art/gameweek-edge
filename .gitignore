@@ -37,3 +37,4 @@ graphify-out/
 
 # Rank-odds backtest cache: raw manager histories with entry ids (dev/rank-odds-sample.mjs).
 dev/.rank-odds-cache/
+www-studio/

@@ -22,7 +22,7 @@
    removed; its shell is deliberately NOT listed below, and bumping VERSION
    is what evicts it from the caches of everyone who already had it. */
 
-const VERSION = 'ge-v19';
+const VERSION = 'ge-v20';
 const EFL = '/fantasy-efl/';
 /* Fantasy EFL's six routes and the modules behind them. Listed here rather
    than derived, because addAll() rejects the whole install if a single URL
@@ -47,7 +47,6 @@ const EFL_SHELL = [
   '/fantasy-efl/assets/provider.js',
   '/fantasy-efl/assets/availability.js',
   '/fantasy-efl/assets/deadline.js',
-  '/fantasy-efl/assets/push.js',
   '/fantasy-efl/assets/clubs.js',
   '/fantasy-efl/assets/stats.js',
   '/fantasy-efl/assets/chips.js',
@@ -93,11 +92,15 @@ const SHELL = [
   '/',
   '/index.html',
   '/native.js',
-  '/auth.js',
   '/vendor.js',
   '/vendor.css',
   ...ROTATION,
   '/manifest.webmanifest',
+  '/fonts/fonts.css',
+  '/fonts/inter-latin-wght-normal.woff2',
+  '/fonts/ibm-plex-mono-latin-400-normal.woff2',
+  '/fonts/ibm-plex-mono-latin-500-normal.woff2',
+  '/fonts/ibm-plex-mono-latin-600-normal.woff2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
@@ -110,7 +113,7 @@ const SHELL = [
    code, never cache-first, or a committed team news update would never
    reach an installed app. Not precached: the pages work without it. */
 const EFL_DATA = ['/fantasy-efl/data/availability.json'];
-const CODE = new Set(['/', '/index.html', '/native.js', '/auth.js', '/manifest.webmanifest',
+const CODE = new Set(['/', '/index.html', '/native.js', '/manifest.webmanifest',
   ...ROTATION, ...EFL_SHELL, ...EFL_DATA]);
 
 self.addEventListener('install', (e) => {
@@ -123,27 +126,6 @@ self.addEventListener('activate', (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
-});
-
-/* Web Push: show the notification, and focus/route the app on click. */
-self.addEventListener('push', (e) => {
-  let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Gameweek Edge', {
-    body: d.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    tag: d.tag || 'ge',
-    data: { url: d.url || '/' }
-  }));
-});
-self.addEventListener('notificationclick', (e) => {
-  e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cls) => {
-    for (const c of cls) { if ('focus' in c) { try { c.navigate(url); } catch (_) {} return c.focus(); } }
-    return self.clients.openWindow(url);
-  }));
 });
 
 self.addEventListener('fetch', (e) => {

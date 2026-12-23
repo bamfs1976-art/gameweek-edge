@@ -1,5 +1,8 @@
 # Gameweek Edge — deadline week
 
+> **Withdrawn 22 December 2026.** GWE is free this season: no Pro, no prices. The
+> "Free vs Pro" post and its card are deleted. Do not reuse any Pro wording below.
+
 ### Sun 16 → Fri 21 Aug 2026 · six days to the GW1 deadline · **X + Bluesky**
 
 Replaces `CONTENT_PACK_AUG-05_TO_GW1.md`, which assumed a seventeen-day run-in

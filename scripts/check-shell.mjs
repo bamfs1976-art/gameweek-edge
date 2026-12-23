@@ -15,18 +15,14 @@ const html = readFileSync(join(root, 'index.html'), 'utf8');
 const REQUIRED_IDS = [
   'sb-nav', 'bottom-nav', 'pages', 'hamburger', 'overlay',
   'refresh-btn', 'export-btn', 'tb-updated', 'signin-btn', 'acct-btn',
-  'theme-toggle', 'gw-num', 'gw-deadline', 'net-banner', 'ptr-spinner',
-  /* Feedback: the button, the dialog, and the three elements the submit path
-     writes into. #fb-err is the one that carries a failure the user must see,
-     so losing it would turn a failed send into a silent one. */
-  'feedback-btn', 'fb-modal', 'fb-text', 'fb-err', 'fb-send'
+  'theme-toggle', 'gw-num', 'gw-deadline', 'net-banner', 'ptr-spinner'
 ];
 for (const id of REQUIRED_IDS) {
   assert.ok(new RegExp(`id=["']${id}["']`).test(html), `index.html is missing #${id}`);
 }
 
-/* Every file the service worker precaches must exist (native.js and auth.js
-   are emitted by the build on deploy — allow either on-disk or a known
+/* Every file the service worker precaches must exist (native.js is
+   emitted by the build on deploy — allow either on-disk or a known
    build artefact). */
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 /* SHELL spreads EFL_SHELL rather than inlining fifteen more strings, so both
@@ -40,7 +36,7 @@ for (const name of ['SHELL', 'EFL_SHELL', 'ROTATION']) {
 }
 const shellPaths = [...new Set(shell)].filter((p) => p !== '/');
 // Produced by scripts/build-web.mjs, so they exist in www/ but not in the repo.
-const BUILT = new Set(['/native.js', '/auth.js', '/vendor.js', '/vendor.css']);
+const BUILT = new Set(['/native.js', '/vendor.js', '/vendor.css']);
 /* Fantasy EFL is copied verbatim from efl/app/ into www/fantasy-efl/, so
    every precached path DOES have a source file — it just lives at a
    different prefix. Check it there rather than exempting it: a renamed
@@ -111,8 +107,8 @@ assert.ok(!/https?:\/\/fantasy\.premierleague\.com\/api/.test(html),
 /* ── The card-ban ladder lives in vendor/, never here ──────────────
    The 5 / 10 / 15 cautions rule, gated at matches 19 and 32, is vendored
    from pl-bookings (scripts/vendor-suspension.mjs) and read through
-   PLDCore.nextSuspension. index.html once carried its own copy, and the
-   push sender a third; a threshold typed here again is a second rule
+   PLDCore.nextSuspension. index.html once carried its own copy, and a
+   server job a third; a threshold typed here again is a second rule
    waiting to disagree with the first. Comments are stripped first so prose
    about the rule cannot trip it, and the rule's own explanation above
    stays readable. */
@@ -139,16 +135,10 @@ assert.ok(!/https?:\/\/fantasy\.premierleague\.com\/api/.test(html),
     }
   };
   noHandTypedLadder(code, 'index.html');
-  /* The push sender once carried the third copy. It now reads the vendored
-     rule through netlify/lib/suspension.js, and this keeps it that way. */
-  for (const fn of ['push-cron.js', 'push-live.js']) {
-    const src = stripComments(readFileSync(join(root, 'netlify/functions', fn), 'utf8'));
-    noHandTypedLadder(src, 'netlify/functions/' + fn);
-  }
+  /* The MCP tools read the vendored rule through netlify/lib/suspension.js,
+     and this keeps it that way. */
+  noHandTypedLadder(stripComments(readFileSync(join(root, 'netlify/functions/mcp.js'), 'utf8')), 'netlify/functions/mcp.js');
   {
-    const cron = stripComments(readFileSync(join(root, 'netlify/functions/push-cron.js'), 'utf8'));
-    assert.ok(/require\('\.\.\/lib\/suspension'\)/.test(cron) && /justOneFromBan\(/.test(cron),
-      'push-cron.js no longer reads the ladder through netlify/lib/suspension.js');
     const lib = stripComments(readFileSync(join(root, 'netlify/lib/suspension.js'), 'utf8'));
     noHandTypedLadder(lib, 'netlify/lib/suspension.js');
     assert.ok(/\.nextSuspension\(/.test(lib) && /GE_SUSPENSION/.test(lib),
@@ -160,7 +150,7 @@ assert.ok(!/https?:\/\/fantasy\.premierleague\.com\/api/.test(html),
   }
   assert.ok(/\.nextSuspension\(/.test(code), 'index.html no longer calls PLDCore.nextSuspension — the ladder is not the vendored one');
   assert.ok(/GE_SUSPENSION/.test(code), 'index.html no longer reads GE_SUSPENSION — the ladder is not the vendored scheme');
-  console.log('  suspension ladder: no hard-coded threshold in the app or the push sender, vendored rule loaded and called');
+  console.log('  suspension ladder: no hard-coded threshold in the app or the server, vendored rule loaded and called');
 }
 
 console.log(`shell guard OK: ${REQUIRED_IDS.length} ids present, ${shellPaths.length} precache entries checked, no client-side secrets`);

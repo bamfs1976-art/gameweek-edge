@@ -64,8 +64,8 @@ const pages = STATIC_PAGES.map((p) => readHead(ROOT, p)).filter(Boolean);
   }
   const ld = landing.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   const app = ld && JSON.parse(ld[1]);
-  ok(app && app['@type'] === 'SoftwareApplication' && app.name === 'Gameweek Edge' && app.offers.length === 3, 'the landing page carries SoftwareApplication structured data');
-  ok(app && app.offers.some((o) => o.price === '3.99') && app.offers.some((o) => o.price === '24.99') && /£3\.99/.test(landing) && /£24\.99/.test(landing), 'the offers match the prices printed on the page');
+  ok(app && app['@type'] === 'SoftwareApplication' && app.name === 'Gameweek Edge' && app.offers.length === 1, 'the landing page carries SoftwareApplication structured data');
+  ok(app && app.offers[0].price === '0' && !/£3\.99|£24\.99|\bPro\b/.test(landing.replace(/<!--[\s\S]*?-->/g, '')), 'the page offers one free price and sells nothing');
 }
 
 section('sitemap and robots');

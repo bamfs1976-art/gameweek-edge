@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#15824a">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <style>
-:root{--green:#15824a;--ink:#10171e;--ink-2:#586673;--bg:#f4f6f8;--surface:#fff;--border:rgba(12,16,20,.10)}
+:root{--green:#0f6d3d;--ink:#10171e;--ink-2:#586673;--bg:#f4f6f8;--surface:#fff;--border:rgba(12,16,20,.10)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Public Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:40px 22px 64px}
@@ -37,98 +37,69 @@ ul{padding-left:20px;margin:8px 0}
 <div class="wrap">
   <a class="back" href="/">← Back to Gameweek Edge</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: November 2026</p>
+  <p class="updated">Last updated: December 2026</p>
 
   <div class="card">
     <h2 style="margin-top:0">The short version</h2>
-    <p>Gameweek Edge is a companion app for Fantasy Premier League managers. It works
-    with <b>public FPL data</b>, stores <b>as little as possible</b>, shows <b>no ads</b>,
-    and uses <b>no third-party trackers</b>. It keeps a bare tally of visits that stores
-    nothing on your device and cannot identify you, and counts anything more only if you
-    say yes. You can use almost everything without an account.</p>
+    <p>Gameweek Edge is a free hobby project for Fantasy Premier League managers. There are
+    <b>no accounts</b>, <b>no ads</b>, <b>no tracking cookies</b> and nothing to buy. What you
+    enter stays <b>on your own device</b>. Our server keeps a bare count of visits that cannot
+    identify you.</p>
 
-    <h2>Data we use</h2>
+    <h2>What stays on your device</h2>
+    <p>Your FPL Manager ID, watchlist, rivals, plans, player notes and settings are saved in
+    your browser's storage. We cannot see them and we do not hold a copy. Clear them any time
+    in your browser's site-data settings.</p>
+
+    <h2>What passes through our server</h2>
     <ul>
-      <li><b>Public FPL data.</b> Players, fixtures, results and, if you link your team,
-      the public data attached to your FPL Manager ID (squad picks, points, rank,
-      mini-leagues). This comes from the official FPL API and is public to anyone who
-      knows the ID. Your Manager ID is stored on your device.</li>
-      <li><b>Optional account data.</b> If you create an account (email + password via
-      Supabase), we store your email, your linked Manager ID, your tier (free/Pro), your
-      watchlist and your rivals list so they sync across devices. Pro members who record
-      their own team news on a player (out, or lost his place) also have those notes
-      stored, so they follow them to every device; they are never shared or used for
-      anyone else's projections. If you switch on email or Telegram alerts, we store
-      those settings and, for Telegram, the chat ID the bot receives when you link it;
-      reminders are emailed to your account address through our email provider
-      (Resend), and every email has a one-click unsubscribe. Rows are protected by
-      row-level security: each user can only read and write their own data.</li>
-      <li><b>Billing.</b> Payments are handled entirely by Stripe. We never see or store
-      your card details: only whether your subscription is active.</li>
-      <li><b>Push notifications.</b> If you enable alerts, we store the push subscription
-      your browser issues (an endpoint plus keys) and your alert preferences so we can
-      send the notifications you asked for. Disable push at any time from the Alerts
-      panel or your browser settings.</li>
-      <li><b>A bare tally of visits.</b> So we know whether anyone is using the app at
-      all, our own server keeps a count of a few events: page opened, team linked, account
-      created, upgrade sheet shown, checkout started. Each count is the event name, the
-      channel tag in the link you arrived by (for example "x" or "bluesky"), and whether
-      the device looked like a phone, a computer or a crawler. <b>Nothing is stored on
-      your device and nothing stored on it is read</b>, there is no identifier, and one
-      count cannot be linked to another or to you. To object, choose "No thanks" on the
-      analytics bar or switch Usage analytics off in Account &amp; settings: the tally
-      stops for that device.</li>
-      <li><b>First-party analytics, only if you say yes.</b> We count anonymous product
-      events (for example "app opened", "panel viewed", "checkout started") on our own
-      server to understand what to improve. <b>No identifier is stored and no
-      per-visitor events are recorded until you allow it.</b> We ask once, on a bar at
-      the bottom of the app after your first look around. You can change your mind at any
-      time under Usage analytics in
-      Account &amp; settings; switching it off deletes the identifier from your device.
-      When it is on, events carry a random identifier stored on your device, the name of
-      the event, and your browser's user-agent string (the browser and version, used to
-      separate real visits from crawlers). Not your name, email or IP address, and no
-      third-party analytics scripts are involved.</li>
+      <li><b>Public FPL data.</b> When you open your team, a rival or a mini-league, our server
+      fetches that page from the official FPL API using the public ID and passes it back to you.
+      It may be held for a short time so the same page is not fetched twice. We do not build a
+      list of who looked at what.</li>
+      <li><b>Questions to Ask the Scout.</b> Your question goes to our server, which answers from
+      our own model. We do not save it and no outside AI service is used. Please do not type
+      personal details.</li>
+      <li><b>A bare count of visits.</b> The page opened, a team linked or the welcome steps
+      finished. Each count holds the event name, the channel tag in the link you arrived by (for
+      example "x") and whether the device looked like a phone, a computer or a crawler. There is
+      no identifier, nothing is stored on your device for it, and one count cannot be linked to
+      another. To stop it, choose Visit count, Off in Settings.</li>
+    </ul>
 
-      <li><b>Feedback you send us.</b> If you use the feedback button, we store your
-      message, the panel you sent it from, your browser's user-agent string, and your
-      email address if you choose to give one. The email is optional and is used only to
-      reply to you.</li>
-
-      <li><b>Marketing attribution.</b> A link to the app from one of our posts may carry
-      a tag naming the channel it came from (for example "reddit"). It is stored on your
-      device only if you allow analytics, and it is deleted with everything else if you
-      switch analytics off.</li>
+    <h2>Other services involved</h2>
+    <ul>
+      <li><b>Netlify</b> hosts the site. Like any web host, it handles your IP address to deliver
+      pages and may keep it in short-term technical logs.</li>
+      <li><b>Supabase</b> holds the visit count and our football data.</li>
+      <li><b>The Premier League's image servers</b> supply club badges and player photos, so they
+      receive your IP address when a page shows one.</li>
+      <li>Fonts load from this site, not from a font company.</li>
     </ul>
 
     <h2>What we never do</h2>
     <ul>
-      <li>No ads, ever.</li>
-      <li>No third-party trackers, no advertising SDKs, no data brokers.</li>
-      <li>No analytics at all until you have said yes.</li>
-      <li>We never sell or share your data.</li>
-      <li>We don't ask for your FPL login. The app uses only public endpoints.</li>
+      <li>We never show ads, sell data or share it for marketing.</li>
+      <li>We never ask for your FPL password. The app uses only public pages.</li>
     </ul>
 
-    <h2>Where data lives</h2>
-    <p>Preferences (theme, Manager ID, watchlist, cached data) live in your browser's
-    local storage on your device. Account, push and analytics data live in our Supabase
-    (PostgreSQL) database. Serverless functions run on Netlify. AI features send only the
-    match/squad statistics shown in the app to Anthropic's Claude API to generate a
-    response; no account identifiers are included in that context. If you load a squad
-    from a screenshot, that image is sent to the same API to read the player names, and
-    we do not store it. Crop out anything personal you would rather not send.</p>
+    <h2>If you used an older version</h2>
+    <p>Accounts, email and push alerts, the feedback form and optional analytics were switched
+    off in December 2026. The app removes their leftovers from your device the next time you
+    open it. If you created an account and want to know what we held, or want it deleted, use
+    the address below.</p>
 
-    <h2>Your choices</h2>
-    <ul>
-      <li>Use the app without an account. Everything stays on your device.</li>
-      <li>Delete your account data: sign in and contact us (below) and we'll remove your
-      profile, watchlist, rivals, team-news notes, alert settings and push subscriptions.</li>
-      <li>Clear local data any time via your browser's site-data settings.</li>
-    </ul>
+    <h2>Predictions</h2>
+    <p>Projections, prices and probabilities are estimates. They can be wrong and are never a
+    guarantee. Decisions about your team are yours.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask for a copy of any personal data we hold about you, or ask us to correct or
+    delete it. If you are unhappy with our answer you can complain to the Information
+    Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
 
     <h2>Contact</h2>
-    <p>Questions or deletion requests: <a href="mailto:bamfs1976@gmail.com">bamfs1976@gmail.com</a>.</p>
+    <p>Questions or requests: <a href="mailto:bamfs1976@gmail.com">bamfs1976@gmail.com</a>.</p>
 
     <p style="margin-top:18px;font-size:.8rem">Gameweek Edge is an independent application and is not affiliated with,
     endorsed by, or associated with the Premier League or the official Fantasy Premier

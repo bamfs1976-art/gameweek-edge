@@ -32,6 +32,11 @@ import { dirname, join, extname } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WWW = join(ROOT, 'www');
+/* The published app has no Social Studio (scripts/strip-studio.mjs), so the
+   checks on its cards load the source file, which the private copy is built
+   from. Everything else on this page is the published build. */
+const withStudio = (p) => p.route('**/index.html', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
+  body: readFileSync(join(ROOT, 'index.html'), 'utf8') }));
 const PORT = 8094, API_PORT = 8095;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -987,105 +992,6 @@ section('a saved draft stands in when the deadline has not passed');
   await np.close();
 }
 
-/* Feedback: the one flow where the app could lie to a user. The vm test in
-   dev/test-feedback.mjs stubs the DOM, so it proves the control flow but not
-   that the button is reachable or the dialog opens. This does that part in a
-   real browser, and then makes the send FAIL to check the app says so. */
-section('feedback: the button opens, and a failed send is never called success');
-{
-  const fp = await browser.newPage();
-  const fErrors = [];
-  fp.on('pageerror', (e) => fErrors.push(e.message));
-  await fp.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
-  await fp.waitForTimeout(900);
-
-  const opened = await fp.evaluate(() => {
-    const b = document.getElementById('feedback-btn');
-    if (!b) return { err: 'no #feedback-btn' };
-    b.click();
-    const m = document.getElementById('fb-modal');
-    return { shown: !!m && m.classList.contains('show'),
-      label: b.getAttribute('aria-label') || '',
-      kinds: [...document.querySelectorAll('#fb-kinds .fb-kind')].length };
-  });
-  ok(!opened.err, 'the feedback button exists (' + (opened.err || '') + ')');
-  ok(opened.shown === true, 'clicking it opens the dialog');
-  ok(opened.kinds >= 3, 'the dialog offers feedback kinds (' + opened.kinds + ')');
-  ok(/feedback/i.test(opened.label), 'the button is labelled for screen readers');
-
-  /* Force the send to fail the way an unconfigured server would. */
-  const failed = await fp.evaluate(async () => {
-    window.fetch = async () => ({ ok: false, status: 503,
-      json: async () => ({ error: 'Feedback storage is not configured on the server, so this was not saved.' }) });
-    let toasted = null; window.toast = (m) => { toasted = m; };
-    document.getElementById('fb-text').value = 'the fixture grid is empty for me';
-    await submitFeedback();
-    return {
-      toasted,
-      err: (document.getElementById('fb-err').textContent || ''),
-      kept: document.getElementById('fb-text').value,
-      stillOpen: document.getElementById('fb-modal').classList.contains('show')
-    };
-  });
-  ok(failed.toasted === null, 'a failed send shows NO success toast');
-  ok(/not sent/i.test(failed.err), 'it says plainly that it was not sent');
-  ok(failed.kept === 'the fixture grid is empty for me', "the user's typed message is still in the box");
-  ok(failed.stillOpen === true, 'and the dialog stays open so they can retry or copy');
-
-  /* Escape must dismiss an aria-modal dialog. */
-  const esc = await fp.evaluate(() => {
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    return document.getElementById('fb-modal').classList.contains('show');
-  });
-  ok(esc === false, 'Escape closes the dialog');
-  ok(fErrors.length === 0, 'the feedback flow threw nothing (' + fErrors.slice(0, 2).join(' | ') + ')');
-  await fp.close();
-}
-
-/* The feedback inbox renders text a STRANGER typed, inside the owner's own
-   session. That is the highest-severity path in the app: a payload in a
-   message would execute with the owner signed in. dev/test-feedback.mjs
-   checks the escaping by reading the source, which proves esc() is written
-   but not that it works. This fires a real payload through a real browser. */
-section('feedback inbox: a hostile message renders as text, not as markup');
-{
-  const ip = await browser.newPage();
-  const ipErrors = [];
-  ip.on('pageerror', (e) => ipErrors.push(e.message));
-  await ip.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
-  await ip.waitForTimeout(900);
-
-  const res = await ip.evaluate(async () => {
-    window.__XSS__ = false;
-    window.GE_OWNER = true;
-    window.aiToken = () => 'fake-owner-token';
-    const PAYLOAD = '<img src=x onerror="window.__XSS__=true"><script>window.__XSS__=true<\/script>';
-    const canned = { windowDays: 90, truncated: false,
-      totals: { all: 1, last7: 1, awaitingReply: 0, unusableEmail: 0, distinctPanels: 1 },
-      byKind: [{ kind: 'bug', n: 1 }], byPanel: [{ panel: '<b>evil</b>', n: 1 }], byDay: [],
-      items: [{ message: PAYLOAD, kind: 'bug', email: null, emailUnusable: false,
-        panel: '<b>evil</b>', app: '<i>ua</i>', ts: new Date().toISOString() }] };
-    window.fetch = async (u) => String(u).includes('/api/feedback-inbox')
-      ? { ok: true, status: 200, json: async () => canned }
-      : { ok: false, status: 404, json: async () => ({}) };
-    try { buildNav(); openPanel('feedback'); } catch (e) { return { err: e.message }; }
-    await new Promise((r) => setTimeout(r, 800));
-    const el = document.querySelector('.fbi-msg');
-    return {
-      xss: window.__XSS__,
-      injectedImg: !!document.querySelector('.fbi-msg img'),
-      text: el ? el.textContent : null,
-      literal: el ? el.textContent.includes('<img src=x') : false
-    };
-  });
-  ok(!res.err, 'the feedback panel opened (' + (res.err || '') + ')');
-  ok(res.xss === false, 'the payload did NOT execute');
-  ok(res.injectedImg === false, 'no element was injected from the message');
-  ok(res.literal === true, 'the markup is shown to the owner as literal text');
-  ok(ipErrors.length === 0, 'the inbox threw nothing (' + ipErrors.slice(0, 2).join(' | ') + ')');
-  await ip.close();
-}
-
 section('a rival opens, on a pitch, marked against my own XI');
 {
   /* The rival is a DIFFERENT id from the linked manager, but this harness
@@ -1097,12 +1003,6 @@ section('a rival opens, on a pitch, marked against my own XI');
   const rp = await browser.newPage();
   const rErrors = [];
   rp.on('pageerror', (e) => rErrors.push(e.message));
-  /* ge-tier MUST be seeded. Rivals is a Pro panel — "Rival intelligence" is
-     one of the three listed PRO_BENEFITS — so a free tier gets the real panel
-     rendered blurred and `inert` behind the unlock strip. Without this line
-     the harness was testing the LOCKED panel and calling it working, because
-     element.click() fires through `inert` and `pointer-events:none` exactly
-     as if neither existed. The locked state is asserted separately below. */
   await rp.addInitScript(() => { try {
     localStorage.setItem('ge-mid', '1234567');
     localStorage.setItem('ge-tier', 'pro');
@@ -1117,17 +1017,13 @@ section('a rival opens, on a pitch, marked against my own XI');
      ancestor is inert, or whether pointer-events is off, so it can pass on a
      button no human can press. That is exactly the gap that let "clicking a
      rival does nothing" ship green. */
-  /* FIRST, the state the owner actually reported from: signed out. Rivals is
-     a paid panel and Pro rides on the account — renderPage's own comment
-     says "no session means no Pro on this device" — so the real panel is
-     rendered blurred and inert behind the unlock strip, and NOTHING in it is
-     clickable. That is correct, and it is pinned here so nobody "fixes"
-     a future report of this by deleting the inert attribute. */
+  /* Signed out, the panel is fully live: every feature is free (22 December
+     2026). It used to sit blurred and inert behind an unlock strip. */
   await rp.evaluate(() => { try { openPanel('rivals'); } catch (_) {} });
   await rp.waitForTimeout(1800);
   const locked = await rp.evaluate(() => {
     const b = document.querySelector('[data-rival]');
-    if (!b) return { err: 'no rival row rendered even locked' };
+    if (!b) return { err: 'no rival row rendered' };
     const r = b.getBoundingClientRect();
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     let n = b, inertAncestor = null;
@@ -1135,18 +1031,11 @@ section('a rival opens, on a pitch, marked against my own XI');
     return { inertAncestor, topEl: top ? top.className : null,
       strip: !!document.querySelector('.pro-lockstrip') };
   });
-  ok(!locked.err, 'the locked panel still renders the real rows (' + (locked.err || '') + ')');
-  ok(/pro-blur/.test(locked.inertAncestor || ''), 'signed out, the rivals panel is inert');
-  ok(locked.strip === true, 'and shows the unlock strip that explains why');
-  ok(/pro-lockstrip/.test(locked.topEl || ''),
-    'so a click lands on the unlock strip, not the rival — this is the reported behaviour');
+  ok(!locked.err, 'signed out, the rivals panel renders its rows (' + (locked.err || '') + ')');
+  ok(locked.inertAncestor === null, 'signed out, the rivals panel is live, not inert');
+  ok(locked.strip === false, 'and no unlock strip is drawn over it');
 
-  /* NOW unlock it. The tier is set after load rather than seeded, because the
-     auth check strips a stored 'pro' when there is no Supabase session and
-     this harness has none. */
   await rp.evaluate(() => {
-    try { localStorage.setItem('ge-tier', 'pro'); } catch (_) {}
-    try { reflectTier(); } catch (_) {}
     try { renderPage('rivals'); } catch (_) {}
   });
   await rp.waitForTimeout(1800);
@@ -1487,7 +1376,10 @@ section('the title race renders, and the odds add up on screen');
     const card = [...document.querySelectorAll('.card')]
       .find((c) => /title race/i.test((c.querySelector('.card-title') || {}).innerText || ''));
     if (!card) return { found: false };
-    const pcts = [...card.querySelectorAll('.dl-row .dl-col')]
+    /* Manager rows carry a bar; the header row above them does not. Win odds
+       are the last column, after Top 3. */
+    const rowEls = [...card.querySelectorAll('.dl-row')].filter((r) => r.querySelector('.tr-bar'));
+    const pcts = rowEls.map((r) => [...r.querySelectorAll('.dl-col')].pop())
       .map((e) => parseFloat(e.textContent.replace('%', '')))
       .filter((n) => Number.isFinite(n));
     const bar = card.querySelector('.tr-bar');
@@ -1496,14 +1388,14 @@ section('the title race renders, and the odds add up on screen');
       found: true,
       text: card.innerText,
       pcts,
-      rows: card.querySelectorAll('.dl-row').length,
+      rows: rowEls.length,
       mine: card.querySelectorAll('.dl-row.league-me').length,
       strip: !!card.querySelector('.tr-me'),
       barBg: bar ? getComputedStyle(bar).backgroundColor : null,
       fillW: fill ? fill.getBoundingClientRect().width : 0,
       barW: bar ? bar.getBoundingClientRect().width : 0,
       stack: (() => {
-        const row = card.querySelector('.dl-row');
+        const row = rowEls[0];
         const nm = row.querySelector('.dl-nm').getBoundingClientRect();
         const sub = row.querySelector('.dl-sub').getBoundingClientRect();
         const br = row.querySelector('.tr-bar').getBoundingClientRect();
@@ -1985,6 +1877,7 @@ section('the gameweek stats pack renders, and only for a scored gameweek');
     const p = await browser.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
+    await withStudio(p);
     await p.route('**/api/fpl/bootstrap-static*', async (route) => {
       const res = await route.fetch();
       const body = JSON.parse(await res.text());
@@ -2737,130 +2630,50 @@ section('the sidebar at tablet widths: no hover, so nothing may depend on it');
   }
 }
 
-section('the analytics bar: nothing that identifies a reader leaves before a choice');
+section('no accounts: a first visit stores no identifier, sends a bare count and offers no sign-in');
 {
-  /* The unit tests prove the storage rule over a stub. This proves the part
-     only a browser can answer: what actually goes out, that the bar renders,
-     and that a choice sticks across a reload.
-
-     Two rules changed in the "visitor to customer" work and this section
-     follows them. First, the bar is held back during the first run (the
-     "Rate my squad" screen) and asked once the reader leaves it. Second, a
-     short allowlist of funnel events is counted before the choice as a bare
-     tally: no identifier, nothing stored. So "nothing is sent" became
-     "nothing that could identify or follow a reader is sent", and that is
-     what is asserted, on the request bodies themselves.
-
-     Every context here is fresh, so localStorage starts empty and the page
-     is meeting the reader for the first time. */
-  const COUNT_ONLY = ['app_open','team_linked','onboard_done','sign_up','upgrade_modal_shown',
-    'checkout_started','checkout_success','taster_used'];
-  const body = (route) => { try { return route.request().postDataJSON() || {}; } catch (_) { return { unreadable: true }; } };
-  const bare = (e) => e.count_only === true && !('anon_id' in e) && !('props' in e) && COUNT_ONLY.includes(e.event);
-  const leaveFirstRun = async (page) => {
-    await page.getByRole('button', { name: 'Browse without a team' }).click();
-    /* onboardFinish asks the question 1.5s after the first run ends. */
-    await page.waitForFunction(() => !document.getElementById('consent-bar').hidden, null, { timeout: 8000 }).catch(() => {});
-  };
-
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
-  const tracked = [];
-  await p.route('**/api/track', (route) => { tracked.push(body(route)); route.fulfill({ status: 204, body: '' }); });
-  await p.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  const errs = [], tracked = [], outside = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('request', (r) => { const h = new URL(r.url()).hostname; if (/supabase|googleapis|gstatic|anthropic/.test(h)) outside.push(h); });
+  await p.route('**/api/track', (route) => { let b = {}; try { b = route.request().postDataJSON() || {}; } catch (_) { b = { unreadable: true }; } tracked.push(b); route.fulfill({ status: 204, body: '' }); });
+  /* A device that used the old version: signed in, with analytics on. */
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
+    for (const [k, v] of [['ge-onboard', 'done'], ['ge-visited', '1'], ['ge-anon', 'old-id'], ['ge-src', 'x'], ['ge-consent', 'yes'], ['sb-abc-auth-token', '{}'], ['ge-watch', '[1]']]) localStorage.setItem(k, v); } } catch (_) {} });
+  await p.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'load' });
+  await p.waitForFunction(() => typeof PANELS !== 'undefined' && document.querySelector('#main'), null, { timeout: 15000 });
   await p.waitForTimeout(1500);
-
-  const first = await p.evaluate(() => ({
-    barShown: !document.getElementById('consent-bar').hidden,
-    keys: Object.keys(localStorage),
-  }));
-  ok(first.barShown === false, 'the bar stays out of the way during the first run');
-  ok(!first.keys.includes('ge-anon'),
-     'no analytics identifier is stored before a choice (' + first.keys.join(',') + ')');
-  ok(!first.keys.includes('ge-src'), 'and no attribution tag either');
-
-  await leaveFirstRun(p);
-  const before = await p.evaluate(() => ({
-    barShown: !document.getElementById('consent-bar').hidden,
-    keys: Object.keys(localStorage),
-    hasYes: !!document.getElementById('consent-yes'),
-    hasNo: !!document.getElementById('consent-no'),
-  }));
-  ok(before.barShown === true, 'the bar is shown once the reader leaves the first run');
-  ok(before.hasYes && before.hasNo, 'and offers both answers');
-  ok(!before.keys.includes('ge-anon'), 'still no identifier while the question is open');
-  /* The one that matters: whatever left the browser is a bare tally. */
-  ok(tracked.every(bare),
-     'every event sent before a choice is a count with no identifier (' +
-     tracked.map(e => e.event + (bare(e) ? '' : '!')).join(',') + ')');
-
-  /* Neither button may be the quiet one. A decline styled to be missed is
-     the dark pattern the ICO names, and consent collected that way is not
-     consent, so this is a compliance assertion rather than a style one. */
-  const btns = await p.evaluate(() => {
-    const r = (id) => { const el = document.getElementById(id);
-      const b = el ? el.getBoundingClientRect() : { width: 0, height: 0 };
-      return { w: Math.round(b.width), h: Math.round(b.height) }; };
-    return { yes: r('consent-yes'), no: r('consent-no') };
-  });
-  ok(Math.abs(btns.yes.h - btns.no.h) <= 2,
-     'both answers are the same height (' + btns.yes.h + ' vs ' + btns.no.h + ')');
-  ok(btns.no.w >= btns.yes.w * 0.75,
-     'and the decline is not shrunk (' + btns.no.w + ' vs ' + btns.yes.w + ')');
-  ok(btns.yes.h >= 44 && btns.no.h >= 44,
-     'both clear the 44px touch minimum (' + btns.yes.h + ', ' + btns.no.h + ')');
-
-  /* Declining: the bar goes, the choice is kept, and from here nothing at
-     all is sent. A no is an objection, so it stops the bare counts too. */
-  const sentBeforeNo = tracked.length;
-  await p.click('#consent-no');
-  await p.waitForTimeout(400);
-  const after = await p.evaluate(() => ({
-    hidden: document.getElementById('consent-bar').hidden,
-    consent: localStorage.getItem('ge-consent'),
-    keys: Object.keys(localStorage),
-  }));
-  ok(after.hidden === true, 'declining takes the bar down');
-  ok(after.consent === 'no', 'and records the decision so it is not asked twice');
-  ok(!after.keys.includes('ge-anon'), 'no identifier appears on a decline');
-
-  /* And it survives a reload, which is the whole point of recording it. */
-  await p.reload({ waitUntil: 'domcontentloaded' });
+  const st = await p.evaluate(() => ({ keys: Object.keys(localStorage), bar: !!document.getElementById('consent-bar'), label: document.getElementById('acct-label').textContent.trim() }));
+  ok(!st.keys.some((k) => /^sb-|^ge-anon$|^ge-src$|^ge-consent$/.test(k)), 'the old sign-in and identifier are gone (' + st.keys.join(',') + ')');
+  ok(st.keys.includes('ge-watch'), 'the watchlist stays');
+  ok(!st.bar && st.label === 'Settings', 'there is no consent bar, and the account button is Settings');
+  ok(tracked.length > 0 && tracked.every((e) => e.count_only === true && !('anon_id' in e) && !('props' in e)), 'only bare counts are sent (' + JSON.stringify(tracked) + ')');
+  ok(outside.length === 0, 'and nothing calls a database, font company or AI service (' + outside.join() + ')');
+  const box = await p.evaluate(() => { openAccount(); const b = document.getElementById('acct-body');
+    return { text: b.innerText, inputs: b.querySelectorAll('input').length, off: !!b.querySelector('[data-consent-opt="no"]') }; });
+  ok(/no accounts/i.test(box.text) && box.inputs === 0 && box.off, 'Settings says so, asks for nothing, and can stop the count');
+  await p.click('[data-consent-opt="no"]');
+  const n = tracked.length;
+  await p.reload({ waitUntil: 'load' });
   await p.waitForTimeout(1200);
-  const reload = await p.evaluate(() => ({
-    hidden: document.getElementById('consent-bar').hidden,
-    keys: Object.keys(localStorage),
-  }));
-  ok(reload.hidden === true, 'and the bar stays down on the next visit');
-  ok(!reload.keys.includes('ge-anon'), 'with no identifier after a reload');
-  ok(tracked.length === sentBeforeNo,
-     'and not one event, counted or otherwise, is sent after a no (' + (tracked.length - sentBeforeNo) + ' seen)');
-  await ctx.close();
+  ok(tracked.length === n, 'after an objection a new visit is not counted');
 
-  /* The other answer, in its own fresh context. */
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 860 } });
-  const p2 = await ctx2.newPage();
-  const tracked2 = [];
-  await p2.route('**/api/track', (route) => { tracked2.push(body(route)); route.fulfill({ status: 204, body: '' }); });
-  await p2.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'domcontentloaded' });
-  await p2.waitForTimeout(1500);
-  await leaveFirstRun(p2);
-  ok(tracked2.every(bare), 'a second reader is asked before anything identifying is sent');
-  const sentBeforeYes = tracked2.length;
-  await p2.click('#consent-yes');
-  await p2.waitForTimeout(700);
-  const yes = await p2.evaluate(() => ({
-    hidden: document.getElementById('consent-bar').hidden,
-    consent: localStorage.getItem('ge-consent'),
-    anon: localStorage.getItem('ge-anon'),
-  }));
-  ok(yes.hidden === true, 'allowing takes the bar down too');
-  ok(yes.consent === 'yes', 'and records the yes');
-  ok(typeof yes.anon === 'string' && yes.anon.length > 6, 'now an identifier exists');
-  const sinceYes = tracked2.slice(sentBeforeYes);
-  ok(sinceYes.length > 0 && sinceYes.every(e => e.anon_id === yes.anon),
-     'and identified events start flowing only from here (' + sinceYes.length + ')');
-  await ctx2.close();
+  /* Every panel, looking for a door to something that no longer exists. */
+  const left = await p.evaluate(async () => {
+    const bad = [];
+    for (const id of Object.keys(PANELS)) {
+      try { openPanel(id); } catch (e) { bad.push(id + ': ' + e.message); continue; }
+      await new Promise((r) => setTimeout(r, 350));
+      const m = document.getElementById('main'), t = m ? m.innerText : '';
+      const hit = t.match(/sign in(?! page)|log in|free account|\bAI\b|claude|push alert|telegram|send feedback|unlock with pro/i);
+      if (hit && !/open fantasy\.premierleague\.com/i.test(t)) bad.push(id + ': ' + hit[0]);
+    }
+    return bad;
+  });
+  ok(left.length === 0, 'no panel mentions a removed feature (' + left.join(' | ') + ')');
+  ok(errs.length === 0, 'nothing threw (' + errs.slice(0, 3).join(' | ') + ')');
+  await ctx.close();
 }
 
 section('the sidebar menu is reachable on every short screen, not just tall ones');
@@ -3271,13 +3084,7 @@ section('two reports: one about you, one about the gameweek');
      'the season review renders INSIDE it — the two panels are one destination now');
   ok(mr.titles.some((t) => /Your season/i.test(t)), 'under its own heading');
 
-  /* THE PAID GUARANTEE, as the product now draws it. Phase 3.3 opened the
-     season core (points by gameweek, captaincy, transfers) to free and moved
-     the Pro lock onto three depth sections: chip effectiveness, the decision
-     timeline and the season narrative (test-social pins the tiers). Paid
-     sections use the preview pattern, the real section blurred and inert
-     behind one unlock strip, so the guarantee is that each of the three
-     sits inside an inert .pro-blur, and the free core does not. */
+  /* Every feature is free (22 December 2026): nothing sits behind a lock. */
   const free = await rp.evaluate(() => {
     const card = (re) => Array.from(document.querySelectorAll('.card-title')).find((n) => re.test(n.textContent));
     const lockedCard = (re) => { const t = card(re); return !!(t && t.closest('.pro-blur[inert]')); };
@@ -3287,10 +3094,9 @@ section('two reports: one about you, one about the gameweek');
       depthLocked: [/Chip effectiveness/i, /Decision timeline/i, /Season narrative/i].map(lockedCard),
     };
   });
-  ok(free.locked === true, 'a free reader meets the Pro lock in the season review');
+  ok(free.locked === false, 'every feature is free: no lock in the season review');
   ok(free.coreOpen === true, 'the free season core renders in the open');
-  ok(free.depthLocked.every(Boolean),
-    'and each Pro depth section sits blurred and inert behind it (' + free.depthLocked.join(',') + ')');
+  ok(free.depthLocked.every((x) => !x), 'and the depth sections are open');
 
   /* And with Pro, the same section actually produces the report. */
   const pro = await rp.evaluate(async () => {
@@ -3335,6 +3141,7 @@ section('the gameweek pack actually builds its cards');
   const sp = await browser.newPage();
   const sErrors = [];
   sp.on('pageerror', (e) => sErrors.push(e.message));
+  await withStudio(sp);
   await sp.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await sp.waitForTimeout(1400);
 

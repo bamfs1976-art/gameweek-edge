@@ -144,11 +144,9 @@ for (const tier of ['pro', 'free']) {
     await page.waitForTimeout(400);
     const [sw, vw] = await page.evaluate(() => [document.body.scrollWidth, window.innerWidth]);
     if (sw > vw + 2) { overflow++; console.error(`  OVERFLOW ${current}: ${sw} > ${vw}`); }
-    /* A Pro column must render a lock for a free reader and a value for a
-       Pro one — the gate proved in the browser, not only in the unit test. */
+    /* Every feature is free: no reader should ever meet a lock. */
     const locked = await page.evaluate(() => document.querySelectorAll('#pl-view .pl-lk').length);
-    if (tier === 'free' && lens === 'eo' && !locked) { overflow++; console.error('  ! free EO lens showed no locks'); }
-    if (tier === 'pro' && locked) { overflow++; console.error(`  ! pro ${lens} lens showed a lock`); }
+    if (locked) { overflow++; console.error(`  ! ${tier} ${lens} lens showed a lock, and every feature is free`); }
   }
 }
 await page.evaluate(() => setTier('pro'));
@@ -216,11 +214,8 @@ for (const tier of ['pro', 'free']) {
     });
     const paid = await page.evaluate((v) => !!LV_VIEWS.find((x) => x.id === v && x.tier === 'paid'), view);
     if (shown.empty) { overflow++; console.error(`  ! ${current} rendered nothing`); }
-    if (tier === 'free' && paid && !shown.locked) {
-      overflow++; console.error(`  ! ${current} is a paid view that did not lock`);
-    }
-    if (tier === 'pro' && shown.locked) {
-      overflow++; console.error(`  ! ${current} locked for a Pro reader`);
+    if (shown.locked) {
+      overflow++; console.error(`  ! ${current} locked`);
     }
   }
 }

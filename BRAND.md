@@ -53,14 +53,14 @@ brand rests on:
 
 | Token | Terminal | Light | Use |
 |---|---|---|---|
-| Green (`--green`) | `#00d26a` | `#147e48` | The single accent: logo tile, active states, the key figure. Ink on it is `--on-brand` (`#0a0c0f` / white) |
+| Green (`--green`) | `#00d26a` | `#0f6d3d` | The single accent: logo tile, active states, the key figure. Ink on it is `--on-brand` (`#0a0c0f` / white) |
 | Hot (`--hot`) | `#b6ff3c` | `#0f6d3d` | THE key number on a screen |
 | Ink (`--text`) | `#e8ecf1` | `#10171e` | Primary text |
 | Ink-2 (`--text-2`) | `#aab3be` | `#586673` | Secondary text |
 | Background (`--bg`) | `#0a0c0f` | `#f4f6f8` | The canvas (`theme-color`, manifest, native status bar) |
 | Surface (`--surface`) | `#111418` | `#ffffff` | Cards |
 | Amber (`--amber`) | `#f5a524` | `#8f5a12` | Caution, price fall, the Pro affordance |
-| Red (`--red`) | `#ff4d4f` | `#c93834` | Risk, injury, over budget |
+| Red (`--red`) | `#ff6163` | `#b02a27` | Risk, injury, over budget |
 | Blue (`--blue`) · Purple (`--purple`) | `#4f92ff` · `#a78bfa` | `#2e6ac2` · `#795ac6` | Data accents |
 
 Fixture-difficulty scale: 1 `#2ecf73` → 3 `#d9dee3` → 5 `#e05a55`, always with the figure printed in the cell.

@@ -12,13 +12,17 @@ import { publishRecord } from './efl/publish-record.mjs';
 import { publishRecord as publishFplRecord } from './record/publish-record.mjs';
 import { buildSeo } from './seo/build.mjs';
 import { minifyShell } from './minify-shell.mjs';
+import { stripStudio, enableStudio } from './strip-studio.mjs';
 import { buildToolPages } from './tools/build.mjs';
 import { buildEflClubPages } from './efl/clubpages/build.mjs';
 import { buildBlog } from './blog/build.mjs';
 import { siteLinks, footerLinksHtml } from './site/links.mjs';
 
 const ROOT = process.cwd();
-const OUT = join(ROOT, 'www');
+/* STUDIO=1 (npm run studio) builds the owner's private copy elsewhere, so it
+   can never be what gets published. */
+const STUDIO = process.env.STUDIO === '1';
+const OUT = join(ROOT, STUDIO ? 'www-studio' : 'www');
 const EFL_OUT = join(OUT, 'fantasy-efl');
 
 /* Static web assets to copy verbatim into www/. Add to this list as
@@ -32,7 +36,7 @@ const STATIC_FILES = ['index.html', 'landing.html', 'privacy.html', 'manifest.we
    it by publishFplRecord below, from data/record. */
 /* `lib/` is first-party browser code loaded by <script src> (the share
    theme and adapters); precached by sw.js alongside vendor/. */
-const STATIC_DIRS = ['icons', 'data', 'vendor', 'record', 'lib'];
+const STATIC_DIRS = ['icons', 'data', 'vendor', 'record', 'lib', 'fonts'];
 
 async function clean() {
   if (existsSync(OUT)) await rm(OUT, { recursive: true, force: true });
@@ -92,19 +96,7 @@ async function bundleVendor() {
   });
 }
 
-async function bundleAuth() {
-  await build({
-    entryPoints: [join(ROOT, 'src/auth/index.js')],
-    bundle: true,
-    minify: true,
-    format: 'iife',
-    target: ['es2019'],
-    outfile: join(OUT, 'auth.js')
-  });
-}
-
-/* Fantasy EFL: a second app on the same origin — one session, one
-   subscription, one domain.
+/* Fantasy EFL: a second app on the same origin — one domain.
 
    It borrows no code from index.html. Fantasy EFL has no prices, no budget
    and no transfers, so the FPL optimiser and the expected-points model have
@@ -141,7 +133,7 @@ async function buildEfl() {
    same commit must agree. Only the files that ARE the app are hashed —
    icons and data change on their own schedule and reloading for them
    would be noise. */
-const APP_FILES = ['index.html', 'native.js', 'auth.js', 'vendor.js', 'vendor.css'];
+const APP_FILES = ['index.html', 'native.js', 'vendor.js', 'vendor.css'];
 
 async function writeVersion() {
   const h = createHash('sha256');
@@ -166,7 +158,6 @@ async function countFiles(dir) {
 await clean();
 await copyStatic();
 await bundleNative();
-await bundleAuth();
 await bundleVendor();
 const efl = await buildEfl();
 /* The FPL ledger's public projection, next to the page that reads it. */
@@ -202,14 +193,14 @@ console.log(`✓ SEO → www/sitemap.xml (${seo.urls} urls), www/robots.txt, ${s
     const p = join(OUT, f);
     if (!existsSync(p)) continue;
     const src = await readFile(p, 'utf8');
-    const min = await minifyShell(src);
+    const min = await minifyShell(STUDIO ? enableStudio(src) : stripStudio(src));
     before += Buffer.byteLength(src); after += Buffer.byteLength(min);
     await writeFile(p, min);
   }
   console.log(`✓ Minified the app shell and ${seo.shells.length} pre-rendered copies: ${Math.round(before / 1024)}KB → ${Math.round(after / 1024)}KB`);
 }
 const stamp = await writeVersion();
-console.log('✓ Built www/ (index.html + native.js + auth.js + vendor.js/.css)');
+console.log('✓ Built www/ (index.html + native.js + vendor.js/.css)');
 console.log(`✓ Build stamp ${stamp} → www/version.json`);
 console.log(`✓ Built www/fantasy-efl/ (Fantasy EFL — ${efl.files} files, 12 routes, `
   + `${efl.record.rounds} recorded round(s), ${efl.record.graded} graded)`);
