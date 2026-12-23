@@ -8060,24 +8060,22 @@ async function spMove(b,fixtures,nf,picks,mid,hist){
   const best=bestTransfer(b,squad,xiEls.map(e=>byId[e.id]||e),bank,buildHorizon(b,fixtures,5),new Set(capM.picks.slice(0,2).map(p=>p.el.id)));
   return {best,fr:transferFrame(best,bank,1,5,hasCap('transferCost')),squad:squad0,xiEls,capM};
 }
-/* Chips come in two sets, so a chip played in the first half of the season
-   is back in hand for the second. */
 function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
-  const g=gw||b.cur.id,half=tpHalf(g);
-  const used=((hist&&hist.chips)||[]).filter(c=>tpHalf(Number(c.event))===half).map(c=>c.name);
-  const left=['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k));
-  if(!left.length)return {call:'All played',why:half===1?'You get a new set in Gameweek '+(TP_HALF_GWS+1):'You have used every chip this season'};
+  const g=gw||b.cur.id,{left,none}=chipsInHand(hist,g);
+  if(!left.length)return {call:'All played',why:none};
   /* Only gameweeks still open to change. A round already under way has few
      matches left, which chipAdvice would read as a blank and suggest a chip
      nobody can play any more. */
   const at0=x=>x.window==='now'?g:Number(String(x.window).replace(/\D/g,''));
-  const a=chipAdvice(b,fixtures.filter(f=>f.event>=g),left,xiEls,capHintFrom(capM,nf)).all.find(x=>x.window!=='hold'&&at0(x)>=g);
+  const adv=chipAdvice(b,fixtures.filter(f=>f.event>=g),left,xiEls,capHintFrom(capM,nf));
+  const a=adv.all.find(x=>x.window!=='hold'&&at0(x)>=g);
   if(!a)return {call:'Save them',why:'No chip stands out for Gameweek '+g};
   const at=at0(a);
-  const why=a.chip==='wildcard'?'Several of your starting eleven are doubtful or out'
+  const why=adv.expires?(left.length>1?left.length+' chips expire after Gameweek '+adv.expires+'. You can play one a week':'It expires after Gameweek '+adv.expires)
+    :a.chip==='wildcard'?'Several of your starting eleven are doubtful or out'
     :a.chip==='freehit'?'Some clubs have no match that week'
     :/double/.test(a.reason)?'Some clubs play twice that week':'Your captain has a standout match';
-  return at===g?{call:'Consider '+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
+  return at===g?{call:(adv.expires?'Play ':'Consider ')+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
 }
 /* The lineup checker as one line: the most pressing item first, the rest on
    the Squad page. A swap that benches the player being sold says so. */
@@ -8309,12 +8307,11 @@ async function hydrateMyWeek(host){
   const trSide=best?'<span class="pos" style="font-weight:700">+'+best.gain.toFixed(1)+'</span>':'';
 
   /* Row 3 — Chip. */
-  const used=(hist.chips||[]).map(c=>c.name);
-  const chipsLeft=['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k));
+  const {left:chipsLeft,none:chipsNone}=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
   const adv=chipAdvice(b,fixtures,chipsLeft,xiEls,capHintFrom(capM,cnf));
   let chipCall,chipSide='';
-  if(!chipsLeft.length)chipCall='<b>All chips played</b>';
-  else if(adv.best&&adv.best.window!=='hold'){chipCall='<b>'+esc(adv.best.label)+'</b> <span class="dl-sub">'+esc(adv.best.window)+'</span>';chipSide=confChip(adv.best.conf,'');}
+  if(!chipsLeft.length)chipCall='<b>All chips played</b> <span class="dl-sub">'+chipsNone+'</span>';
+  else if(adv.best&&adv.best.window!=='hold'){chipCall='<b>'+esc(adv.best.label)+'</b> <span class="dl-sub">'+esc(adv.best.window)+(adv.expires?' · expires after GW'+adv.expires:'')+'</span>';chipSide=confChip(adv.best.conf,'');}
   else{chipCall='<b>Hold '+(adv.best?esc(adv.best.label):'chips')+'</b> <span class="dl-sub">no window yet</span>';chipSide=adv.best?confChip(adv.best.conf,''):'';}
 
   /* Row 4 — Watchlist alerts. */
@@ -8854,7 +8851,7 @@ async function hydrateDashboard(host){
 
   /* ── Q1: this week's calls ── */
   let capPool=b.elements.filter(e=>e.status==='a').map(e=>({e,p:xP(b,e,nf[e.team])})).sort((a,c)=>c.p-a.p);
-  let squad=null,bank=0,chipsLeft=null,scopeNote='league-wide model',formSpark='';
+  let squad=null,bank=0,chipsLeft=null,chipsNone='',scopeNote='league-wide model',formSpark='';
   let rankNow=null,rankDelta=null;                       /* season rank + last-GW movement, for the ticker */
   /* Held for the status board's identity card. Fetched alongside the two
      calls this panel already makes rather than after them, so linking a
@@ -8883,9 +8880,10 @@ async function hydrateDashboard(host){
     const xiPool=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean)
       .map(e=>({e,p:xP(b,e,nf[e.team])})).sort((a,c)=>c.p-a.p);
     if(xiPool.length){capPool=xiPool;scopeNote='from your XI';}
-    const used=(hist.chips||[]).map(c=>c.name);
+    const hand=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
+    chipsNone=hand.none;
     chipsLeft=[['wildcard','WC'],['3xc','TC'],['bboost','BB'],['freehit','FH']]
-      .filter(([k])=>!used.includes(k)).map(([,n])=>n);
+      .filter(([k])=>hand.left.includes(k)).map(([,n])=>n);
   }catch(_){}}
   /* Decision-grade captain: eligible attackers only, with a confidence
      chip — not merely the highest-xP player of any position. */
@@ -8919,11 +8917,11 @@ async function hydrateDashboard(host){
   /* Chip call: a reasoned window from the fixture calendar, not a bare HOLD. */
   const chipsCodeLeft=chipsLeft?[['wildcard','WC'],['3xc','TC'],['bboost','BB'],['freehit','FH']]
     .filter(([,n])=>chipsLeft.includes(n)).map(([k])=>k):null;
-  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad,capHintFrom(capM,cnf));
+  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad?capPool.map(x=>x.e):null,capHintFrom(capM,cnf));
   let chipBody;
-  if(chipsLeft&&!chipsLeft.length)chipBody='<b>ALL PLAYED</b>';
+  if(chipsLeft&&!chipsLeft.length)chipBody='<b>ALL PLAYED</b> <span class="dl-sub">'+chipsNone+'</span>';
   else if(chipAdv&&chipAdv.best&&chipAdv.best.window!=='hold')
-    chipBody='<b>'+chipAdv.best.label+'</b> <span class="dl-sub">'+chipAdv.best.window+'</span>';
+    chipBody='<b>'+chipAdv.best.label+'</b> <span class="dl-sub">'+chipAdv.best.window+(chipAdv.expires?' · expires after GW'+chipAdv.expires:'')+'</span>';
   else chipBody='<b>HOLD</b> <span class="dl-sub">'+(chipAdv&&chipAdv.best?esc(chipAdv.best.reason):(chipsLeft?chipsLeft.join(' · ')+' in hand':'link team'))+'</span>';
   /* ── The hero DecisionCard — the three calls ARE the product. ──
      Captain leads at display size, xP as the dominant numeral, vice and
@@ -18179,6 +18177,16 @@ function tpGo(v){if(v===TP_VIEW)return;historyPoint();tpSetView(v);renderPage('t
 /* Chips come in two sets, one per half of the season. */
 const TP_HALF_GWS=19;
 function tpHalf(gw){return gw>TP_HALF_GWS?2:1;}
+/* The chips a manager can still play in the half of the season gameweek gw
+   falls in. A chip spent in the first half is back in hand for the second, so
+   matching on the name alone wrongly reads it as gone. `none` explains an
+   empty hand. */
+function chipsInHand(hist,gw){
+  const half=tpHalf(gw);
+  const used=((hist&&hist.chips)||[]).filter(c=>c&&tpHalf(Number(c.event))===half).map(c=>c.name);
+  return {left:['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k)),
+    none:half===1?'You get a new set in Gameweek '+(TP_HALF_GWS+1):'You have used every chip this season'};
+}
 function tpChipLabel(id){const c=TP_CHIPS.filter(x=>x.id===id)[0];return c?c.label:id;}
 /* A chip is available in a gameweek when neither the history nor the rest of
    the plan has it played in that half of the season. */
@@ -18691,9 +18699,9 @@ async function hydrateChips(host){
     '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(CHIP_API_LABEL[c.name]||c.name)+'</span>'+tcLine(c)+'</span>'+
     '<span style="font-weight:700;color:var(--text-2)">GW'+c.event+'</span></div>').join('')
     :'<div class="dl-row"><span class="dl-sub">No chips played yet this season.</span></div>';
-  const usedNames=used.map(c=>c.name);
+  const hand=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
   const standard=[['wildcard','Wildcard'],['3xc','Triple Captain'],['bboost','Bench Boost'],['freehit','Free Hit']];
-  const remaining=standard.filter(([k])=>!usedNames.includes(k));
+  const remaining=standard.filter(([k])=>hand.left.includes(k));
   /* Squad XI + bench for personalised Bench Boost / Wildcard signals. */
   const nf=captainFix(b,fixtures);
   let squadXi=null,benchEls=null;
@@ -18729,8 +18737,8 @@ async function hydrateChips(host){
       '<span class="diag-txt"><b>'+esc(a.label)+'</b>'+(lead?' <span class="badge badge-green">Best next</span>':'')+
         '<br><span style="color:var(--text-3)">'+esc(a.reason)+'</span></span>'+
       '<span class="dl-col" style="width:auto;text-align:right;white-space:nowrap;flex-shrink:0">'+
-        '<span style="font-weight:700;color:var(--text-2)">'+esc(a.window==='hold'?'Hold':a.window==='now'?'Now':a.window)+'</span><br>'+
-        confChip(a.conf,'')+'</span></div>';
+        '<span style="font-weight:700;color:var(--text-2)">'+esc(a.lost?'No week left':a.window==='hold'?'Hold':a.window==='now'?'Now':a.window)+'</span><br>'+
+        (a.lost?'':confChip(a.conf,''))+'</span></div>';
   /* Crowd chip context (API-fix 5): what chips the field actually played in the
      most recent finished gameweek, from the event chip_plays counts. */
   const lastFin=(b.events||[]).filter(e=>e.finished&&e.chip_plays&&e.chip_plays.length).slice(-1)[0];
@@ -18742,12 +18750,13 @@ async function hydrateChips(host){
   })():'';
   const timingCard=adv.all.length
     ?'<div class="card mb-20"><div class="card-title">Recommended timing</div>'+
+      (adv.expires?'<p style="margin-bottom:8px"><b>'+(remaining.length>1?'These chips expire':'This chip expires')+' after GW'+adv.expires+'.</b> You can play one chip a gameweek.</p>':'')+
       '<p class="dl-sub" style="margin-bottom:10px">'+
         (adv.nextDbl?'Next double: <b>GW'+adv.nextDbl.gw+'</b>. ':'No double on the horizon yet. ')+
         (adv.nextBlank?'Next blank: <b>GW'+adv.nextBlank.gw+'</b>.':'No blank on the horizon yet.')+'</p>'+
       '<div class="dl">'+adv.all.map((a,i)=>advRow(a,i===0&&a.window!=='hold')).join('')+'</div>'+
       crowdLine+
-      (adv.second?'<p class="dl-sub" style="margin-top:10px">Second-best call: <b>'+esc(adv.second.label)+'</b>, '+esc(adv.second.reason)+'</p>':'')+
+      (adv.second&&!adv.expires?'<p class="dl-sub" style="margin-top:10px">Second-best call: <b>'+esc(adv.second.label)+'</b>, '+esc(adv.second.reason)+'</p>':'')+
       '</div>'
     :'';
   host.innerHTML=
@@ -18764,8 +18773,8 @@ async function hydrateChips(host){
     '<div class="card mb-20"><div class="card-title">Still available</div>'+
       '<div class="dl">'+(remaining.length?remaining.map(([,n])=>
         '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+n+'</span></span>'+
-        '<span class="badge badge-green">Ready</span></div>').join('')
-        :'<div class="dl-row"><span class="dl-sub">All standard chips used.</span></div>')+'</div></div>'+
+        '<span class="badge '+(adv.expires?'badge-amber">Use by GW'+adv.expires:'badge-green">Ready')+'</span></div>').join('')
+        :'<div class="dl-row"><span class="dl-sub">All played. '+hand.none+'.</span></div>')+'</div></div>'+
     '<div class="card"><div class="ge-state">'+svg(ICON.diamond)+
       '<b>When to play them</b><p>Bench Boost and Triple Captain pay off in double gameweeks; Free Hit covers a blank. Watch Fixtures for upcoming doubles and blanks.</p></div></div>';
 }
@@ -23895,7 +23904,9 @@ function chipPlanFdr(b,fixtures,opts){
   const gws=fdrGameweeks(b,fixtures,win.from,win.to).filter(g=>g.playing>=minClubs);
   gws.forEach(g=>{g.afterBreak=breaks[g.gw]||0;g.congested=congested[g.gw]||0;});
   const played=gws.filter(g=>g.mean!=null);
-  if(played.length<3)return null;
+  /* opts.left is the end-of-half case: the chips still in hand, planned over
+     however few weeks remain. The full plan needs a run of weeks to compare. */
+  if(played.length<(opts.left?1:3))return null;
 
   const easiest=played.slice().sort((a,c)=>a.mean-c.mean||c.easy-a.easy)[0];
   const hardest=played.slice().sort((a,c)=>c.mean-a.mean||c.hard-a.hard)[0];
@@ -23937,7 +23948,7 @@ function chipPlanFdr(b,fixtures,opts){
   /* Triple Captain: an elite attacker meeting the softest fixture going.
      Quality gates the shortlist so the answer is never a fringe player who
      happens to face the worst side in the division. */
-  const pool=(b.elements||[]).filter(e=>captainEligible(e)&&(e.minutes||0)>0)
+  const pool=(opts.els||b.elements||[]).filter(e=>captainEligible(e)&&(e.minutes||0)>0)
     .map(e=>({el:e,q:parseFloat(e.ep_next||'0')||parseFloat(e.form||'0')||((e.total_points||0)/38)}))
     .sort((a,c)=>c.q-a.q).slice(0,12);
   const tcAll=[];
@@ -23981,6 +23992,7 @@ function chipPlanFdr(b,fixtures,opts){
      later week for its option value. Spreading costs nothing when the
      fixtures are indifferent, and it keeps the half flexible. */
   const claim=(key,cands,apart)=>{
+    if(opts.left&&!opts.left.includes(key))return;
     const avail=(cands||[]).filter(c=>c&&c.gw!=null&&!taken.has(c.gw)&&
       !(apart&&apart.some(k=>picks[k]&&Math.abs(picks[k].gw-c.gw)<CHIP_SEPARATION)));
     if(!avail.length)return;
@@ -24038,6 +24050,7 @@ function chipPlanFdr(b,fixtures,opts){
      eligible. There is no equivalent restriction at GW20: the second-half
      chips unlock there, but transfers are not unlimited. */
   const usable=g=>g.gw!==1;
+  if(opts.reset)claim('wildcard',[{gw:startGw,firm:1}]);
   claim('freehit',blankRank.map(g=>({gw:g.gw,blank:g.blanks.length,afterBreak:g.afterBreak||0,firm:1}))
     .concat(hardRank.map(g=>({gw:g.gw,mean:g.mean,hard:g.hard,afterBreak:g.afterBreak||0,
       rankScore:g.mean,tol:TIE_FDR}))).filter(usable));
@@ -24047,12 +24060,19 @@ function chipPlanFdr(b,fixtures,opts){
       congested:g.congested||0,
       rankScore:-bbMean(g),tol:TIE_FDR}))));
   const wcTol=(wcRank.length?wcRank[0].score:0)*TIE_REL;
-  claim('wildcard',wcRank.map(w=>({gw:w.gw,gain:w.gain,turning:w.turning,
+  if(!opts.left)claim('wildcard',wcRank.map(w=>({gw:w.gw,gain:w.gain,turning:w.turning,
     afterBreak:w.afterBreak||0,early:w.early||0,runIn:w.runIn||0,weeksLeft:w.weeksLeft,
     rankScore:w.score,tol:wcTol})).filter(usable),['freehit']);
   const tcTol=(tcRank.length?tcRank[0].score:0)*TIE_REL;
   claim('triplecaptain',tcRank.map(t=>({gw:t.gw,el:t.el,opp:t.opp,home:t.home,fdr:t.fdr,
     afterBreak:t.afterBreak||0,runIn:t.runIn||0,rankScore:t.score,tol:tcTol})));
+  /* A chip about to expire takes any week still free, the earliest first. The
+     Wildcard goes last because it is the one that depends least on the week.
+     With more chips than weeks, whatever is left over cannot be played. */
+  if(opts.left)['freehit','benchboost','triplecaptain','wildcard'].forEach(k=>{
+    const g=picks[k]?null:played.find(x=>!taken.has(x.gw));
+    if(g)claim(k,[{gw:g.gw,spare:1}]);
+  });
   /* How far out each pick is, and how much better the chosen week really is
      than an average one. A near-zero edge means the fixtures are flat and
      the week is close to arbitrary — worth saying rather than dressing up. */
@@ -29685,6 +29705,32 @@ function captainFix(b,fixtures){
    fires on flags / a fixture swing. squadXi is the linked XI (optional) for
    personalised BB/WC; capHint (optional, from capHintFrom) powers the
    single-GW Triple Captain call. */
+/* Each set of chips dies with its half of the season. This many gameweeks from
+   the end, advice stops waiting for a better week and gives each chip one. */
+const CHIP_LAST_WEEKS=4;
+const CHIP_PLAN_KEY={freehit:'freehit',bboost:'benchboost','3xc':'triplecaptain',wildcard:'wildcard'};
+function chipLastCall(b,fixtures,all,gw,end,squadXi,capHint,flagged){
+  const plan=chipPlanFdr(b,fixtures,{startGw:gw,left:all.map(a=>CHIP_PLAN_KEY[a.chip]),
+    els:squadXi&&squadXi.length?squadXi:null,reset:flagged>=3});
+  if(!plan)return null;
+  const means=plan.gws.map(g=>g.mean),only=plan.gws.length===1;
+  return all.map(a=>{
+    const p=plan.picks[CHIP_PLAN_KEY[a.chip]];
+    if(!p)return {...a,window:'hold',lost:true,conf:30,
+      reason:'You can play one chip a gameweek, and your other chips suit the weeks left better. This one expires after GW'+end+'.'};
+    const w='GW'+p.gw,best=p.spare||only?w+' is the week still free.':w+' is the best week still free.';
+    let why=best;
+    if(a.chip==='freehit')why=p.blank?p.blank+' clubs have no match in '+w+'.'
+      :!p.spare&&!only&&p.mean===Math.max(...means)?w+' has the hardest fixtures left.':best;
+    else if(a.chip==='bboost')why=p.double?p.double+' clubs play twice in '+w+'.'
+      :!p.spare&&!only&&p.mean===Math.min(...means)?w+' has the easiest fixtures left.':best;
+    else if(a.chip==='3xc'){
+      const h=capHint&&capHint.gw===p.gw&&capHint.opp?capHint:p.el?{name:p.el.web_name,opp:teamShort(b,p.opp),home:p.home}:null;
+      if(h)why=h.name+' v '+h.opp+(h.home?' (H)':' (A)')+' looks the best captain match in '+w+'.';
+    }else if(flagged>=3)why=flagged+' of your XI are flagged, so reset the squad now.';
+    return {...a,window:w,conf:p.blank||p.double?72:55,reason:why+' It expires after GW'+end+'.'};
+  }).sort((x,y)=>(x.lost?99:+x.window.slice(2))-(y.lost?99:+y.window.slice(2)));
+}
 function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
   /* A gameweek whose deadline has gone is closed to chips. Counting only its
      matches still to come made every part-played round look like a blank, so
@@ -29692,8 +29738,10 @@ function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
   const shut=closedGws(b,fixtures);
   if(capHint&&shut[capHint.gw])capHint=null;
   const shape=eventShape((fixtures||[]).filter(f=>f&&!shut[f.event]));
-  const nextDbl=shape.rows.find(r=>r.isDouble)||null;
-  const nextBlank=shape.rows.find(r=>r.isBlank)||null;
+  /* A chip in hand can only reach the end of its own half. */
+  const gw=openGw(b,fixtures),end=gw==null?38:chipHalfWindow(gw).to;
+  const nextDbl=shape.rows.find(r=>r.isDouble&&r.gw<=end)||null;
+  const nextBlank=shape.rows.find(r=>r.isBlank&&r.gw<=end)||null;
   const has=c=>!chipsLeft||chipsLeft.indexOf(c)>=0;
   const flagged=(squadXi||[]).filter(e=>e&&e.status&&e.status!=='a').length;
   const all=[];
@@ -29731,7 +29779,9 @@ function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
     : {chip:'wildcard',label:'Wildcard',window:'hold',conf:34,
        reason:'squad is largely fit: hold the Wildcard for a fixture swing or pile-up of flags.'});
   all.sort((a,c)=>c.conf-a.conf);
-  return {best:all[0]||null,second:all[1]||null,all,nextDbl,nextBlank};
+  const last=gw!=null&&end-gw<CHIP_LAST_WEEKS&&all.length?chipLastCall(b,fixtures,all,gw,end,squadXi,capHint,flagged):null;
+  const out=last||all;
+  return {best:out[0]||null,second:out[1]||null,all:out,nextDbl,nextBlank,expires:last?end:null};
 }
 
 /* Top model drivers behind each My Week call — the "Explain this" drawer.
