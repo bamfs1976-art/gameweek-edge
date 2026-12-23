@@ -214,6 +214,13 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     const mid = fx.map(f => f.event === gw && n++ < 5 ? { ...f, started: true, finished: true, finished_provisional: true, team_h_score: 1, team_a_score: 0 } : f);
     const starts = h => [...new Set(Object.values(h).map(a => a[0].event))].sort((a, c) => a - c).join();
     return [starts(buildHorizon(b, mid, 5)) === String(gw + 1), Object.values(buildHorizon(b, mid, 5)).every(a => a.length === 5), starts(buildHorizon(b, mid, 5, { locked: true })).split(',').includes(String(gw))].join(); }), 'true,true,true');
+  check('chips: roadmap weeks past Gameweek 19 are marked for the second set', await page.evaluate(() => {
+    const base = MEM._idx, T = base.raw.teams.map(t => t.id), card = (from) => {
+      const b = { ...base, events: [], upcoming: { id: from }, cur: { id: from } }, fx = [];
+      for (let g = from; g <= 38; g++) for (let i = 0; i + 1 < T.length; i += 2) fx.push({ id: g * 100 + i, event: g, team_h: T[(i + g) % T.length], team_a: T[(i + 1 + g) % T.length], team_h_difficulty: 3, team_a_difficulty: 3 });
+      return { road: chipRoadmapCard(b, fx), plan: chipPlanCard(b, fx) }; };
+    const now = card(17), later = card(21), early = card(8), rows = now.road.split('dl-row').slice(1);
+    return [rows.length > 0 && rows.every(r => /second set/.test(r) === (+r.match(/: GW(\d+)/)[1] > 19)), /first set expires after GW19/i.test(now.road), !/second set/.test(later.road), /expire after GW19/.test(now.plan) && !/costs nothing/.test(now.plan), /costs nothing until/.test(early.plan)].join(); }), 'true,true,true,true,true');
   check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
     spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
   await show(page, 'transfers', '.sp-seg');

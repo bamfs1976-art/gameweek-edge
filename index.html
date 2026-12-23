@@ -7982,7 +7982,7 @@ async function hydrateOnboard(host){
   const bank=(picks.entry_history&&picks.entry_history.bank)||0;
   const capM=captainModel(b,captainFix(b,fixtures),xiEls,3);
   const protect=new Set(capM.picks.slice(0,2).map(p=>p.el.id));
-  let best=null;try{best=bestTransfer(b,squad,xiEls,bank,hz,protect);}catch(_){}
+  let best=null;try{best=await bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,await loadHistory(mid).catch(()=>null));}catch(_){}
   const capPick=picks.picks.find(p=>p.is_captain);
   const capEl=capPick&&b.els[capPick.element];
   const modelCap=capM.picks[0];
@@ -8050,14 +8050,10 @@ function spDeadline(b,fixtures){
 async function spMove(b,fixtures,nf,picks,mid,hist){
   const squad0=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
   await attachRecent(b,squad0.map(e=>e.id));
-  const trs=await loadTransfers(mid).catch(()=>null);
-  const squad=saleSquad(squad0,purchasePrices(squad0.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
-    chips:hist?hist.chips:[],startGw:hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99}));
-  const byId={};squad.forEach(e=>{byId[e.id]=e;});
   const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
   const capM=captainModel(b,nf,xiEls,3);
   const bank=(picks.entry_history&&picks.entry_history.bank)||0;
-  const best=bestTransfer(b,squad,xiEls.map(e=>byId[e.id]||e),bank,buildHorizon(b,fixtures,5),new Set(capM.picks.slice(0,2).map(p=>p.el.id)));
+  const best=await bestSaleTransfer(b,squad0,xiEls,bank,buildHorizon(b,fixtures,5),new Set(capM.picks.slice(0,2).map(p=>p.el.id)),mid,hist);
   return {best,fr:transferFrame(best,bank,1,5,hasCap('transferCost')),squad:squad0,xiEls,capM};
 }
 function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
@@ -8299,7 +8295,7 @@ async function hydrateMyWeek(host){
 
   /* Row 2 — Transfer. */
   const protect=new Set(capM.picks.slice(0,2).map(p=>p.el.id));
-  const best=bestTransfer(b,squad,xiEls,bank,hz,protect);
+  const best=await bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,hist);
   const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
   const trCall=best
     ?'<b>'+esc(best.out.web_name)+' → '+esc(best.cand.web_name)+'</b> <span class="dl-sub">'+(fr.priceDelta>0?'+':'')+'£'+fr.priceDelta.toFixed(1)+'m · bank £'+fr.bankAfter.toFixed(1)+'m</span>'
@@ -8896,7 +8892,7 @@ async function hydrateDashboard(host){
   if(squad){
     /* Never suggest selling the player we're captaining or vice-captaining. */
     const protect=new Set([cap&&cap.el.id,vice&&vice.el.id].filter(v=>v!=null));
-    const best=bestTransfer(b,squad,capPool.map(x=>x.e),bank,hz,protect);
+    const best=await bestSaleTransfer(b,squad,capPool.map(x=>x.e),bank,hz,protect,mid,histAll);
     if(best){
       const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
       const pd=fr.priceDelta;
@@ -18260,6 +18256,16 @@ function saleSquad(squad,pp){
   return (squad||[]).map(e=>{const r=e&&(pp||{})[e.id];if(!r||r.sell===e.now_cost)return e;
     return Object.assign({},e,{now_cost:r.sell,_now:e.now_cost,_sale:true});});
 }
+/* The best move for a linked team, budgeted with what its players sell for.
+   Home, Overview, the welcome steps and Simple mode all call this, so they
+   quote the same money as the Transfer Planner. */
+async function bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,hist){
+  const trs=await loadTransfers(mid).catch(()=>null);
+  const sale=saleSquad(squad,purchasePrices(squad.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
+    chips:hist?hist.chips:[],startGw:hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99}));
+  const byId={};sale.forEach(e=>{byId[e.id]=e;});
+  return bestTransfer(b,sale,xiEls.map(e=>byId[e.id]||e),bank,hz,protect);
+}
 /* How sure the solver is of a move: the chance its edge over the next best
    option is real, given a typical projection error of MOVE_SD_PER_GW points
    a gameweek: about 1.4 on each of the two players' projections, so 2 on
@@ -24238,11 +24244,13 @@ function chipPlanCard(b,fixtures){
         weakCase.toFixed(2)+' FDR from an average one), so treat every week here as close to interchangeable and let '+
         'form, minutes and price decide once the season is running. '
       : '')+
-    'Anything marked <b>pencilled in</b> is more than '+CHIP_PROVISIONAL_FROM+' gameweeks out: fixtures are all we can see today, '+
+    (plan.window.to-plan.window.from<CHIP_LAST_WEEKS
+      ? '<b>These chips expire after GW'+plan.window.to+'.</b> You can play one chip a gameweek, so an unused chip is lost if you wait too long. '
+      : 'Anything marked <b>pencilled in</b> is more than '+CHIP_PROVISIONAL_FROM+' gameweeks out: fixtures are all we can see today, '+
     'but by then there will be real form and minutes data, so revisit it rather than committing now. Where several weeks made much the '+
-    'same case, the chip went to the <b>latest</b> one clear of the others. Holding a chip costs nothing, and a call made in GW14 has '+
+    'same case, the chip went to the <b>latest</b> one clear of the others. Holding a chip costs nothing until its half runs out, and a call made in GW14 has '+
     'thirteen gameweeks of evidence behind it that the same call in GW4 does not. Chips are also kept at least '+CHIP_SEPARATION+
-    ' gameweeks apart, so the half is never left without one. '+
+    ' gameweeks apart, so the half is never left without one. ')+
     'Official FDR is a season-long rating of the opponent, so it does not know about form, injuries or a new manager, '+
     'and our own match model, which does move with form, can disagree.</div></div>';
 }
@@ -24486,23 +24494,29 @@ function chipRoadmapCard(b,fixtures){
     let tc=null;
     b.elements.filter(e=>captainEligible(e)).forEach(e=>{(hz[e.team]||[]).forEach(fx=>{
       const xp=fixtureXP(b,e,fx);if(!tc||xp>tc.xp)tc={xp,el:e,gw:fx.event,opp:fx.opp,home:fx.home};});});
+    /* The next eight weeks can straddle Gameweek 19, where one set of chips
+       expires and the next begins. Say which set a later week is for, so
+       nobody saves a first-half chip for a week it cannot reach. */
+    const split=startGw<=CHIP_HALF_END&&startGw+N-1>CHIP_HALF_END;
+    const set=g=>split?' <span class="badge badge-grey">'+(g>CHIP_HALF_END?'second set':'first set')+'</span>':'';
     const items=[];
     if(tc&&tc.xp>0)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Triple Captain: GW'+tc.gw+
-        ' <span class="badge badge-green">ceiling</span></span>'+
+        ' <span class="badge badge-green">ceiling</span>'+set(tc.gw)+'</span>'+
         '<span class="dl-sub"><b>'+esc(tc.el.web_name)+'</b> '+(tc.home?'v ':'@ ')+esc(tc.opp)+', the biggest single-fixture projection in the next '+N+' gameweeks ('+tc.xp.toFixed(1)+' xP), so the armband triples the most.</span></span></div>');
     if(sw.fh&&sw.fh.clear)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Free Hit: GW'+gws[sw.fh.idx]+
-        ' <span class="badge badge-amber">swing</span></span>'+
+        ' <span class="badge badge-amber">swing</span>'+set(gws[sw.fh.idx])+'</span>'+
         '<span class="dl-sub">The most-owned teams face their hardest fixtures this week (weighted difficulty '+sw.fh.score.toFixed(2)+' vs '+sw.fh.base.toFixed(2)+' average): a one-week bespoke XI gains most while the field struggles.</span></span></div>');
     if(sw.wc&&sw.wc.gain>2)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Wildcard: GW'+gws[sw.wc.idx]+
-        ' <span class="badge badge-blue">reshape</span></span>'+
+        ' <span class="badge badge-blue">reshape</span>'+set(gws[sw.wc.idx])+'</span>'+
         '<span class="dl-sub">The current best-fixture teams turn hardest from here (difficulty shed by reshaping ≈ '+sw.wc.gain.toFixed(0)+'): the fixtures reshuffle, so a full reset pays.</span></span></div>');
     if(!items.length)return '';
     return '<div class="card mb-20"><div class="card-title">'+svg(ICON.diamond,'width="15" height="15"')+' Opening chip roadmap'+
         (b.preseason?' <span class="badge badge-amber">pre-season</span>':'')+'</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">When the fixtures themselves suggest each chip over the next '+N+' gameweeks: before any double or blank is scheduled, and before you even link a team. Bench Boost timing depends on your own bench (link your team for that).</p>'+
+      (split?'<p style="margin-bottom:10px"><b>Your first set expires after GW'+CHIP_HALF_END+'.</b> Weeks marked second set are for the new chips you get in GW'+(CHIP_HALF_END+1)+'. Use the Chip plan above for the first set.</p>':'')+
       '<div class="dl desc">'+items.join('')+'</div></div>';
   }catch(_){return '';}
 }
