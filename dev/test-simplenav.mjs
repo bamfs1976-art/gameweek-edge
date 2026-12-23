@@ -172,6 +172,63 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   check('and records that as terminal so it never flips later', b2.stored, 'terminal');
 }
 
+/* ── simple pages: short, plain, and the same advice as the full ones ── */
+{
+  const seed = async (o) => {
+    const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 844 } });
+    await ctx.addInitScript((x) => { try{
+      if(sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ge-api-base', 'http://127.0.0.1:8731'); localStorage.setItem('ge-visited', '1'); localStorage.setItem('ge-onboard', 'done');
+      if(x.mode) localStorage.setItem('ge-mode', x.mode); if(x.mid) localStorage.setItem('ge-mid', x.mid);
+    }catch(_){} }, o);
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e).split('\n')[0]));
+    await page.goto(BASE + '/', { waitUntil: 'load' });
+    return { ctx, page, errors };
+  };
+  const text = (page, sel) => page.evaluate(q => (document.querySelector(q) || {}).textContent || '', sel);
+  const show = async (page, id, sel) => { await page.evaluate(i => openPanel(i), id); await page.waitForSelector(sel, { timeout: 15000 }).catch(() => {}); };
+  const { ctx, page, errors } = await seed({ mode: 'simple', mid: '101' });
+  await page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.sp-row')].map(r => ({ call: r.querySelector('.sp-call').textContent, num: (r.querySelector('.sp-num b') || {}).textContent || '' })));
+  check('simple home: captain, transfer, lineup and chip come first', await page.evaluate(() => [...document.querySelectorAll('.sp-row .sp-grow > .sp-lab')].slice(0, 4).map(e => e.textContent).join('|')), 'Captain|Transfer|Lineup|Chip');
+  check('simple home: the lineup row is the Squad page checker', await page.evaluate(async () => {
+    const b = MEM._idx, nf = buildNextFix(b, await loadFixtures()), pk = await loadPicks('101', b.cur.id);
+    const w = lineupCheck(b, pk, nf), first = w.find(i => i.level === 'warn') || w[0], call = [...document.querySelectorAll('.sp-row')][2].querySelector('.sp-call').textContent;
+    return first.swap ? call.includes(first.swap.in.web_name) && call.includes(first.swap.out.web_name) : first.level === 'ok' ? call === 'Looks good' : call === 'Check your team'; }), true);
+  check('simple home: the hobby notice is on the page', await text(page, '.sp-legal'), t => /free hobby project/.test(t) && /never a guarantee/.test(t));
+  check('simple home: no chip advice for a gameweek already gone', await page.evaluate(() => {
+    const b = MEM._idx, done = spChip(b, [{ event: 5, team_h: 1, team_a: 2 }], { chips: [] }, [], { picks: [] }, {}, 6); return done.call; }), 'Save them');
+  check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
+    spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
+  await show(page, 'transfers', '.sp-seg');
+  const move = await text(page, '.sp-lead');
+  check('simple transfers: the same move as Home', rows[1] && rows[1].call.split(' → ').every(n => move.includes(n)) && move.includes(rows[1].num), true);
+  await page.click('.sp-seg button:first-child');
+  check('simple transfers: the position filter works', await page.evaluate(() => document.querySelector('.sp-seg button').getAttribute('aria-pressed') + document.querySelectorAll('#sp-targets .sp-item').length), 'true5');
+  await show(page, 'captain', '.sp-top');
+  check('simple captain: the same pick as Home', await text(page, '.sp-name'), rows[0] && rows[0].call);
+  check('simple pages: no jargon', await page.evaluate(() => /\b(xP|EV|EO|P10|haul)\b/.test(document.querySelector('.sp').textContent)), false);
+  check('simple pages: nothing wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.evaluate(() => { setDisplayMode('terminal'); });
+  await page.waitForTimeout(1500);
+  check('terminal: the full Captaincy Lab is untouched', await page.evaluate(() => !document.querySelector('.sp') && /Captaincy Lab/.test(document.querySelector('h1').textContent)), true);
+  check('simple pages: no page errors', errors.length, 0);
+  await ctx.close();
+
+  const n = await seed({});
+  await n.page.waitForTimeout(1500);
+  await n.page.evaluate(() => setMid('101'));
+  await n.page.reload({ waitUntil: 'load' });
+  await n.page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
+  check('linking a team keeps a newcomer in simple mode', await n.page.evaluate(() => localStorage.getItem('ge-mode') + !!document.querySelector('.sp-row')), 'simpletrue');
+  await n.ctx.close();
+
+  const o = await seed({ mode: 'terminal', mid: '101' });
+  await o.page.waitForSelector('#sp-offer', { timeout: 15000 }).catch(() => {});
+  check('terminal home offers the simpler view once', await o.page.evaluate(() => { const had = !!document.getElementById('sp-offer'); spOfferDone(); return had && !document.getElementById('sp-offer') && spOfferHtml() === ''; }), true);
+  await o.ctx.close();
+}
+
 /* ── first run: three steps, under a minute ── */
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1100 } });
@@ -214,7 +271,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   }));
   check('onboarding: step 3 is one recommended action', s3.step, 'One thing to do');
   check('onboarding: the action opens a named panel', s3.go, g => /^Open /.test(g));
-  check('onboarding: the sign-in prompt appears only now', s3.signin, true);
+  check('onboarding: no sign-in prompt at all', s3.signin, false);
   check('onboarding: the whole flow ran well inside a minute', Date.now() - t0, ms => ms < 60000);
   await page.click('#ob-go');
   await page.waitForTimeout(1500);
@@ -270,7 +327,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     groups: [...document.querySelectorAll('.more-group-h')].map(e => e.textContent.trim()),
     items: document.querySelectorAll('.more-it').length,
   }));
-  check('More is a grouped index screen', got.groups.join('|'), g => /Plan/.test(g) && /Research/.test(g) && /Account/.test(g));
+  check('More is a grouped index screen', got.groups.join('|'), g => /Plan/.test(g) && /Research/.test(g) && /Settings/.test(g));
   check('More lists the deeper destinations', got.items, n => n >= 12);
   check('More: no page errors', errors.length, 0);
   await ctx.close();

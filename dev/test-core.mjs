@@ -4081,6 +4081,17 @@ ok(advFlags.all[0].window === 'now', 'a squad with 3 flags recommends the Wildca
 const fhAdv = core.chipAdvice({}, fixG, ['freehit'], [{ status: 'a' }]).all.find(a => a.chip === 'freehit');
 ok(fhAdv.window === 'GW3' && fhAdv.conf >= 80 && /after a double/.test(fhAdv.reason), 'Free Hit on a post-double blank scores higher and names the pattern');
 
+/* A gameweek already under way is closed to chips, however few of its matches
+   are left to play. */
+const live = [];
+for (let g = 1; g <= 3; g++) for (let i = 0; i < 10; i++) live.push({ event: g, team_h: 2 * i + 1, team_a: 2 * i + 2, finished: g === 1 && i < 7, started: g === 1 && i < 7 });
+const liveAdv = core.chipAdvice({}, live, ['freehit', '3xc'], [{ status: 'a' }], { gw: 1, name: 'Haaland', lam: 2.4, xp: 8, opp: 'BUR', home: true });
+ok(liveAdv.all.every(a => a.window === 'hold'), 'no chip is advised for a gameweek already being played');
+ok(core.chipAdvice({}, live.concat(fixG.filter(f => f.event === 3).map(f => ({ ...f, event: 4 }))), ['freehit'], []).all[0].window === 'GW4', 'and a real blank later on is still found');
+const past = { events: [{ id: 1, deadline_time: new Date(Date.now() - 6e4).toISOString() }, { id: 2, deadline_time: new Date(Date.now() + 6e8).toISOString() }] };
+const four = fixG.filter(f => f.event === 3).map(f => ({ ...f, event: 1 })).concat(live.filter(f => f.event > 1));
+ok(core.chipAdvice(past, four, ['freehit'], []).all[0].window === 'hold', 'a passed deadline closes the week before a ball is kicked');
+
 /* Single-gameweek Triple Captain (the 2025/26 lesson): with no double on the
    horizon, a standout single-GW fixture is still a valid TC. */
 const normalFix = [];

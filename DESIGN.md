@@ -63,6 +63,14 @@ bare word, never a bare number, never colour alone.
 
 `confTier(v)` returns `'high' | 'med' | 'low'` and is the only mapping.
 
+## Simple pages
+
+Simple mode gives Home, Transfers and Captain a short page (`simplePage()` in
+`index.html`, classes `.sp-*`). The answer comes first in plain words, body text
+is 14px or larger and every target is at least 44px. No xP, EV, EO or percentile
+labels. The figures come from the same functions as the full pages, so the two
+modes never disagree. Terminal mode keeps the full pages.
+
 ## Typography
 
 - **Everything a person reads** `--font-display` and `--font-body`: Inter.
