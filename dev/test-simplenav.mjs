@@ -203,6 +203,8 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     const mid = fx.map(f => { if(f.event !== gw || !first) return f; first = false; return { ...f, started: true }; });
     const after = openGw(b, mid), m = captainFix(b, mid), plan = captainPlan(b, mid, 7);
     return after > gw && Object.values(m).length > 0 && Object.values(m).every(n => n.event === after) && plan[0].gw === after; }), true);
+  check('chips: only one place decides which chips are left', await page.evaluate(() =>
+    [spChip, hydrateMyWeek, hydrateDashboard, hydrateChips].map(f => /chipsInHand\(/.test(String(f)) && !/hist\.chips\|\|\[\]\)\.map\(c=>c\.name\)/.test(String(f))).join()), 'true,true,true,true');
   check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
     spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
   await show(page, 'transfers', '.sp-seg');
