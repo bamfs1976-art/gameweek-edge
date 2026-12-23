@@ -45,6 +45,7 @@ console.log('• captainPlan: best armband per upcoming gameweek');
     'function buildHorizon(){return ' + JSON.stringify(HZ) + ';}\n' +
     'function fixtureXP(b,el,fx){return el.rate;}\n' +
     grabFn('captainEligible') + '\n' +
+    grabFn('closedGws') + '\n' +
     grabFn('captainPlan') + '\nreturn captainPlan;'
   )();
 

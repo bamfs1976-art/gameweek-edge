@@ -6274,7 +6274,7 @@ async function buildRightRail(){
   go.addEventListener('click',ask);q.addEventListener('keydown',function(e){if(e.key==='Enter')ask();});
   try{
     const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
-    const nf=buildNextFix(b,fixtures);
+    const nf=captainFix(b,fixtures);
     const cm=captainModel(b,nf,b.elements.filter(e=>e.status==='a'),2);
     const picks=((cm&&cm.picks)||[]).slice(0,2);
     if(picks.length===2){
@@ -7509,7 +7509,7 @@ const kpi=(label,value,delta,colour)=>
    projected XI — the four things a manager decides each week. */
 async function deadlineStrip(b,fixtures){
   const gw=b.upcoming||b.cur;
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const dl=gw&&gw.deadline_time?new Date(gw.deadline_time):null;
   let count='–';
   if(dl){const ms=dl-Date.now();
@@ -7980,7 +7980,7 @@ async function hydrateOnboard(host){
   /* Step 3: one action, from the same calls My Week makes. */
   const hz=buildHorizon(b,fixtures,5);
   const bank=(picks.entry_history&&picks.entry_history.bank)||0;
-  const capM=captainModel(b,nf,xiEls,3);
+  const capM=captainModel(b,captainFix(b,fixtures),xiEls,3);
   const protect=new Set(capM.picks.slice(0,2).map(p=>p.el.id));
   let best=null;try{best=bestTransfer(b,squad,xiEls,bank,hz,protect);}catch(_){}
   const capPick=picks.picks.find(p=>p.is_captain);
@@ -8109,7 +8109,7 @@ function spLinkCard(why){
 async function simpleWeek(host,mid){
   const b=await boot();
   const [fixtures,picks,hist]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),loadHistory(mid)]);
-  const nf=buildNextFix(b,fixtures),M=await spMove(b,fixtures,nf,picks,mid,hist);
+  const nf=captainFix(b,fixtures),M=await spMove(b,fixtures,nf,picks,mid,hist);
   let pts=null;
   try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
   catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
@@ -8170,7 +8170,7 @@ function spPrices(b,squad){
     '<a class="sp-link" href="/prices" onclick="openPanel(\'price\');return false">All price changes</a></section>';
 }
 async function simpleTransfers(host,b,fixtures,stale){
-  const mid=getMid(),nf=buildNextFix(b,fixtures);
+  const mid=getMid(),nf=captainFix(b,fixtures);
   let M=null;
   if(mid){
     const [picks,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadHistory(mid).catch(()=>null)]);
@@ -8265,7 +8265,7 @@ async function hydrateMyWeek(host){
     const S=rivalSquadRows(picks,lv,null,null);
     liveGwPts=rivalGwTotal(picks.entry_history,S,!!(b.cur&&b.cur.finished)).value;
   }catch(_){/* the board falls back to FPL's own figure */}
-  const nf=buildNextFix(b,fixtures);
+  const nf=buildNextFix(b,fixtures),cnf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,5);
   const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
   const squad=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
@@ -8294,9 +8294,9 @@ async function hydrateMyWeek(host){
      model actually makes. Nothing was lost in the removal. */
 
   /* Row 1 — Captain (decision-grade). */
-  const capM=captainModel(b,nf,xiEls,3);
+  const capM=captainModel(b,cnf,xiEls,3);
   const cap=capM.picks[0],capConf=captainConfidence(capM);
-  const capCall=cap?'<b>'+esc(cap.el.web_name)+'</b> (C) <span class="dl-sub">'+cap.xp.toFixed(1)+' xP · '+nextFixLabel(nf[cap.el.team])+'</span>':'<b>–</b> <span class="dl-sub">no eligible captain yet</span>';
+  const capCall=cap?'<b>'+esc(cap.el.web_name)+'</b> (C) <span class="dl-sub">'+cap.xp.toFixed(1)+' xP · '+nextFixLabel(cnf[cap.el.team])+'</span>':'<b>–</b> <span class="dl-sub">no eligible captain yet</span>';
   const capSide=cap?confChip(capConf.value,''):'';
 
   /* Row 2 — Transfer. */
@@ -8311,7 +8311,7 @@ async function hydrateMyWeek(host){
   /* Row 3 — Chip. */
   const used=(hist.chips||[]).map(c=>c.name);
   const chipsLeft=['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k));
-  const adv=chipAdvice(b,fixtures,chipsLeft,xiEls,capHintFrom(capM,nf));
+  const adv=chipAdvice(b,fixtures,chipsLeft,xiEls,capHintFrom(capM,cnf));
   let chipCall,chipSide='';
   if(!chipsLeft.length)chipCall='<b>All chips played</b>';
   else if(adv.best&&adv.best.window!=='hold'){chipCall='<b>'+esc(adv.best.label)+'</b> <span class="dl-sub">'+esc(adv.best.window)+'</span>';chipSide=confChip(adv.best.conf,'');}
@@ -8357,7 +8357,7 @@ async function hydrateMyWeek(host){
     '<div class="card mw-card">'+
       '<div class="qd-head"><span class="qd-label"><span class="tk-dot" aria-hidden="true"></span>Your week</span>'+
         '<span class="qd-meta">'+esc(phaseNote)+' · '+stamp+'</span></div>'+
-      mwRow('Captain','captain',capCall,capSide,cap?captainFeatures(b,nf,cap):null)+
+      mwRow('Captain','captain',capCall,capSide,cap?captainFeatures(b,cnf,cap):null)+
       mwRow('Transfer','transfers',trCall,trSide,transferFeatures(b,hz,best,fr))+
       mwRow('Chip','chips',chipCall,chipSide,chipsLeft.length?chipFeatures(adv):null)+
       mwRow('Watchlist','watchlist',wCall,wSide,null)+
@@ -8846,7 +8846,7 @@ async function hydrateDashboard(host){
   window._dashHost=host;
   const mid=getMid();
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
-  const nf=buildNextFix(b,fixtures);
+  const nf=buildNextFix(b,fixtures),cnf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,5);
   const stamp=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const qh=(label,kpiHtml,tag)=>cardHead('<span class="tk-dot" aria-hidden="true"></span>'+label+(tag||''),
@@ -8889,7 +8889,7 @@ async function hydrateDashboard(host){
   }catch(_){}}
   /* Decision-grade captain: eligible attackers only, with a confidence
      chip — not merely the highest-xP player of any position. */
-  const capM=captainModel(b,nf,capPool.map(x=>x.e),4);
+  const capM=captainModel(b,cnf,capPool.map(x=>x.e),4);
   const cap=capM.picks[0]||null,vice=capM.picks[1]||null;
   const capConf=captainConfidence(capM);
   const row=(k,body,v,cls)=>'<div class="qd-row"><span class="qd-k">'+k+'</span>'+body+
@@ -8919,7 +8919,7 @@ async function hydrateDashboard(host){
   /* Chip call: a reasoned window from the fixture calendar, not a bare HOLD. */
   const chipsCodeLeft=chipsLeft?[['wildcard','WC'],['3xc','TC'],['bboost','BB'],['freehit','FH']]
     .filter(([,n])=>chipsLeft.includes(n)).map(([k])=>k):null;
-  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad,capHintFrom(capM,nf));
+  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad,capHintFrom(capM,cnf));
   let chipBody;
   if(chipsLeft&&!chipsLeft.length)chipBody='<b>ALL PLAYED</b>';
   else if(chipAdv&&chipAdv.best&&chipAdv.best.window!=='hold')
@@ -8930,7 +8930,7 @@ async function hydrateDashboard(host){
      two alternatives always visible in a comparison row (no disclosure
      triangles); transfer and chip follow as sibling cards, each with a
      one-line plain-English rationale and an explicit CTA. */
-  const capWhy=cap?(function(){const n=nf[cap.el.team]||{};const ch=cap.el.chance_of_playing_next_round==null?100:cap.el.chance_of_playing_next_round;
+  const capWhy=cap?(function(){const n=cnf[cap.el.team]||{};const ch=cap.el.chance_of_playing_next_round==null?100:cap.el.chance_of_playing_next_round;
     return 'vs '+esc(n.opp||'?')+(n.home?' (H)':' (A)')+(n.lam!=null?' \u00b7 team xG '+n.lam.toFixed(2):'')+' \u00b7 '+ch+'% to start';})():'';
   const trGain=(squad&&trCls==='pos'&&trVal!=null)?parseFloat(String(trVal).replace('+',''))||0:0;
   const trConf=squad?Math.max(20,Math.min(92,Math.round(45+trGain*12))):null;
@@ -8951,7 +8951,7 @@ async function hydrateDashboard(host){
         (d!=null?'<span class="dc-alt-d num">'+(d>=0?'+':'')+d.toFixed(1)+'</span>':'')+
         '</button>';}).join('')+'</div>':'';
   const q1='<section class="card dc dc-hero" data-dash="action" aria-labelledby="dc-cap-h">'+
-    cardHead('Captain \u00b7 GW'+b.cur.id,'<span class="dc-tags">'+preTag+modelTag+(cap?confChip(capConf.value||0,''):'')+'</span>',{id:'dc-cap-h'})+
+    cardHead('Captain \u00b7 GW'+(openGw(b,fixtures)||b.cur.id),'<span class="dc-tags">'+preTag+modelTag+(cap?confChip(capConf.value||0,''):'')+'</span>',{id:'dc-cap-h'})+
     (cap
       ?'<div class="dc-main"><button type="button" class="dc-name" onclick="openPlayer('+cap.el.id+')">'+esc(cap.el.web_name)+'</button>'+
         '<div class="dc-xp"><b class="num">'+cap.xp.toFixed(1)+'</b><span>'+jt('xP')+'</span></div></div>'+
@@ -10144,7 +10144,7 @@ async function hydrateSquad(host){
     bench:bench.map(revPk),
     formation:[byType(2).length,byType(3).length,byType(4).length]};
   /* Lineup checker — the quiet point-leaks before the deadline. */
-  const lc=lineupCheck(b,picks,nf);
+  const lc=lineupCheck(b,picks,captainFix(b,fixtures));
   /* Correlated projection for the coming gameweek (P4). */
   const projEls=starters.map(p=>b.els[p.element]).filter(Boolean);
   const proj=squadSim(projEls,nf,capPick?capPick.element:null);
@@ -10161,7 +10161,7 @@ async function hydrateSquad(host){
   const lcCard='<div class="card mb-20">'+cardHead('Lineup checker',lcBadge)+
     '<div class="dl">'+lc.map(i=>'<div class="dl-row diag-row"><span style="flex-shrink:0;color:'+lcCls(i.level)+';font-weight:700;width:18px">'+lcIcon(i.level)+'</span>'+
       '<span class="diag-txt">'+esc(i.msg)+'</span></div>').join('')+'</div>'+
-    '<div class="dl-sub" style="margin-top:8px">Checked against fixtures, availability and your captain for GW'+gw+'.</div></div>';
+    '<div class="dl-sub" style="margin-top:8px">Checked against fixtures, availability and your captain for GW'+(openGw(b,fixtures)||gw)+'.</div></div>';
   host.innerHTML=
     lcCard+
     '<div class="grid g-sb mb-20">'+
@@ -16810,7 +16810,7 @@ function dlTable(b,list,heads,metrics,tagFn){
    Each entry carries the team-strength model's view of that fixture:
    lam = expected goals scored, cs = clean-sheet probability, t3 =
    chance the team scores 3+, win = win probability. */
-function buildNextFix(b,fixtures){
+function buildNextFix(b,fixtures,only){
   const map={},R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
@@ -16820,7 +16820,8 @@ function buildNextFix(b,fixtures){
      before the cup competitions start, and congestionLoad returns 0 for both
      — so this quietly does nothing rather than guessing. */
   const kick=f=>Date.parse(f.kickoff_time);
-  fixtures.filter(fixtureToCome).sort((a,c)=>a.event-c.event).forEach(f=>{
+  /* `only` narrows the matches considered, never the results the ratings read. */
+  fixtures.filter(f=>fixtureToCome(f)&&(!only||only(f))).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);
     if(!map[f.team_h])map[f.team_h]={opp:teamShort(b,f.team_a),home:true,event:f.event,
       diff:m?plsimDiff(m.pH):f.team_h_difficulty,gp:played[f.team_h]||0,
@@ -18048,7 +18049,7 @@ async function hydrateTransfers(host){
       /* Decision-grade single move: concrete OUT→IN with the money and the
          −4 breakeven spelled out, plus the honest "hold" alternative. */
       const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
-      const capM=captainModel(b,nf,xiEls,2);
+      const capM=captainModel(b,captainFix(b,fixtures),xiEls,2);
       const protect=new Set(capM.picks.map(p=>p.el.id));
       const saleById={};squad.forEach(e=>{saleById[e.id]=e;});
       const best=bestTransfer(b,squad,xiEls.map(e=>saleById[e.id]||e),bank,hz5,protect);
@@ -18548,7 +18549,7 @@ async function hydrateCaptain(host){
      player's expected score built on a floor or on a lottery? The armband
      doubles whichever it is. */
   const hIdx=histPriorIndex(await loadArchive().catch(()=>null));
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const epn=e=>xP(b,e,nf[e.team]);
   /* Eligible captains only: MID/FWD, ≥60% to play, not out/suspended. */
   let pool=b.elements.filter(captainEligible);
@@ -18560,19 +18561,19 @@ async function hydrateCaptain(host){
       await attachRecent(b,picks.picks.map(p=>p.element));   /* recent-form minutes, as Home and My Squad use */
       const xi=new Set(picks.picks.filter(p=>p.position<=11).map(p=>p.element));
       const mine=pool.filter(e=>xi.has(e.id));
-      if(mine.length){pool=mine;own=true;scopeNote='Scored from the eligible captains in your starting XI for GW'+b.cur.id+'.';}
+      if(mine.length){pool=mine;own=true;scopeNote='Scored from the eligible captains in your starting XI for GW'+(openGw(b,fixtures)||b.cur.id)+'.';}
     }catch(_){}
   }
   const model=captainModel(b,nf,pool,3);
   if(!model.picks.length){host.innerHTML=stateBox('star','No eligible captain yet','Captain picks appear once fixtures are set and an attacker is 60%+ to play.');return;}
   if(simplePage('captain')){if(host.isConnected)simpleCaptain(host,b,fixtures,nf,model,own);return;}
   const conf=captainConfidence(model);
-  const ranked=pool.map(e=>({e,xp:epn(e)})).filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
+  const ranked=pool.filter(e=>nf[e.team]).map(e=>({e,xp:epn(e)})).filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
   const diff=model.picks.map(p=>p.el).find(e=>parseFloat(e.selected_by_percent)<15);
   const labels=['Top pick','Alternative','Differential'];
   /* First-choice penalty takers get a P badge — a real captaincy edge. */
   const penBadge=e=>e.penalties_order===1?' <span class="badge badge-amber" title="First-choice penalty taker">P</span>':'';
-  window._cap={gw:b.upcoming?b.upcoming.id:b.cur.id,confidence:conf.value,
+  window._cap={gw:openGw(b,fixtures)||b.cur.id,confidence:conf.value,
     picks:model.picks.map(p=>({name:p.el.web_name,team:teamShort(b,p.el.team),xp:p.xp,eo:p.eo,
       fixture:nf[p.el.team]?nf[p.el.team].opp+' ('+(nf[p.el.team].home?'H':'A')+') '+nf[p.el.team].diff:''}))};
   const cards=model.picks.map((p,i)=>{
@@ -18694,7 +18695,7 @@ async function hydrateChips(host){
   const standard=[['wildcard','Wildcard'],['3xc','Triple Captain'],['bboost','Bench Boost'],['freehit','Free Hit']];
   const remaining=standard.filter(([k])=>!usedNames.includes(k));
   /* Squad XI + bench for personalised Bench Boost / Wildcard signals. */
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   let squadXi=null,benchEls=null;
   try{const picks=await loadPicks(mid,b.cur.id);
     squadXi=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
@@ -18986,7 +18987,7 @@ async function hydrateCompare(host){
   CMP_PRESET=false;
   if(!COMPARE.length&&!CMP_TOUCHED){
     try{
-      const cm=captainModel(b,buildNextFix(b,fixtures),b.elements.filter(e=>e.status==='a'),4);
+      const cm=captainModel(b,captainFix(b,fixtures),b.elements.filter(e=>e.status==='a'),4);
       const ids=((cm&&cm.picks)||[]).map(p=>p.el&&p.el.id).filter(id=>id&&b.els[id]).slice(0,4);
       if(ids.length>=2){COMPARE=ids;CMP_PRESET=true;}
     }catch(_){}
@@ -29297,10 +29298,10 @@ function captainEligible(el){
    is testable and returns an empty array before fixtures are published. */
 function captainPlan(b,fixtures,N){
   N=N||7;
-  const hz=buildHorizon(b,fixtures,N);
+  const shut=closedGws(b,fixtures),hz=buildHorizon(b,fixtures,N+1);
   const pool=(b.elements||[]).filter(captainEligible);
   const gws=[];
-  Object.keys(hz).forEach(t=>hz[t].forEach(fx=>{if(gws.indexOf(fx.event)<0)gws.push(fx.event);}));
+  Object.keys(hz).forEach(t=>hz[t].forEach(fx=>{if(!shut[fx.event]&&gws.indexOf(fx.event)<0)gws.push(fx.event);}));
   gws.sort((a,c)=>a-c);
   return gws.slice(0,N).map(gw=>{
     const ranked=[];
@@ -29570,7 +29571,8 @@ function calibration(rows){
    Field captaincy share ∝ ownership × xP over the eligible universe. */
 function captainModel(b,nf,pool,topN){
   topN=topN||3;
-  const cands=(pool||[]).filter(captainEligible)
+  const known=nf&&Object.keys(nf).length>0;
+  const cands=(pool||[]).filter(e=>captainEligible(e)&&(!known||nf[e.team]))
     .map(e=>({e,xp:xP(b,e,nf[e.team])}))
     .filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
   if(!cands.length)return {picks:[],fieldEV:0,univ:[]};
@@ -29654,6 +29656,26 @@ function capHintFrom(capModel,nf){
   return {gw:f.event||null,name:p.el.web_name,lam:f.lam!=null?f.lam:null,
     xp:p.xp,opp:f.opp||null,home:!!f.home};
 }
+/* Gameweeks past changing: the deadline has gone, or a match has started. */
+function closedGws(b,fixtures){
+  const shut={},now=Date.now();
+  ((b&&b.events)||[]).forEach(e=>{if(e&&e.deadline_time&&Date.parse(e.deadline_time)<=now)shut[e.id]=true;});
+  (fixtures||[]).forEach(f=>{if(f&&f.event&&(f.started||fixtureOver(f)))shut[f.event]=true;});
+  return shut;
+}
+/* The next gameweek a manager can still change, or null at the season's end. */
+function openGw(b,fixtures){
+  const shut=closedGws(b,fixtures);
+  return (fixtures||[]).filter(f=>fixtureToCome(f)&&!shut[f.event]).reduce((m,f)=>m==null||f.event<m?f.event:m,null);
+}
+/* Each club's match in that gameweek, for captain and lineup advice.
+   buildNextFix alone gives the next match to be PLAYED, which on a Saturday
+   night is Sunday's, when the armband is already locked. A club without a
+   match that week is absent, so its players are never suggested. */
+function captainFix(b,fixtures){
+  const gw=openGw(b,fixtures);
+  return buildNextFix(b,fixtures,gw==null?null:f=>f.event===gw);
+}
 /* Chip-timing model — recommend a window with a reason and confidence,
    never a bare HOLD. Bench Boost wants a double GW; Free Hit covers the
    nearest blank (and is at its best on the blank right after a double);
@@ -29667,9 +29689,7 @@ function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
   /* A gameweek whose deadline has gone is closed to chips. Counting only its
      matches still to come made every part-played round look like a blank, so
      a Free Hit was advised for a week nobody could play it in. */
-  const shut={},now=Date.now();
-  ((b&&b.events)||[]).forEach(e=>{if(e&&e.deadline_time&&Date.parse(e.deadline_time)<=now)shut[e.id]=true;});
-  (fixtures||[]).forEach(f=>{if(f&&f.event&&(f.started||fixtureOver(f)))shut[f.event]=true;});
+  const shut=closedGws(b,fixtures);
   if(capHint&&shut[capHint.gw])capHint=null;
   const shape=eventShape((fixtures||[]).filter(f=>f&&!shut[f.event]));
   const nextDbl=shape.rows.find(r=>r.isDouble)||null;
