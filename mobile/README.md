@@ -2,7 +2,9 @@
 
 Expo SDK 58 app. Design: `docs/superpowers/specs/2026-12-21-expo-ios-app-design.md`.
 
-**Built:** Home, Squad, Transfers, Captain, Live. **To come:** alerts, settings.
+**Built:** Home, Squad, Transfers, Captain, Live, Settings and privacy, deadline reminder. **To come:** store listing.
+
+**The rule:** nothing about a reader goes on a server. No accounts, push tokens, analytics, payments or AI. `test/privacy.test.ts` guards it.
 
 ## Run it
 

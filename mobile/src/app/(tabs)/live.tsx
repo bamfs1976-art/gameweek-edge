@@ -1,13 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
-import { PlayerRow } from '../components/PlayerRow';
-import { Button, Card, Screen, Text, Waiting } from '../components/ui';
-import { anyMatchOn, liveView, matchEvents, matchState, type LiveData, type LivePlayer, type LiveView } from '../data/live';
-import { useData } from '../data/store';
-import engine, { type Fixture } from '../engine';
-import { useNow, when } from '../lib';
-import { useTheme } from '../theme';
+import { PlayerRow } from '../../components/PlayerRow';
+import { Button, Card, Screen, Text, Waiting } from '../../components/ui';
+import { anyMatchOn, liveView, matchEvents, matchState, type LiveData, type LivePlayer, type LiveView } from '../../data/live';
+import { useData } from '../../data/store';
+import engine, { type Fixture } from '../../engine';
+import { useNow, when } from '../../lib';
+import { useTheme } from '../../theme';
 
 const EVERY = 60e3;
 const num = (n: number) => Math.round(n).toLocaleString('en-GB');

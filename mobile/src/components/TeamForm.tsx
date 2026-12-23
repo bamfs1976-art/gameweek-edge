@@ -24,10 +24,10 @@ export function TeamForm() {
   return (
     <Card>
       <Text variant="heading" accessibilityRole="header">Rate your squad</Text>
-      <Text color="text2">Enter your FPL team ID to compare your eleven with the best eleven the model finds. No account needed.</Text>
+      <Text color="text2">Enter your FPL team ID to compare your eleven with the best eleven the model finds. No account needed. Your ID is saved on this phone and used only to fetch your team.</Text>
       <TextInput value={text} onChangeText={setText} onSubmitEditing={submit} accessibilityLabel="FPL team ID or link" placeholder="Team ID or link"
         placeholderTextColor={t.text3} autoCapitalize="none" autoCorrect={false} returnKeyType="go" keyboardAppearance={t.bg === '#0a0c0f' ? 'dark' : 'light'}
-        style={[styles.input, { color: t.text, backgroundColor: t.raised, borderColor: problem ? t.red : t.border }]} />
+        style={[styles.input, { color: t.text, backgroundColor: t.raised, borderColor: problem ? t.red : t.text3 }]} />
       {problem ? <Text variant="small" color="red">{problem}</Text> : null}
       <Button label="Rate my squad" onPress={submit} busy={busy} />
       <Button label="Look around without a team" kind="quiet" onPress={() => router.navigate('/captain')} />

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { Lineup, Rating } from '../components/Squad';
-import { TeamForm } from '../components/TeamForm';
-import { Button, Card, Screen, Text, Waiting } from '../components/ui';
-import { useData } from '../data/store';
-import engine from '../engine';
+import { Lineup, Rating } from '../../components/Squad';
+import { TeamForm } from '../../components/TeamForm';
+import { Button, Card, Screen, Text, Waiting } from '../../components/ui';
+import { useData } from '../../data/store';
+import engine from '../../engine';
 
 export default function Squad() {
   const { model, team, squad, error, forgetTeam } = useData();

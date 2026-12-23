@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { PlayerRow } from '../components/PlayerRow';
-import { Card, Screen, Text, Waiting } from '../components/ui';
-import { priceBoard, targets, type PriceRow } from '../data/advice';
-import { HORIZON } from '../data/load';
-import { useData } from '../data/store';
-import engine, { type Position } from '../engine';
-import { fixtureText, money, points, useNow, when } from '../lib';
-import { useTheme } from '../theme';
+import { PlayerRow } from '../../components/PlayerRow';
+import { Card, Screen, Text, Waiting } from '../../components/ui';
+import { priceBoard, targets, type PriceRow } from '../../data/advice';
+import { HORIZON } from '../../data/load';
+import { useData } from '../../data/store';
+import engine, { type Position } from '../../engine';
+import { fixtureText, money, points, useNow, when } from '../../lib';
+import { useTheme } from '../../theme';
 
 const tabs: [Position, string, string][] = [[1, 'GK', 'Goalkeepers'], [2, 'DEF', 'Defenders'], [3, 'MID', 'Midfielders'], [4, 'FWD', 'Forwards']];
 

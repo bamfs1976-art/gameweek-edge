@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
-import { Card, Screen, Text, Waiting } from '../components/ui';
-import { useData } from '../data/store';
-import { availability, fixtureText, points } from '../lib';
-import { useTheme } from '../theme';
+import { Card, Screen, Text, Waiting } from '../../components/ui';
+import { useData } from '../../data/store';
+import { availability, fixtureText, points } from '../../lib';
+import { useTheme } from '../../theme';
 
 const confidence = { high: 'High confidence', med: 'Medium confidence', low: 'Low confidence' };
 

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text as RNText, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,8 +35,19 @@ export function Button({ label, onPress, kind = 'primary', disabled, busy }: { l
 }
 
 
+/** The website's own footer notice, word for word. */
+export const NOTICE = 'A free hobby project. Projections are estimates, can be wrong and are never a guarantee. Independent app: not affiliated with, endorsed by or associated with the Premier League or Fantasy Premier League. Those names are trademarks of their respective owners, used descriptively.';
+
+export function TextLink({ label, onPress, web }: { label: string; onPress: () => void; web?: boolean }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityHint={web ? 'Opens in your browser' : undefined} onPress={onPress} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+      <Text color="green" style={{ fontWeight: '600' }}>{label}{web ? ' ↗' : ''}</Text>
+    </Pressable>
+  );
+}
+
 /** Every tab: title, pull to refresh, and an honest note when the data is old. */
-export function Screen({ title, subtitle, onRefresh, refreshing, children }: { title: string; subtitle?: string; onRefresh?: () => void; refreshing?: boolean; children: ReactNode }) {
+export function Screen({ title, subtitle, onRefresh, refreshing, onSettings, children }: { title: string; subtitle?: string; onRefresh?: () => void; refreshing?: boolean; onSettings?: boolean; children: ReactNode }) {
   const t = useTheme(), d = useData();
   const saved = d.model && (d.model.stale || d.squad?.stale || d.error) ? Math.min(d.model.savedAt, d.squad?.stale ? d.squad.savedAt : Infinity) : null;
   return (
@@ -52,7 +64,10 @@ export function Screen({ title, subtitle, onRefresh, refreshing, children }: { t
           </View>
         ) : null}
         {children}
-        <Text variant="small" color="text3">Gameweek Edge is independent. It is not affiliated with, endorsed by or associated with the Premier League or the official Fantasy Premier League game.</Text>
+        <View style={{ gap: 4 }}>
+          <Text variant="small" color="text2">{NOTICE}</Text>
+          {onSettings ? null : <TextLink label="Settings and privacy" onPress={() => router.push('/settings')} />}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

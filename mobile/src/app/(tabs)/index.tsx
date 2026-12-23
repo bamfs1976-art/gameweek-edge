@@ -1,12 +1,12 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { PlayerRow } from '../components/PlayerRow';
-import { TeamForm } from '../components/TeamForm';
-import { Card, Screen, Text, Waiting } from '../components/ui';
-import { countdown, nextDeadline } from '../data/advice';
-import { useData } from '../data/store';
-import { availability, fixtureText, money, points, useNow, when } from '../lib';
-import { useTheme } from '../theme';
+import { PlayerRow } from '../../components/PlayerRow';
+import { TeamForm } from '../../components/TeamForm';
+import { Card, Screen, Text, Waiting } from '../../components/ui';
+import { countdown, nextDeadline } from '../../data/advice';
+import { useData } from '../../data/store';
+import { availability, fixtureText, money, points, useNow, when } from '../../lib';
+import { useTheme } from '../../theme';
 
 function Deadline() {
   const { model } = useData(), now = useNow();
@@ -41,14 +41,16 @@ function Action({ label, call, detail, to }: { label: string; call: string; deta
 
 export default function Home() {
   const { model, team, squad, advice } = useData();
-  if (!model || !advice) return <Screen title="Home">{team ? null : <TeamForm />}<Waiting /></Screen>;
+  /* The key keeps one form through the first load, so typing is not wiped when the deadline appears above it. */
+  const form = <TeamForm key="team-form" />;
+  if (!model || !advice) return <Screen title="Home">{team ? null : form}<Waiting /></Screen>;
   const [top] = advice.captain.picks, { move, frame } = advice;
 
   if (!team || !squad) {
     return (
       <Screen title="Home" subtitle={team?.name}>
         <Deadline />
-        {team ? <Card><Text color="text2">Your squad is not published yet. FPL shares a team after its first deadline has passed.</Text></Card> : <TeamForm />}
+        {team ? <Card><Text color="text2">Your squad is not published yet. FPL shares a team after its first deadline has passed.</Text></Card> : form}
         {top ? (
           <Card>
             <Text variant="heading" accessibilityRole="header">Best captains in the league</Text>

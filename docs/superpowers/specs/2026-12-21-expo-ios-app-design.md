@@ -2,6 +2,18 @@
 
 Status: approved by Anthony on 21 December 2026, with sign-in left out of version 1.
 
+## Change on 23 December 2026: the no-accounts rule
+
+On 22 December the website dropped accounts, payments, hosted AI, server alerts and identified analytics. It now stores nothing about its readers. The app follows the same rule. Where this section and the text below disagree, this section wins.
+
+- **No server alerts.** The `gwedge_app_push` table, push tokens and the alert job are dropped. The alert job no longer exists.
+- **Deadline reminder only,** set by the phone itself two hours before each of the next five deadlines. Off until the reader turns it on. Price and injury alerts would need a server to know who wants them, so they are out.
+- **Settings and privacy** opens from the foot of every tab: team, reminder, what is held where, policy link, "Erase everything on this phone".
+- **"Delete my data"** now means the phone. There is no server row to delete.
+- **Wording and colours** are the website's. Tests fail if they part company.
+- **Privacy answers for Apple:** see `docs/app-store-privacy.md`.
+- `mobile/test/privacy.test.ts` fails if a push token, sign-in, analytics, payment, AI, second host, photo or badge comes in.
+
 ## Purpose
 
 A free iPhone app, built in Expo, to win new Gameweek Edge users. It does five weekly jobs well. It is a real phone app with native screens, not the website in a wrapper. The website stays as it is.

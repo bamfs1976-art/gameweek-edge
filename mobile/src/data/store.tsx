@@ -5,11 +5,13 @@ import engine from '../engine';
 import { advise, type Advice } from './advice';
 import { ApiError, createApi, type ApiErrorKind } from './api';
 import { loadLive, type LiveData } from './live';
+import { eraseAll, forgetTeamData } from './device';
+import { askToRemind, clearReminders, scheduleReminders } from './reminders';
 import { findTeam, loadModel, loadPicks, type Deps, type Model, type Team, type TeamPicks } from './load';
 
 const BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'https://gameweekedge.co.uk/api/';
 const deps: Deps = { get: createApi(BASE), store: AsyncStorage, engine };
-const TEAM_KEY = 'team';
+const TEAM_KEY = 'team', REMIND_KEY = 'remind';
 const kindOf = (e: unknown): ApiErrorKind => (e instanceof ApiError ? e.kind : 'server');
 
 interface Data {
@@ -23,6 +25,11 @@ interface Data {
   refresh: () => Promise<void>;
   linkTeam: (id: string) => Promise<ApiErrorKind | null>;
   forgetTeam: () => Promise<void>;
+  /** Deadline reminders, kept and scheduled on this phone. Resolves false if iOS permission is refused. */
+  remind: boolean;
+  setRemind: (on: boolean) => Promise<boolean>;
+  /** Removes everything the app has saved on this phone. */
+  erase: () => Promise<void>;
   /** A fresh read of the current gameweek. Throws ApiError. */
   fetchLive: () => Promise<LiveData | null>;
 }
@@ -40,6 +47,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [team, setTeam] = useState<Team | null>(null);
   const [squad, setSquad] = useState<TeamPicks | null | undefined>(undefined);
   const [error, setError] = useState<ApiErrorKind | null>(null);
+  const [remind, setRemindState] = useState(false);
   const teamRef = useRef<Team | null>(null);
   /* Only the newest load may write, so changing team mid-load cannot mix two squads. */
   const run = useRef(0);
@@ -60,7 +68,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       try {
         const raw = await AsyncStorage.getItem(TEAM_KEY);
         if (raw) { teamRef.current = JSON.parse(raw); setTeam(teamRef.current); }
-      } catch { /* no saved team */ }
+        setRemindState((await AsyncStorage.getItem(REMIND_KEY)) === 'on');
+      } catch { /* nothing saved */ }
       await load(false);
       setReady(true);
     })();
@@ -84,15 +93,35 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   const forgetTeam = useCallback(async () => {
+    const old = teamRef.current;
     run.current++;
     teamRef.current = null; setTeam(null); setSquad(undefined); setError(null);
-    await AsyncStorage.removeItem(TEAM_KEY).catch(() => {});
+    if (old) await forgetTeamData(AsyncStorage, old.id).catch(() => {});
   }, []);
+
+  /* Deadlines move, so reminders follow every load. */
+  const events = model?.index.events;
+  useEffect(() => { if (remind && events) scheduleReminders(events).catch(() => {}); }, [remind, events]);
+  const setRemind = useCallback(async (on: boolean) => {
+    if (on && !(await askToRemind().catch(() => false))) return false;
+    setRemindState(on);
+    if (on) await AsyncStorage.setItem(REMIND_KEY, 'on').catch(() => {});
+    else { await AsyncStorage.removeItem(REMIND_KEY).catch(() => {}); await clearReminders().catch(() => {}); }
+    return true;
+  }, []);
+
+  const erase = useCallback(async () => {
+    run.current++;
+    teamRef.current = null; setTeam(null); setSquad(undefined); setModel(null); setError(null); setRemindState(false);
+    await clearReminders().catch(() => {});
+    await eraseAll(AsyncStorage);
+    await load(true);
+  }, [load]);
 
   const teamId = team?.id ?? null;
   const fetchLive = useCallback(async () => (model ? loadLive(deps, model, teamId) : null), [model, teamId]);
   const advice = useMemo(() => (model ? advise(engine, model, squad) : null), [model, squad]);
-  const value = useMemo(() => ({ ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, fetchLive }),
-    [ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, fetchLive]);
+  const value = useMemo(() => ({ ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, remind, setRemind, erase, fetchLive }),
+    [ready, refreshing, model, team, squad, advice, error, refresh, linkTeam, forgetTeam, remind, setRemind, erase, fetchLive]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

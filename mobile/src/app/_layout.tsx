@@ -1,4 +1,4 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,8 +7,9 @@ import { DataProvider, useData } from '../data/store';
 import { useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
-function Tabs() {
+function Screens() {
   const t = useTheme(), { ready } = useData();
   /* Hide the splash after the first load, or after two seconds on a slow signal. */
   useEffect(() => {
@@ -17,28 +18,10 @@ function Tabs() {
     return () => clearTimeout(timer);
   }, [ready]);
   return (
-    <NativeTabs tintColor={t.green}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Icon sf="house" />
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="squad">
-        <NativeTabs.Trigger.Icon sf="person.3" />
-        <NativeTabs.Trigger.Label>Squad</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="transfers">
-        <NativeTabs.Trigger.Icon sf="arrow.left.arrow.right" />
-        <NativeTabs.Trigger.Label>Transfers</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="captain">
-        <NativeTabs.Trigger.Icon sf="star" />
-        <NativeTabs.Trigger.Label>Captain</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="live">
-        <NativeTabs.Trigger.Icon sf="dot.radiowaves.left.and.right" />
-        <NativeTabs.Trigger.Label>Live</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Stack screenOptions={{ contentStyle: { backgroundColor: t.bg }, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.green, headerTitleStyle: { color: t.text }, headerShadowVisible: false }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
+      <Stack.Screen name="settings" options={{ title: '' }} />
+    </Stack>
   );
 }
 
@@ -47,7 +30,7 @@ export default function Layout() {
     <SafeAreaProvider>
       <DataProvider>
         <StatusBar style="auto" />
-        <Tabs />
+        <Screens />
       </DataProvider>
     </SafeAreaProvider>
   );
