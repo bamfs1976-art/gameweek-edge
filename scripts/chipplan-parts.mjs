@@ -72,7 +72,12 @@ export function buildChipApi(html) {
        extraction shipped only the first, so the offline tool answered the
        fixture question and looked like it had answered the chip question. */
     grabFn('chipSwings') + '\n' +
-    'return {chipHalfWindow,fdrGameweeks,chipPlanFdr,chipSwings,intlBreakGws,congestedGws,clubFdrGrid,' +
+    /* The advice cards, which lean on the plan above once a set of chips is
+       about to expire. */
+    grabFn('eventShape') + '\n' + grabFn('closedGws') + '\n' + grabFn('openGw') + '\n' +
+    grabConst('CHIP_LAST_WEEKS') + '\n' + grabConst('CHIP_PLAN_KEY') + '\n' +
+    grabFn('chipLastCall') + '\n' + grabFn('chipAdvice') + '\n' +
+    'return {chipAdvice,chipHalfWindow,fdrGameweeks,chipPlanFdr,chipSwings,intlBreakGws,congestedGws,clubFdrGrid,' +
     'wcHorizonFactor,breakSeverity,breakScale,' +
     'deadWeight,transferRunway,freeTransfersFrom,transferLedger,minClubsForXi};'
   )();

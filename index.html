@@ -1903,6 +1903,64 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .mw-exp[open] summary::before{transform:rotate(90deg)}
 .mw-exp ul{margin:8px 0 2px;padding-left:15px}
 .mw-exp li{font-size:.76rem;color:var(--text-2);line-height:1.5;margin-bottom:4px}
+/* ── Simple pages (Home, Transfers, Captain in Simple mode) ── */
+.sp,.sp-head{max-width:640px}
+.sp{display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.45}
+.sp-head{margin-bottom:18px}
+.sp-head h1{font-size:var(--fs-xl);line-height:1.15;letter-spacing:-.02em;margin:0}
+.sp-sub{margin:4px 0 0;color:var(--text-2);font-size:15px}
+.sp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:-12px;color:var(--green);font-weight:600;font-size:15px;text-decoration:none}
+.sp p,.sp ul,.sp dl,.sp dd{margin:0}
+.sp ul{padding:0;list-style:none;color:var(--text-2);display:grid;gap:4px}
+.sp h2{font-size:17px;font-weight:700;margin:0;color:var(--text)}
+.sp h3{font-size:14px;font-weight:600;margin:6px 0 0;color:var(--text-2)}
+.sp-card{display:flex;flex-direction:column;gap:10px;border-color:var(--border-2)}
+.card.sp-flush{padding:0;gap:0;overflow:hidden}
+.sp-lead{border-color:var(--green)}
+.sp-lead h2{font-size:14px;color:var(--green)}
+.sp-grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.sp-lab{font-size:13px;color:var(--text-2);display:block}
+.sp-call{font-size:var(--fs-lg);font-weight:700;line-height:1.25;display:block;color:var(--text)}
+.sp-why{font-size:14px;color:var(--text-2);display:block;font-weight:400}
+.sp-row{display:flex;align-items:center;gap:12px;padding:14px 16px;color:var(--text);text-decoration:none}
+.sp-row+.sp-row{border-top:1px solid var(--border)}
+.sp-num{text-align:right;flex:0 0 auto}
+.sp-num b{display:block;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;line-height:1.2}
+.sp-num b.sp-hero{font-size:var(--fs-2xl)}
+.sp-go{color:var(--text-3);font-size:24px;line-height:1;flex:0 0 auto}
+.sp .pos{color:var(--green)}.sp .neg{color:var(--red)}.sp .warn{color:var(--amber)}
+.sp-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.sp h2+.sp-item,.sp h3+.sp-item,#sp-targets .sp-item:first-child{border-top:0}
+.sp-item b{font-size:16px;font-weight:600}
+.sp-item+.sp-item{margin-top:-10px}
+#sp-targets .sp-item+.sp-item{margin-top:0}
+.sp-tag{font-weight:600;font-size:14px;text-align:right;flex:0 0 auto}
+.sp-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:18px;flex:0 0 auto}
+.sp-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;overflow-wrap:anywhere}
+.sp-arrow{color:var(--green);font-size:22px}
+.sp-big{font-size:17px;border-top:1px solid var(--border);padding-top:12px}
+.sp-big b{font-family:var(--font-mono);font-size:var(--fs-lg);font-weight:600}
+.sp-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sp-seg button{min-height:44px;border:1px solid var(--border-3);border-radius:var(--r-md);background:var(--surface-3);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sp-seg button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.sp-more{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;font:inherit;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
+.sp-top{display:flex;align-items:flex-start;gap:12px}
+.sp-name{font-size:var(--fs-xl);font-weight:700;line-height:1.2}
+.sp-det>summary{cursor:pointer}
+.sp-card .sp-det>summary{min-height:44px;display:flex;align-items:center;color:var(--green);font-weight:600}
+.sp-plan>summary::-webkit-details-marker{display:none}
+.sp-plan[open]>summary{margin-bottom:12px}
+.sp-plan[open]>summary .sp-go{transform:rotate(90deg)}
+.sp-det dl{display:grid;gap:8px;border-top:1px solid var(--border);padding:12px 0;font-size:14px}
+.sp-det dl div{display:flex;justify-content:space-between;gap:12px}
+.sp-det dt{color:var(--text-2)}
+.sp-det dd{font-family:var(--font-mono);font-weight:600}
+.sp-link{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;background:none;color:var(--green);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.sp-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2)}
+.sp .sp-legal{font-size:13px;line-height:1.5;color:var(--text-3)}
+.sp-offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.sp-offer .sp-grow{flex:1 1 220px}
+.sp-offer .btn{min-height:44px}
 @media(max-width:520px){.mw-lab{width:100%;margin-bottom:2px}.mw-head{flex-wrap:wrap}.mw-exp{margin-left:0}}
 
 /* ── Community aggregate strip ─────────────────────────── */
@@ -4858,6 +4916,9 @@ function getMid(g){try{return localStorage.getItem(midKey(g))||'';}catch(_){retu
 function setMid(v,g){
   const id=g||GAME.id,key=midKey(id),col=MID_COL[id];
   try{v?localStorage.setItem(key,String(v)):localStorage.removeItem(key);}catch(_){}
+  /* Linking keeps the mode on screen. Without this, migrateDisplayMode read
+     every newly linked team as an old one and moved it to Terminal. */
+  try{if(v&&!localStorage.getItem('ge-mode'))localStorage.setItem('ge-mode',displayMode());}catch(_){}
 }
 
 /* ── Formatting helpers ────────────────────────────────── */
@@ -5521,7 +5582,7 @@ function modeSwitchHtml(){
     '<b>'+label+'</b><span>'+why+'</span></button>';
   return '<div class="mode-switch" role="group" aria-label="Display mode">'+
     '<div class="mode-switch-h">Display mode</div>'+
-    '<div class="seg mode-seg">'+opt('simple','Simple','Five panels in the rail; everything else under More')+
+    '<div class="seg mode-seg">'+opt('simple','Simple','Short pages and five panels; everything else under More')+
       opt('terminal','Terminal','Every panel, the full app')+'</div>'+
     '<p class="modal-hint" style="margin:6px 0 12px">Saved on this device.</p></div>';
 }
@@ -6213,7 +6274,7 @@ async function buildRightRail(){
   go.addEventListener('click',ask);q.addEventListener('keydown',function(e){if(e.key==='Enter')ask();});
   try{
     const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
-    const nf=buildNextFix(b,fixtures);
+    const nf=captainFix(b,fixtures);
     const cm=captainModel(b,nf,b.elements.filter(e=>e.status==='a'),2);
     const picks=((cm&&cm.picks)||[]).slice(0,2);
     if(picks.length===2){
@@ -7297,6 +7358,7 @@ function renderPage(panelId){
 
   pages.innerHTML=
     '<main class="page active" id="main" tabindex="-1">'+
+      (simplePage(panelId)?spHeadHtml(panelId):
       '<div class="page-head">'+
         '<div class="page-head-row">'+
           '<div class="ph-text">'+
@@ -7309,7 +7371,7 @@ function renderPage(panelId){
           pageToolsHtml(panelId)+
         '</div>'+
       '</div>'+
-      areaTabsHtml(panelId)+
+      areaTabsHtml(panelId))+
       body+
     '</main>';
 
@@ -7447,7 +7509,7 @@ const kpi=(label,value,delta,colour)=>
    projected XI — the four things a manager decides each week. */
 async function deadlineStrip(b,fixtures){
   const gw=b.upcoming||b.cur;
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const dl=gw&&gw.deadline_time?new Date(gw.deadline_time):null;
   let count='–';
   if(dl){const ms=dl-Date.now();
@@ -7926,9 +7988,9 @@ async function hydrateOnboard(host){
   /* Step 3: one action, from the same calls My Week makes. */
   const hz=buildHorizon(b,fixtures,5);
   const bank=(picks.entry_history&&picks.entry_history.bank)||0;
-  const capM=captainModel(b,nf,xiEls,3);
+  const capM=captainModel(b,captainFix(b,fixtures),xiEls,3);
   const protect=new Set(capM.picks.slice(0,2).map(p=>p.el.id));
-  let best=null;try{best=bestTransfer(b,squad,xiEls,bank,hz,protect);}catch(_){}
+  let best=null;try{best=await bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,await loadHistory(mid).catch(()=>null));}catch(_){}
   const capPick=picks.picks.find(p=>p.is_captain);
   const capEl=capPick&&b.els[capPick.element];
   const modelCap=capM.picks[0];
@@ -7957,6 +8019,224 @@ async function hydrateOnboard(host){
     '</div>';
 }
 
+/* ── SIMPLE PAGES ─────────────────────────────────────────
+   Simple mode gives Home, Transfers and Captain a short page each: the
+   answer first, in plain words, with the workings one tap away. Terminal
+   mode keeps the full pages untouched. The numbers come from the same
+   functions as the full pages, so the two never give different advice.
+   simplePage() is the only switch. */
+const SP_TITLE={myweek:'Your week',transfers:'Transfers',captain:'Captain'};
+function simplePage(id){
+  if(!SP_TITLE[id]||!simpleNav())return false;
+  if(id==='myweek')return !!getMid();
+  return !(id==='transfers'&&TP_VIEW==='plan');
+}
+function spHeadHtml(id){
+  return '<div class="sp-head">'+(id==='captain'&&getMid()
+      ?'<a class="sp-back" href="/week" onclick="openPanel(\'myweek\');return false"><span aria-hidden="true">‹</span> Your week</a>':'')+
+    '<h1>'+SP_TITLE[id]+'</h1><p class="sp-sub" id="sp-sub">&nbsp;</p></div>';
+}
+function spSub(host,text){
+  const m=host.closest('main'),el=m&&m.querySelector('#sp-sub');if(el)el.textContent=text;
+}
+const spMoney=t=>'£'+((t||0)/10).toFixed(1)+'m';
+const spPts=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+function spClub(b,id){return (b.teams[id]||{}).name||teamShort(b,id);}
+/* The next match in words. It names the gameweek only when that is not the
+   one the page is about, which is how a blank shows up. */
+function spMatch(b,n,gw){
+  if(!n)return 'No match scheduled';
+  const t=Object.values(b.teams).find(x=>x&&x.short_name===n.opp);
+  return (n.home?'At home to ':'Away to ')+(t?t.name:n.opp)+(gw&&n.event&&n.event!==gw?' in Gameweek '+n.event:'');
+}
+function spDeadline(b,fixtures){
+  const dl=boardDeadline(gwPhase(b,fixtures).target||b.upcoming||null,b.events,null);
+  return {gw:dl.event?dl.event.id:null,text:dl.event?'Gameweek '+dl.event.id+' deadline: '+fmtDeadline(dl.event.deadline_time):'The season is complete'};
+}
+/* The recommended transfer, for Home and Transfers alike. It budgets with
+   what the squad sells for, as the full Transfer Planner does. */
+async function spMove(b,fixtures,nf,picks,mid,hist){
+  const squad0=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
+  await attachRecent(b,squad0.map(e=>e.id));
+  const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
+  const capM=captainModel(b,nf,xiEls,3);
+  const bank=(picks.entry_history&&picks.entry_history.bank)||0;
+  const best=await bestSaleTransfer(b,squad0,xiEls,bank,buildHorizon(b,fixtures,5),new Set(capM.picks.slice(0,2).map(p=>p.el.id)),mid,hist);
+  return {best,fr:transferFrame(best,bank,1,5,hasCap('transferCost')),squad:squad0,xiEls,capM};
+}
+function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
+  const g=gw||b.cur.id,{left,none}=chipsInHand(hist,g);
+  if(!left.length)return {call:'All played',why:none};
+  /* Only gameweeks still open to change. A round already under way has few
+     matches left, which chipAdvice would read as a blank and suggest a chip
+     nobody can play any more. */
+  const at0=x=>x.window==='now'?g:Number(String(x.window).replace(/\D/g,''));
+  const adv=chipAdvice(b,fixtures.filter(f=>f.event>=g),left,xiEls,capHintFrom(capM,nf));
+  const a=adv.all.find(x=>x.window!=='hold'&&at0(x)>=g);
+  if(!a)return {call:'Save them',why:'No chip stands out for Gameweek '+g};
+  const at=at0(a);
+  const why=adv.expires?(left.length>1?left.length+' chips expire after Gameweek '+adv.expires+'. You can play one a week':'It expires after Gameweek '+adv.expires)
+    :a.chip==='wildcard'?'Several of your starting eleven are doubtful or out'
+    :a.chip==='freehit'?'Some clubs have no match that week'
+    :/double/.test(a.reason)?'Some clubs play twice that week':'Your captain has a standout match';
+  return at===g?{call:(adv.expires?'Play ':'Consider ')+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
+}
+/* The lineup checker as one line: the most pressing item first, the rest on
+   the Squad page. A swap that benches the player being sold says so. */
+function spLineup(b,picks,nf,best){
+  const all=lineupCheck(b,picks,nf),todo=all.filter(i=>i.level!=='ok');
+  if(!todo.length)return {call:'Looks good',why:'All 11 starters are fit, with a match to play'};
+  const i=todo.find(x=>x.level==='warn')||todo[0],w=i.swap;
+  const more=todo.length>1?'. '+(todo.length-1)+' more to check':'';
+  if(!w)return {call:'Check your team',why:i.msg.replace(/your XI/gi,'your eleven').replace(/\.$/,'')+more};
+  return {call:'Start '+w.in.web_name+' ahead of '+w.out.web_name,
+    why:(best&&best.out.id===w.out.id?'If you keep '+w.out.web_name+': ':'')+w.inXp.toFixed(1)+' points against '+w.outXp.toFixed(1)+more};
+}
+function spRow(to,label,call,why,num,unit,cls){
+  return '<a class="sp-row" href="'+(PANEL_PATH[to]||'/'+to)+'" onclick="openPanel(\''+to+'\');return false">'+
+    '<span class="sp-grow"><span class="sp-lab">'+label+'</span><span class="sp-call">'+call+'</span><span class="sp-why">'+why+'</span></span>'+
+    (num?'<span class="sp-num"><b class="'+(cls||'')+'">'+num+'</b><span class="sp-lab">'+unit+'</span></span>':'')+
+    '<span class="sp-go" aria-hidden="true">›</span></a>';
+}
+/* The full notice lives in the side menu, which a phone keeps shut, so Home
+   repeats it from there word for word. */
+function spFoot(full){
+  const n=document.querySelector('.sb-foot-legal');
+  return '<div class="sp-mode"><span>You are in Simple mode</span><button type="button" class="sp-link" onclick="setDisplayMode(\'terminal\')">Show everything</button></div>'+
+    '<p class="sp-legal">'+esc(full&&n?n.textContent.trim():'Projections are estimates, can be wrong and are never a guarantee.')+'</p>';
+}
+function spLinkCard(why){
+  return '<section class="card sp-card"><h2>Add your team</h2><p class="sp-why">'+why+'</p>'+linkTeamFlowHtml({browse:false})+'</section>';
+}
+async function simpleWeek(host,mid){
+  const b=await boot();
+  const [fixtures,picks,hist]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),loadHistory(mid)]);
+  const nf=captainFix(b,fixtures),M=await spMove(b,fixtures,nf,picks,mid,hist);
+  let pts=null;
+  try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
+  catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
+  if(!host.isConnected)return;
+  const dl=spDeadline(b,fixtures),cap=M.capM.picks[0],best=M.best,chip=spChip(b,fixtures,hist,M.xiEls,M.capM,nf,dl.gw),line=spLineup(b,picks,nf,best);
+  spSub(host,dl.text);
+  const out=M.squad.filter(e=>e.status&&e.status!=='a'||e.chance_of_playing_next_round!=null&&e.chance_of_playing_next_round<100);
+  const news=out.map(e=>{const c=e.chance_of_playing_next_round,no=c===0||c==null&&e.status!=='d';
+    return '<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b>'+
+      '<span class="sp-why">'+esc(e.news||STATUS_LABEL[e.status]||'Doubtful')+'</span></span>'+
+      '<span class="sp-tag '+(no?'neg':'warn')+'">'+(no?'Out':c==null?'Doubtful':c+'% to play')+'</span></button>';}).join('');
+  const fit=M.squad.length-out.length,done=!!b.cur.finished;
+  host.innerHTML='<div class="sp">'+
+    '<section class="card sp-card sp-flush" aria-label="Your decisions">'+
+      (cap?spRow('captain','Captain',esc(cap.el.web_name),esc(spMatch(b,nf[cap.el.team],dl.gw)),cap.xp.toFixed(1),'points')
+        :spRow('captain','Captain','No pick yet','No attacker in your eleven is fit to captain'))+
+      (best?spRow('transfers','Transfer',esc(best.out.web_name)+' → '+esc(best.cand.web_name),'Over five fixtures, '+spMoney(M.fr.bankAfter*10)+' left',spPts(best.gain),'points','pos')
+        :spRow('transfers','Transfer','Save it','No move gains enough over five fixtures'))+
+      spRow('squad','Lineup',esc(line.call),esc(line.why))+
+      spRow('chips','Chip',esc(chip.call),esc(chip.why))+
+    '</section>'+
+    '<section class="card sp-card"><h2>Team news</h2>'+news+
+      '<p class="sp-why">'+(out.length?(fit?'Your other '+fit+' player'+(fit===1?' is':'s are')+' fit.':''):'All '+fit+' of your players are fit.')+'</p></section>'+
+    (pts==null?'':'<section class="card sp-card sp-flush" aria-label="Your points">'+
+      spRow(done?'gwreport':'liverank','Gameweek '+b.cur.id+(done?'':' so far'),pts+' points',
+        done&&b.cur.average_entry_score?'The FPL average was '+b.cur.average_entry_score:'See your live points')+'</section>')+
+    spFoot(true)+'</div>';
+}
+let SP_POS=3;
+function spTargetsHtml(){
+  const S=window._spT;if(!S)return '';
+  return S.b.elements.filter(e=>e.element_type===SP_POS&&e.status==='a'&&e.minutes>0&&!S.own.has(e.id))
+    .map(e=>({e,h:horizonXP(S.b,e,S.hz)})).sort((a,c)=>c.h-a.h).slice(0,5)
+    .map(({e,h})=>'<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b>'+
+      '<span class="sp-why">'+esc(spClub(S.b,e.team))+', '+spMoney(e.now_cost)+'</span></span><span class="sp-val">'+h.toFixed(1)+'</span></button>').join('')
+    ||'<p class="sp-why">No players to show yet.</p>';
+}
+function spPick(pos,btn){
+  SP_POS=pos;
+  btn.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+  const el=document.getElementById('sp-targets');if(el)el.innerHTML=spTargetsHtml();
+}
+/* FPL's own price figure when it publishes one, our estimate when it does
+   not: the rule the Price Predictor uses. */
+function spPrices(b,squad){
+  const now=Date.now(),src=priceSource(b.elements,now),total=(b.raw&&b.raw.total_players)||10e6;
+  const read=e=>{
+    if(src.official){const m=fplPriceMove(e);if(!m||priceLocked(m,now))return null;
+      const p=m.proj.length?m.proj[0].pct:m.pct;return {e,st:priceStatus(p,'official'),w:Math.abs(p)};}
+    const p=priceChangeProb(e,total);return p.dir==='flat'?null:{e,st:priceStatus(p.prob,'estimate',p.dir),w:p.prob};};
+  const own=new Set(squad.map(e=>e.id)),all=b.elements.map(read).filter(x=>x&&x.st.tone!=='flat').sort((a,c)=>c.w-a.w);
+  const row=x=>'<button type="button" class="sp-item" onclick="openPlayer('+x.e.id+')"><span class="sp-grow"><b>'+esc(x.e.web_name)+'</b>'+
+    '<span class="sp-why">'+esc(spClub(b,x.e.team))+', '+spMoney(x.e.now_cost)+'</span></span><span class="sp-tag '+(x.st.tone==='rise'?'pos':'neg')+'">'+esc(x.st.label)+'</span></button>';
+  const mine=all.filter(x=>own.has(x.e.id)),others=all.filter(x=>!own.has(x.e.id)&&x.st.tone==='rise').slice(0,2);
+  return '<section class="card sp-card"><h2>Next price changes</h2>'+
+    (squad.length?(mine.length?'<h3>In your team</h3>'+mine.map(row).join(''):'<p class="sp-why">None of your players is likely to change.</p>'):'')+
+    (others.length?(squad.length?'<h3>Players you could buy</h3>':'')+others.map(row).join(''):squad.length?'':'<p class="sp-why">Nobody is likely to rise.</p>')+
+    '<a class="sp-link" href="/prices" onclick="openPanel(\'price\');return false">All price changes</a></section>';
+}
+async function simpleTransfers(host,b,fixtures,stale){
+  const mid=getMid(),nf=captainFix(b,fixtures);
+  let M=null;
+  if(mid){
+    const [picks,hist]=await Promise.all([loadPicks(mid,b.cur.id),loadHistory(mid).catch(()=>null)]);
+    M=await spMove(b,fixtures,nf,picks,mid,hist);
+  }
+  if(stale())return;
+  const best=M&&M.best,hit=best?best.gain-4:0;
+  window._spT={b,hz:buildHorizon(b,fixtures,5),own:new Set((M?M.squad:[]).map(e=>e.id))};
+  spSub(host,'Over the next five fixtures');
+  const side=(l,e)=>'<div><span class="sp-lab">'+l+'</span><span class="sp-call">'+esc(e.web_name)+'</span><span class="sp-why">'+spMoney(e.now_cost)+'</span></div>';
+  host.innerHTML='<div class="sp">'+
+    (!M?spLinkCard('See your best move, worked out from your own squad and budget.')
+      :best?'<section class="card sp-card sp-lead"><h2>Your best move</h2>'+
+        '<div class="sp-swap">'+side('Sell',best.out)+'<span class="sp-arrow" aria-hidden="true">→</span>'+side('Buy',best.cand)+'</div>'+
+        '<p class="sp-big"><b class="pos">'+spPts(best.gain)+'</b> predicted points</p>'+
+        '<p class="sp-why">'+(hit>0?'Still ahead after a 4-point hit: '+spPts(hit)+'.':'Not worth a 4-point hit.')+'</p>'+
+        '<p class="sp-why">Leaves '+spMoney(M.fr.bankAfter*10)+' in the bank.</p></section>'
+      :'<section class="card sp-card sp-lead"><h2>Your best move</h2><p class="sp-call">Save your transfer</p>'+
+        '<p class="sp-why">No move gains more than '+MIN_TR_GAIN+' points over five fixtures.</p></section>')+
+    '<section class="card sp-card"><h2>Players to target</h2><p class="sp-why">Predicted points over five fixtures'+(M?', leaving out your players':'')+'</p>'+
+      '<div class="sp-seg" role="group" aria-label="Position">'+[[1,'GK','Goalkeepers'],[2,'DEF','Defenders'],[3,'MID','Midfielders'],[4,'FWD','Forwards']].map(p=>
+        '<button type="button" aria-label="'+p[2]+'" aria-pressed="'+(p[0]===SP_POS)+'" onclick="spPick('+p[0]+',this)">'+p[1]+'</button>').join('')+'</div>'+
+      '<div id="sp-targets">'+spTargetsHtml()+'</div></section>'+
+    spPrices(b,M?M.squad:[])+
+    (M?'<button type="button" class="card sp-more" onclick="tpGo(\'plan\')"><span class="sp-grow">Plan six weeks ahead</span><span class="sp-go" aria-hidden="true">›</span></button>':'')+
+    spFoot()+'</div>';
+}
+function simpleCaptain(host,b,fixtures,nf,model,mine){
+  const dl=spDeadline(b,fixtures),gw=dl.gw;
+  spSub(host,(gw?'Gameweek '+gw+', ':'')+(mine?'from your starting eleven':'from every club'));
+  const [top,...rest]=model.picks,e=top.el,conf=confWord(confTier(captainConfidence(model).value));
+  const band=p=>p.band.p10+' to '+p.band.p90+' points';
+  const line=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+  host.innerHTML='<div class="sp">'+
+    '<section class="card sp-card sp-lead"><div class="sp-top"><div class="sp-grow"><h2>Top pick</h2><span class="sp-name">'+esc(e.web_name)+'</span>'+
+      '<span class="sp-why">'+esc(spClub(b,e.team))+'. '+esc(spMatch(b,nf[e.team],gw))+'</span></div>'+
+      '<span class="sp-num"><b class="sp-hero">'+top.xp.toFixed(1)+'</b><span class="sp-lab">points</span></span></div>'+
+      '<p>As captain, '+band(top)+' in most outcomes.</p>'+
+      '<ul>'+(e.penalties_order===1?'<li>First-choice penalty taker</li>':'')+'<li>'+conf+' confidence</li></ul>'+
+      '<details class="sp-det"><summary>Show the detail</summary><dl>'+
+        (top.haul!=null?line('Chance of 10 points or more',Math.round(top.haul*100)+'%')+line('Chance of 2 points or fewer',Math.round(top.blank*100)+'%'):'')+
+        line('Owned by',e.selected_by_percent+'%')+line('Gain on the average captain',spPts(top.ev))+
+      '</dl><p class="sp-why">The two chances are before the captain’s double.</p></details></section>'+
+    (rest.length?'<section class="card sp-card"><h2>Other choices</h2>'+rest.map(p=>
+      '<button type="button" class="sp-item" onclick="openPlayer('+p.el.id+')"><span class="sp-grow"><b>'+esc(p.el.web_name)+'</b>'+
+        '<span class="sp-why">'+esc(spClub(b,p.el.team))+'. '+esc(spMatch(b,nf[p.el.team],gw))+'</span><span>'+band(p)+' in most outcomes</span></span>'+
+        '<span class="sp-val">'+p.xp.toFixed(1)+'</span></button>').join('')+'</section>':'')+
+    (getMid()?'':spLinkCard('See the best captain from your own squad.'))+
+    '<details class="sp-det sp-plan"><summary class="card sp-more"><span class="sp-grow">Captains for the next seven weeks</span><span class="sp-go" aria-hidden="true">›</span></summary>'+captainPlanCard(b,fixtures,7)+'</details>'+
+    '<p class="sp-legal">Points are the forecast before the captain’s double.</p>'+spFoot()+'</div>';
+}
+/* People who linked a team before Simple mode existed were put in Terminal
+   and have never been shown the choice. Asked once, on Home. */
+function spOfferHtml(){
+  try{if(displayMode()!=='terminal'||localStorage.getItem('ge-simple-offer'))return '';}catch(_){return '';}
+  return '<div class="card sp-offer" id="sp-offer"><span class="sp-grow"><b>Try a simpler view</b><span class="sp-why">Your captain, transfer and chip first. Switch back at any time.</span></span>'+
+    '<button type="button" class="btn btn-primary btn-sm" onclick="spOfferDone();setDisplayMode(\'simple\')">Try it</button>'+
+    '<button type="button" class="btn btn-ghost btn-sm" onclick="spOfferDone()">No thanks</button></div>';
+}
+function spOfferDone(){
+  try{localStorage.setItem('ge-simple-offer','done');}catch(_){}
+  const el=document.getElementById('sp-offer');if(el)el.remove();
+}
+
 /* ── My Week: the six-line personalised briefing ──────────
    Rank · Captain · Transfer · Chip · Watchlist · Fixture. The
    Captain / Transfer / Chip rows carry an "Explain this" drawer with the
@@ -7974,6 +8254,7 @@ async function hydrateMyWeek(host){
       linkTeamFlowHtml()+
       '</div>';
     return;}
+  if(simplePage('myweek'))return simpleWeek(host,mid);
   const b=await boot();
   const [fixtures,picks,hist,entry]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),
     loadHistory(mid),loadEntry(mid).catch(()=>null)]);
@@ -7986,7 +8267,7 @@ async function hydrateMyWeek(host){
     const S=rivalSquadRows(picks,lv,null,null);
     liveGwPts=rivalGwTotal(picks.entry_history,S,!!(b.cur&&b.cur.finished)).value;
   }catch(_){/* the board falls back to FPL's own figure */}
-  const nf=buildNextFix(b,fixtures);
+  const nf=buildNextFix(b,fixtures),cnf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,5);
   const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
   const squad=picks.picks.map(p=>b.els[p.element]).filter(Boolean);
@@ -8015,14 +8296,14 @@ async function hydrateMyWeek(host){
      model actually makes. Nothing was lost in the removal. */
 
   /* Row 1 — Captain (decision-grade). */
-  const capM=captainModel(b,nf,xiEls,3);
+  const capM=captainModel(b,cnf,xiEls,3);
   const cap=capM.picks[0],capConf=captainConfidence(capM);
-  const capCall=cap?'<b>'+esc(cap.el.web_name)+'</b> (C) <span class="dl-sub">'+cap.xp.toFixed(1)+' xP · '+nextFixLabel(nf[cap.el.team])+'</span>':'<b>–</b> <span class="dl-sub">no eligible captain yet</span>';
+  const capCall=cap?'<b>'+esc(cap.el.web_name)+'</b> (C) <span class="dl-sub">'+cap.xp.toFixed(1)+' xP · '+nextFixLabel(cnf[cap.el.team])+'</span>':'<b>–</b> <span class="dl-sub">no eligible captain yet</span>';
   const capSide=cap?confChip(capConf.value,''):'';
 
   /* Row 2 — Transfer. */
   const protect=new Set(capM.picks.slice(0,2).map(p=>p.el.id));
-  const best=bestTransfer(b,squad,xiEls,bank,hz,protect);
+  const best=await bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,hist);
   const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
   const trCall=best
     ?'<b>'+esc(best.out.web_name)+' → '+esc(best.cand.web_name)+'</b> <span class="dl-sub">'+(fr.priceDelta>0?'+':'')+'£'+fr.priceDelta.toFixed(1)+'m · bank £'+fr.bankAfter.toFixed(1)+'m</span>'
@@ -8030,12 +8311,11 @@ async function hydrateMyWeek(host){
   const trSide=best?'<span class="pos" style="font-weight:700">+'+best.gain.toFixed(1)+'</span>':'';
 
   /* Row 3 — Chip. */
-  const used=(hist.chips||[]).map(c=>c.name);
-  const chipsLeft=['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k));
-  const adv=chipAdvice(b,fixtures,chipsLeft,xiEls,capHintFrom(capM,nf));
+  const {left:chipsLeft,none:chipsNone}=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
+  const adv=chipAdvice(b,fixtures,chipsLeft,xiEls,capHintFrom(capM,cnf));
   let chipCall,chipSide='';
-  if(!chipsLeft.length)chipCall='<b>All chips played</b>';
-  else if(adv.best&&adv.best.window!=='hold'){chipCall='<b>'+esc(adv.best.label)+'</b> <span class="dl-sub">'+esc(adv.best.window)+'</span>';chipSide=confChip(adv.best.conf,'');}
+  if(!chipsLeft.length)chipCall='<b>All chips played</b> <span class="dl-sub">'+chipsNone+'</span>';
+  else if(adv.best&&adv.best.window!=='hold'){chipCall='<b>'+esc(adv.best.label)+'</b> <span class="dl-sub">'+esc(adv.best.window)+(adv.expires?' · expires after GW'+adv.expires:'')+'</span>';chipSide=confChip(adv.best.conf,'');}
   else{chipCall='<b>Hold '+(adv.best?esc(adv.best.label):'chips')+'</b> <span class="dl-sub">no window yet</span>';chipSide=adv.best?confChip(adv.best.conf,''):'';}
 
   /* Row 4 — Watchlist alerts. */
@@ -8074,11 +8354,11 @@ async function hydrateMyWeek(host){
      has to open both or half the audience never sees it — which is
      exactly the half that has a team. Same builder, same cards. */
   host.innerHTML=
-    dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
+    spOfferHtml()+dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
     '<div class="card mw-card">'+
       '<div class="qd-head"><span class="qd-label"><span class="tk-dot" aria-hidden="true"></span>Your week</span>'+
         '<span class="qd-meta">'+esc(phaseNote)+' · '+stamp+'</span></div>'+
-      mwRow('Captain','captain',capCall,capSide,cap?captainFeatures(b,nf,cap):null)+
+      mwRow('Captain','captain',capCall,capSide,cap?captainFeatures(b,cnf,cap):null)+
       mwRow('Transfer','transfers',trCall,trSide,transferFeatures(b,hz,best,fr))+
       mwRow('Chip','chips',chipCall,chipSide,chipsLeft.length?chipFeatures(adv):null)+
       mwRow('Watchlist','watchlist',wCall,wSide,null)+
@@ -8567,7 +8847,7 @@ async function hydrateDashboard(host){
   window._dashHost=host;
   const mid=getMid();
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
-  const nf=buildNextFix(b,fixtures);
+  const nf=buildNextFix(b,fixtures),cnf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,5);
   const stamp=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const qh=(label,kpiHtml,tag)=>cardHead('<span class="tk-dot" aria-hidden="true"></span>'+label+(tag||''),
@@ -8575,7 +8855,7 @@ async function hydrateDashboard(host){
 
   /* ── Q1: this week's calls ── */
   let capPool=b.elements.filter(e=>e.status==='a').map(e=>({e,p:xP(b,e,nf[e.team])})).sort((a,c)=>c.p-a.p);
-  let squad=null,bank=0,chipsLeft=null,scopeNote='league-wide model',formSpark='';
+  let squad=null,bank=0,chipsLeft=null,chipsNone='',scopeNote='league-wide model',formSpark='';
   let rankNow=null,rankDelta=null;                       /* season rank + last-GW movement, for the ticker */
   /* Held for the status board's identity card. Fetched alongside the two
      calls this panel already makes rather than after them, so linking a
@@ -8604,13 +8884,14 @@ async function hydrateDashboard(host){
     const xiPool=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean)
       .map(e=>({e,p:xP(b,e,nf[e.team])})).sort((a,c)=>c.p-a.p);
     if(xiPool.length){capPool=xiPool;scopeNote='from your XI';}
-    const used=(hist.chips||[]).map(c=>c.name);
+    const hand=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
+    chipsNone=hand.none;
     chipsLeft=[['wildcard','WC'],['3xc','TC'],['bboost','BB'],['freehit','FH']]
-      .filter(([k])=>!used.includes(k)).map(([,n])=>n);
+      .filter(([k])=>hand.left.includes(k)).map(([,n])=>n);
   }catch(_){}}
   /* Decision-grade captain: eligible attackers only, with a confidence
      chip — not merely the highest-xP player of any position. */
-  const capM=captainModel(b,nf,capPool.map(x=>x.e),4);
+  const capM=captainModel(b,cnf,capPool.map(x=>x.e),4);
   const cap=capM.picks[0]||null,vice=capM.picks[1]||null;
   const capConf=captainConfidence(capM);
   const row=(k,body,v,cls)=>'<div class="qd-row"><span class="qd-k">'+k+'</span>'+body+
@@ -8619,7 +8900,7 @@ async function hydrateDashboard(host){
   if(squad){
     /* Never suggest selling the player we're captaining or vice-captaining. */
     const protect=new Set([cap&&cap.el.id,vice&&vice.el.id].filter(v=>v!=null));
-    const best=bestTransfer(b,squad,capPool.map(x=>x.e),bank,hz,protect);
+    const best=await bestSaleTransfer(b,squad,capPool.map(x=>x.e),bank,hz,protect,mid,histAll);
     if(best){
       const fr=transferFrame(best,bank,1,5,hasCap('transferCost'));
       const pd=fr.priceDelta;
@@ -8640,18 +8921,18 @@ async function hydrateDashboard(host){
   /* Chip call: a reasoned window from the fixture calendar, not a bare HOLD. */
   const chipsCodeLeft=chipsLeft?[['wildcard','WC'],['3xc','TC'],['bboost','BB'],['freehit','FH']]
     .filter(([,n])=>chipsLeft.includes(n)).map(([k])=>k):null;
-  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad,capHintFrom(capM,nf));
+  const chipAdv=chipAdvice(b,fixtures,chipsCodeLeft,squad?capPool.map(x=>x.e):null,capHintFrom(capM,cnf));
   let chipBody;
-  if(chipsLeft&&!chipsLeft.length)chipBody='<b>ALL PLAYED</b>';
+  if(chipsLeft&&!chipsLeft.length)chipBody='<b>ALL PLAYED</b> <span class="dl-sub">'+chipsNone+'</span>';
   else if(chipAdv&&chipAdv.best&&chipAdv.best.window!=='hold')
-    chipBody='<b>'+chipAdv.best.label+'</b> <span class="dl-sub">'+chipAdv.best.window+'</span>';
+    chipBody='<b>'+chipAdv.best.label+'</b> <span class="dl-sub">'+chipAdv.best.window+(chipAdv.expires?' · expires after GW'+chipAdv.expires:'')+'</span>';
   else chipBody='<b>HOLD</b> <span class="dl-sub">'+(chipAdv&&chipAdv.best?esc(chipAdv.best.reason):(chipsLeft?chipsLeft.join(' · ')+' in hand':'link team'))+'</span>';
   /* ── The hero DecisionCard — the three calls ARE the product. ──
      Captain leads at display size, xP as the dominant numeral, vice and
      two alternatives always visible in a comparison row (no disclosure
      triangles); transfer and chip follow as sibling cards, each with a
      one-line plain-English rationale and an explicit CTA. */
-  const capWhy=cap?(function(){const n=nf[cap.el.team]||{};const ch=cap.el.chance_of_playing_next_round==null?100:cap.el.chance_of_playing_next_round;
+  const capWhy=cap?(function(){const n=cnf[cap.el.team]||{};const ch=cap.el.chance_of_playing_next_round==null?100:cap.el.chance_of_playing_next_round;
     return 'vs '+esc(n.opp||'?')+(n.home?' (H)':' (A)')+(n.lam!=null?' \u00b7 team xG '+n.lam.toFixed(2):'')+' \u00b7 '+ch+'% to start';})():'';
   const trGain=(squad&&trCls==='pos'&&trVal!=null)?parseFloat(String(trVal).replace('+',''))||0:0;
   const trConf=squad?Math.max(20,Math.min(92,Math.round(45+trGain*12))):null;
@@ -8672,7 +8953,7 @@ async function hydrateDashboard(host){
         (d!=null?'<span class="dc-alt-d num">'+(d>=0?'+':'')+d.toFixed(1)+'</span>':'')+
         '</button>';}).join('')+'</div>':'';
   const q1='<section class="card dc dc-hero" data-dash="action" aria-labelledby="dc-cap-h">'+
-    cardHead('Captain \u00b7 GW'+b.cur.id,'<span class="dc-tags">'+preTag+modelTag+(cap?confChip(capConf.value||0,''):'')+'</span>',{id:'dc-cap-h'})+
+    cardHead('Captain \u00b7 GW'+(openGw(b,fixtures)||b.cur.id),'<span class="dc-tags">'+preTag+modelTag+(cap?confChip(capConf.value||0,''):'')+'</span>',{id:'dc-cap-h'})+
     (cap
       ?'<div class="dc-main"><button type="button" class="dc-name" onclick="openPlayer('+cap.el.id+')">'+esc(cap.el.web_name)+'</button>'+
         '<div class="dc-xp"><b class="num">'+cap.xp.toFixed(1)+'</b><span>'+jt('xP')+'</span></div></div>'+
@@ -9865,7 +10146,7 @@ async function hydrateSquad(host){
     bench:bench.map(revPk),
     formation:[byType(2).length,byType(3).length,byType(4).length]};
   /* Lineup checker — the quiet point-leaks before the deadline. */
-  const lc=lineupCheck(b,picks,nf);
+  const lc=lineupCheck(b,picks,captainFix(b,fixtures));
   /* Correlated projection for the coming gameweek (P4). */
   const projEls=starters.map(p=>b.els[p.element]).filter(Boolean);
   const proj=squadSim(projEls,nf,capPick?capPick.element:null);
@@ -9882,7 +10163,7 @@ async function hydrateSquad(host){
   const lcCard='<div class="card mb-20">'+cardHead('Lineup checker',lcBadge)+
     '<div class="dl">'+lc.map(i=>'<div class="dl-row diag-row"><span style="flex-shrink:0;color:'+lcCls(i.level)+';font-weight:700;width:18px">'+lcIcon(i.level)+'</span>'+
       '<span class="diag-txt">'+esc(i.msg)+'</span></div>').join('')+'</div>'+
-    '<div class="dl-sub" style="margin-top:8px">Checked against fixtures, availability and your captain for GW'+gw+'.</div></div>';
+    '<div class="dl-sub" style="margin-top:8px">Checked against fixtures, availability and your captain for GW'+(openGw(b,fixtures)||gw)+'.</div></div>';
   host.innerHTML=
     lcCard+
     '<div class="grid g-sb mb-20">'+
@@ -16531,7 +16812,7 @@ function dlTable(b,list,heads,metrics,tagFn){
    Each entry carries the team-strength model's view of that fixture:
    lam = expected goals scored, cs = clean-sheet probability, t3 =
    chance the team scores 3+, win = win probability. */
-function buildNextFix(b,fixtures){
+function buildNextFix(b,fixtures,only){
   const map={},R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
@@ -16541,7 +16822,8 @@ function buildNextFix(b,fixtures){
      before the cup competitions start, and congestionLoad returns 0 for both
      — so this quietly does nothing rather than guessing. */
   const kick=f=>Date.parse(f.kickoff_time);
-  fixtures.filter(fixtureToCome).sort((a,c)=>a.event-c.event).forEach(f=>{
+  /* `only` narrows the matches considered, never the results the ratings read. */
+  fixtures.filter(f=>fixtureToCome(f)&&(!only||only(f))).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);
     if(!map[f.team_h])map[f.team_h]={opp:teamShort(b,f.team_a),home:true,event:f.event,
       diff:m?plsimDiff(m.pH):f.team_h_difficulty,gp:played[f.team_h]||0,
@@ -17729,14 +18011,15 @@ async function hydrateTransfers(host){
   const [b,fixtures]=await Promise.all([boot(),loadFixtures()]);
   if(stale())return;
   if(urlEntryOnce('transfers'))TP_DRAFT=urlPick('draft',TP_DRAFT,null,v=>String(v).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||null);
-  const bar='<div class="lensbar" id="tp-views">'+TP_VIEWS.map(v=>'<button class="lensbtn'+(v.id===TP_VIEW?' on':'')+'" data-view="'+v.id+'" onclick="tpGo(\''+v.id+'\')">'+esc(v.label)+'</button>').join('')+'</div>';
+  const bar='<div class="lensbar" id="tp-views">'+TP_VIEWS.map(v=>'<button class="lensbtn'+(v.id===TP_VIEW?' on':'')+'" data-view="'+v.id+'" onclick="tpGo(\''+v.id+'\')">'+esc(v.id==='solver'&&simpleNav()?'Best move':v.label)+'</button>').join('')+'</div>';
   if(TP_VIEW==='plan'){await renderPlanView(host,b,fixtures,bar,stale);return;}
+  if(simplePage('transfers')){await simpleTransfers(host,b,fixtures,stale);return;}
   /* Career context for the move itself. The single most expensive transfer
      mistake is buying the back of a hot streak — and the streak is visible in
      the form table, while the reason it will end is not. */
   const hIdx=histPriorIndex(await loadArchive().catch(()=>null));
   if(stale())return;
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,6);
   /* The recommended move is quoted, framed and compared over five, here and
      on Home, so it is summed over five. The target lists look six ahead and
@@ -17768,7 +18051,7 @@ async function hydrateTransfers(host){
       /* Decision-grade single move: concrete OUT→IN with the money and the
          −4 breakeven spelled out, plus the honest "hold" alternative. */
       const xiEls=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
-      const capM=captainModel(b,nf,xiEls,2);
+      const capM=captainModel(b,captainFix(b,fixtures),xiEls,2);
       const protect=new Set(capM.picks.map(p=>p.el.id));
       const saleById={};squad.forEach(e=>{saleById[e.id]=e;});
       const best=bestTransfer(b,squad,xiEls.map(e=>saleById[e.id]||e),bank,hz5,protect);
@@ -17898,6 +18181,16 @@ function tpGo(v){if(v===TP_VIEW)return;historyPoint();tpSetView(v);renderPage('t
 /* Chips come in two sets, one per half of the season. */
 const TP_HALF_GWS=19;
 function tpHalf(gw){return gw>TP_HALF_GWS?2:1;}
+/* The chips a manager can still play in the half of the season gameweek gw
+   falls in. A chip spent in the first half is back in hand for the second, so
+   matching on the name alone wrongly reads it as gone. `none` explains an
+   empty hand. */
+function chipsInHand(hist,gw){
+  const half=tpHalf(gw);
+  const used=((hist&&hist.chips)||[]).filter(c=>c&&tpHalf(Number(c.event))===half).map(c=>c.name);
+  return {left:['wildcard','3xc','bboost','freehit'].filter(k=>!used.includes(k)),
+    none:half===1?'You get a new set in Gameweek '+(TP_HALF_GWS+1):'You have used every chip this season'};
+}
 function tpChipLabel(id){const c=TP_CHIPS.filter(x=>x.id===id)[0];return c?c.label:id;}
 /* A chip is available in a gameweek when neither the history nor the rest of
    the plan has it played in that half of the season. */
@@ -17970,6 +18263,16 @@ function sellSummary(pp){
 function saleSquad(squad,pp){
   return (squad||[]).map(e=>{const r=e&&(pp||{})[e.id];if(!r||r.sell===e.now_cost)return e;
     return Object.assign({},e,{now_cost:r.sell,_now:e.now_cost,_sale:true});});
+}
+/* The best move for a linked team, budgeted with what its players sell for.
+   Home, Overview, the welcome steps and Simple mode all call this, so they
+   quote the same money as the Transfer Planner. */
+async function bestSaleTransfer(b,squad,xiEls,bank,hz,protect,mid,hist){
+  const trs=await loadTransfers(mid).catch(()=>null);
+  const sale=saleSquad(squad,purchasePrices(squad.map(e=>e.id),trs,b.els,{fee:(RULES||RULES_FALLBACK).sellFee,
+    chips:hist?hist.chips:[],startGw:hist&&hist.current&&hist.current.length?Number(hist.current[0].event):99}));
+  const byId={};sale.forEach(e=>{byId[e.id]=e;});
+  return bestTransfer(b,sale,xiEls.map(e=>byId[e.id]||e),bank,hz,protect);
 }
 /* How sure the solver is of a move: the chance its edge over the next best
    option is real, given a typical projection error of MOVE_SD_PER_GW points
@@ -18268,29 +18571,31 @@ async function hydrateCaptain(host){
      player's expected score built on a floor or on a lottery? The armband
      doubles whichever it is. */
   const hIdx=histPriorIndex(await loadArchive().catch(()=>null));
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const epn=e=>xP(b,e,nf[e.team]);
   /* Eligible captains only: MID/FWD, ≥60% to play, not out/suspended. */
   let pool=b.elements.filter(captainEligible);
   let scopeNote='Eligible captains across the league. Attackers only (MID/FWD), 60%+ to play.';
   const mid=getMid();
+  let own=false;
   if(mid){
     try{const picks=await loadPicks(mid,b.cur.id);
       await attachRecent(b,picks.picks.map(p=>p.element));   /* recent-form minutes, as Home and My Squad use */
       const xi=new Set(picks.picks.filter(p=>p.position<=11).map(p=>p.element));
       const mine=pool.filter(e=>xi.has(e.id));
-      if(mine.length){pool=mine;scopeNote='Scored from the eligible captains in your starting XI for GW'+b.cur.id+'.';}
+      if(mine.length){pool=mine;own=true;scopeNote='Scored from the eligible captains in your starting XI for GW'+(openGw(b,fixtures)||b.cur.id)+'.';}
     }catch(_){}
   }
   const model=captainModel(b,nf,pool,3);
   if(!model.picks.length){host.innerHTML=stateBox('star','No eligible captain yet','Captain picks appear once fixtures are set and an attacker is 60%+ to play.');return;}
+  if(simplePage('captain')){if(host.isConnected)simpleCaptain(host,b,fixtures,nf,model,own);return;}
   const conf=captainConfidence(model);
-  const ranked=pool.map(e=>({e,xp:epn(e)})).filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
+  const ranked=pool.filter(e=>nf[e.team]).map(e=>({e,xp:epn(e)})).filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
   const diff=model.picks.map(p=>p.el).find(e=>parseFloat(e.selected_by_percent)<15);
   const labels=['Top pick','Alternative','Differential'];
   /* First-choice penalty takers get a P badge — a real captaincy edge. */
   const penBadge=e=>e.penalties_order===1?' <span class="badge badge-amber" title="First-choice penalty taker">P</span>':'';
-  window._cap={gw:b.upcoming?b.upcoming.id:b.cur.id,confidence:conf.value,
+  window._cap={gw:openGw(b,fixtures)||b.cur.id,confidence:conf.value,
     picks:model.picks.map(p=>({name:p.el.web_name,team:teamShort(b,p.el.team),xp:p.xp,eo:p.eo,
       fixture:nf[p.el.team]?nf[p.el.team].opp+' ('+(nf[p.el.team].home?'H':'A')+') '+nf[p.el.team].diff:''}))};
   const cards=model.picks.map((p,i)=>{
@@ -18408,11 +18713,11 @@ async function hydrateChips(host){
     '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(CHIP_API_LABEL[c.name]||c.name)+'</span>'+tcLine(c)+'</span>'+
     '<span style="font-weight:700;color:var(--text-2)">GW'+c.event+'</span></div>').join('')
     :'<div class="dl-row"><span class="dl-sub">No chips played yet this season.</span></div>';
-  const usedNames=used.map(c=>c.name);
+  const hand=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
   const standard=[['wildcard','Wildcard'],['3xc','Triple Captain'],['bboost','Bench Boost'],['freehit','Free Hit']];
-  const remaining=standard.filter(([k])=>!usedNames.includes(k));
+  const remaining=standard.filter(([k])=>hand.left.includes(k));
   /* Squad XI + bench for personalised Bench Boost / Wildcard signals. */
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   let squadXi=null,benchEls=null;
   try{const picks=await loadPicks(mid,b.cur.id);
     squadXi=picks.picks.filter(p=>p.position<=11).map(p=>b.els[p.element]).filter(Boolean);
@@ -18446,8 +18751,8 @@ async function hydrateChips(host){
       '<span class="diag-txt"><b>'+esc(a.label)+'</b>'+(lead?' <span class="badge badge-green">Best next</span>':'')+
         '<br><span style="color:var(--text-3)">'+esc(a.reason)+'</span></span>'+
       '<span class="dl-col" style="width:auto;text-align:right;white-space:nowrap;flex-shrink:0">'+
-        '<span style="font-weight:700;color:var(--text-2)">'+esc(a.window==='hold'?'Hold':a.window==='now'?'Now':a.window)+'</span><br>'+
-        confChip(a.conf,'')+'</span></div>';
+        '<span style="font-weight:700;color:var(--text-2)">'+esc(a.lost?'No week left':a.window==='hold'?'Hold':a.window==='now'?'Now':a.window)+'</span><br>'+
+        (a.lost?'':confChip(a.conf,''))+'</span></div>';
   /* Crowd chip context (API-fix 5): what chips the field actually played in the
      most recent finished gameweek, from the event chip_plays counts. */
   const lastFin=(b.events||[]).filter(e=>e.finished&&e.chip_plays&&e.chip_plays.length).slice(-1)[0];
@@ -18459,12 +18764,13 @@ async function hydrateChips(host){
   })():'';
   const timingCard=adv.all.length
     ?'<div class="card mb-20"><div class="card-title">Recommended timing</div>'+
+      (adv.expires?'<p style="margin-bottom:8px"><b>'+(remaining.length>1?'These chips expire':'This chip expires')+' after GW'+adv.expires+'.</b> You can play one chip a gameweek.</p>':'')+
       '<p class="dl-sub" style="margin-bottom:10px">'+
         (adv.nextDbl?'Next double: <b>GW'+adv.nextDbl.gw+'</b>. ':'No double on the horizon yet. ')+
         (adv.nextBlank?'Next blank: <b>GW'+adv.nextBlank.gw+'</b>.':'No blank on the horizon yet.')+'</p>'+
       '<div class="dl">'+adv.all.map((a,i)=>advRow(a,i===0&&a.window!=='hold')).join('')+'</div>'+
       crowdLine+
-      (adv.second?'<p class="dl-sub" style="margin-top:10px">Second-best call: <b>'+esc(adv.second.label)+'</b>, '+esc(adv.second.reason)+'</p>':'')+
+      (adv.second&&!adv.expires?'<p class="dl-sub" style="margin-top:10px">Second-best call: <b>'+esc(adv.second.label)+'</b>, '+esc(adv.second.reason)+'</p>':'')+
       '</div>'
     :'';
   host.innerHTML=
@@ -18481,8 +18787,8 @@ async function hydrateChips(host){
     '<div class="card mb-20"><div class="card-title">Still available</div>'+
       '<div class="dl">'+(remaining.length?remaining.map(([,n])=>
         '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+n+'</span></span>'+
-        '<span class="badge badge-green">Ready</span></div>').join('')
-        :'<div class="dl-row"><span class="dl-sub">All standard chips used.</span></div>')+'</div></div>'+
+        '<span class="badge '+(adv.expires?'badge-amber">Use by GW'+adv.expires:'badge-green">Ready')+'</span></div>').join('')
+        :'<div class="dl-row"><span class="dl-sub">All played. '+hand.none+'.</span></div>')+'</div></div>'+
     '<div class="card"><div class="ge-state">'+svg(ICON.diamond)+
       '<b>When to play them</b><p>Bench Boost and Triple Captain pay off in double gameweeks; Free Hit covers a blank. Watch Fixtures for upcoming doubles and blanks.</p></div></div>';
 }
@@ -18704,7 +19010,7 @@ async function hydrateCompare(host){
   CMP_PRESET=false;
   if(!COMPARE.length&&!CMP_TOUCHED){
     try{
-      const cm=captainModel(b,buildNextFix(b,fixtures),b.elements.filter(e=>e.status==='a'),4);
+      const cm=captainModel(b,captainFix(b,fixtures),b.elements.filter(e=>e.status==='a'),4);
       const ids=((cm&&cm.picks)||[]).map(p=>p.el&&p.el.id).filter(id=>id&&b.els[id]).slice(0,4);
       if(ids.length>=2){COMPARE=ids;CMP_PRESET=true;}
     }catch(_){}
@@ -21344,15 +21650,21 @@ function xP(b,el,nf){
   return Math.max(0,Math.round(p*(chance/100)*10)/10);
 }
 /* Per-team fixture horizon: the model's view of the next N scheduled
-   fixtures (expected goals, clean-sheet odds, opponent). */
-function buildHorizon(b,fixtures,N){
+   fixtures (expected goals, clean-sheet odds, opponent).
+
+   A gameweek past its deadline is left out: nobody bought now plays in it.
+   Counting it also made clubs incomparable mid-round, since one yet to play
+   was summed over that match and one that had played was not. Pass
+   opts.locked to keep it, for projecting the round in progress. */
+function buildHorizon(b,fixtures,N,opts){
   N=N||6;
+  const shut=opts&&opts.locked?{}:closedGws(b,fixtures);
   const R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
     played[f.team_a]=(played[f.team_a]||0)+1;}});
   const map={};
-  fixtures.filter(fixtureToCome).sort((a,c)=>a.event-c.event).forEach(f=>{
+  fixtures.filter(f=>fixtureToCome(f)&&!shut[f.event]).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);if(!m)return;
     const push=(team,opp,home,lam,cs,win)=>{
       const arr=map[team]=map[team]||[];
@@ -23596,7 +23908,7 @@ function fdrGameweeks(b,fixtures,from,to){
 }
 function chipPlanFdr(b,fixtures,opts){
   opts=opts||{};
-  const startGw=opts.startGw||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
+  const startGw=opts.startGw||openGw(b,fixtures)||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
   const win=chipHalfWindow(startGw);
   const breaks=opts.breaks||intlBreakGws(b&&b.events);
   const congested=opts.congested||congestedGws(b&&b.events);
@@ -23612,7 +23924,9 @@ function chipPlanFdr(b,fixtures,opts){
   const gws=fdrGameweeks(b,fixtures,win.from,win.to).filter(g=>g.playing>=minClubs);
   gws.forEach(g=>{g.afterBreak=breaks[g.gw]||0;g.congested=congested[g.gw]||0;});
   const played=gws.filter(g=>g.mean!=null);
-  if(played.length<3)return null;
+  /* opts.left is the end-of-half case: the chips still in hand, planned over
+     however few weeks remain. The full plan needs a run of weeks to compare. */
+  if(played.length<(opts.left?1:Math.min(3,win.to-win.from+1)))return null;
 
   const easiest=played.slice().sort((a,c)=>a.mean-c.mean||c.easy-a.easy)[0];
   const hardest=played.slice().sort((a,c)=>c.mean-a.mean||c.hard-a.hard)[0];
@@ -23654,7 +23968,7 @@ function chipPlanFdr(b,fixtures,opts){
   /* Triple Captain: an elite attacker meeting the softest fixture going.
      Quality gates the shortlist so the answer is never a fringe player who
      happens to face the worst side in the division. */
-  const pool=(b.elements||[]).filter(e=>captainEligible(e)&&(e.minutes||0)>0)
+  const pool=(opts.els||b.elements||[]).filter(e=>captainEligible(e)&&(e.minutes||0)>0)
     .map(e=>({el:e,q:parseFloat(e.ep_next||'0')||parseFloat(e.form||'0')||((e.total_points||0)/38)}))
     .sort((a,c)=>c.q-a.q).slice(0,12);
   const tcAll=[];
@@ -23698,6 +24012,7 @@ function chipPlanFdr(b,fixtures,opts){
      later week for its option value. Spreading costs nothing when the
      fixtures are indifferent, and it keeps the half flexible. */
   const claim=(key,cands,apart)=>{
+    if(opts.left&&!opts.left.includes(key))return;
     const avail=(cands||[]).filter(c=>c&&c.gw!=null&&!taken.has(c.gw)&&
       !(apart&&apart.some(k=>picks[k]&&Math.abs(picks[k].gw-c.gw)<CHIP_SEPARATION)));
     if(!avail.length)return;
@@ -23755,6 +24070,7 @@ function chipPlanFdr(b,fixtures,opts){
      eligible. There is no equivalent restriction at GW20: the second-half
      chips unlock there, but transfers are not unlimited. */
   const usable=g=>g.gw!==1;
+  if(opts.reset)claim('wildcard',[{gw:startGw,firm:1}]);
   claim('freehit',blankRank.map(g=>({gw:g.gw,blank:g.blanks.length,afterBreak:g.afterBreak||0,firm:1}))
     .concat(hardRank.map(g=>({gw:g.gw,mean:g.mean,hard:g.hard,afterBreak:g.afterBreak||0,
       rankScore:g.mean,tol:TIE_FDR}))).filter(usable));
@@ -23764,12 +24080,19 @@ function chipPlanFdr(b,fixtures,opts){
       congested:g.congested||0,
       rankScore:-bbMean(g),tol:TIE_FDR}))));
   const wcTol=(wcRank.length?wcRank[0].score:0)*TIE_REL;
-  claim('wildcard',wcRank.map(w=>({gw:w.gw,gain:w.gain,turning:w.turning,
+  if(!opts.left)claim('wildcard',wcRank.map(w=>({gw:w.gw,gain:w.gain,turning:w.turning,
     afterBreak:w.afterBreak||0,early:w.early||0,runIn:w.runIn||0,weeksLeft:w.weeksLeft,
     rankScore:w.score,tol:wcTol})).filter(usable),['freehit']);
   const tcTol=(tcRank.length?tcRank[0].score:0)*TIE_REL;
   claim('triplecaptain',tcRank.map(t=>({gw:t.gw,el:t.el,opp:t.opp,home:t.home,fdr:t.fdr,
     afterBreak:t.afterBreak||0,runIn:t.runIn||0,rankScore:t.score,tol:tcTol})));
+  /* A chip about to expire takes any week still free, the earliest first. The
+     Wildcard goes last because it is the one that depends least on the week.
+     With more chips than weeks, whatever is left over cannot be played. */
+  if(opts.left)['freehit','benchboost','triplecaptain','wildcard'].forEach(k=>{
+    const g=picks[k]?null:played.find(x=>!taken.has(x.gw));
+    if(g)claim(k,[{gw:g.gw,spare:1}]);
+  });
   /* How far out each pick is, and how much better the chosen week really is
      than an average one. A near-zero edge means the fixtures are flat and
      the week is close to arbitrary — worth saying rather than dressing up. */
@@ -23929,11 +24252,13 @@ function chipPlanCard(b,fixtures){
         weakCase.toFixed(2)+' FDR from an average one), so treat every week here as close to interchangeable and let '+
         'form, minutes and price decide once the season is running. '
       : '')+
-    'Anything marked <b>pencilled in</b> is more than '+CHIP_PROVISIONAL_FROM+' gameweeks out: fixtures are all we can see today, '+
+    (plan.window.to-plan.window.from<CHIP_LAST_WEEKS
+      ? '<b>These chips expire after GW'+plan.window.to+'.</b> You can play one chip a gameweek, so an unused chip is lost if you wait too long. '
+      : 'Anything marked <b>pencilled in</b> is more than '+CHIP_PROVISIONAL_FROM+' gameweeks out: fixtures are all we can see today, '+
     'but by then there will be real form and minutes data, so revisit it rather than committing now. Where several weeks made much the '+
-    'same case, the chip went to the <b>latest</b> one clear of the others. Holding a chip costs nothing, and a call made in GW14 has '+
+    'same case, the chip went to the <b>latest</b> one clear of the others. Holding a chip costs nothing until its half runs out, and a call made in GW14 has '+
     'thirteen gameweeks of evidence behind it that the same call in GW4 does not. Chips are also kept at least '+CHIP_SEPARATION+
-    ' gameweeks apart, so the half is never left without one. '+
+    ' gameweeks apart, so the half is never left without one. ')+
     'Official FDR is a season-long rating of the opponent, so it does not know about form, injuries or a new manager, '+
     'and our own match model, which does move with form, can disagree.</div></div>';
 }
@@ -24156,7 +24481,7 @@ function transferLedgerCard(b,squad,plan,ftNow){
 
 function chipRoadmapCard(b,fixtures){
   try{
-    const startGw=(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
+    const startGw=openGw(b,fixtures)||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
     const N=Math.min(8,39-startGw);
     if(N<3||!fixtures||!fixtures.length)return '';
     const gws=[];for(let g=startGw;g<startGw+N&&g<=38;g++)gws.push(g);
@@ -24175,25 +24500,31 @@ function chipRoadmapCard(b,fixtures){
     /* Triple Captain: the biggest single-fixture ceiling over the horizon. */
     const hz=buildHorizon(b,fixtures,N);
     let tc=null;
-    b.elements.filter(e=>captainEligible(e)).forEach(e=>{(hz[e.team]||[]).forEach((fx,i)=>{
-      const xp=fixtureXP(b,e,fx);if(!tc||xp>tc.xp)tc={xp,el:e,gw:gws[i],opp:fx.opp,home:fx.home};});});
+    b.elements.filter(e=>captainEligible(e)).forEach(e=>{(hz[e.team]||[]).forEach(fx=>{
+      const xp=fixtureXP(b,e,fx);if(!tc||xp>tc.xp)tc={xp,el:e,gw:fx.event,opp:fx.opp,home:fx.home};});});
+    /* The next eight weeks can straddle Gameweek 19, where one set of chips
+       expires and the next begins. Say which set a later week is for, so
+       nobody saves a first-half chip for a week it cannot reach. */
+    const split=startGw<=CHIP_HALF_END&&startGw+N-1>CHIP_HALF_END;
+    const set=g=>split?' <span class="badge badge-grey">'+(g>CHIP_HALF_END?'second set':'first set')+'</span>':'';
     const items=[];
     if(tc&&tc.xp>0)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Triple Captain: GW'+tc.gw+
-        ' <span class="badge badge-green">ceiling</span></span>'+
+        ' <span class="badge badge-green">ceiling</span>'+set(tc.gw)+'</span>'+
         '<span class="dl-sub"><b>'+esc(tc.el.web_name)+'</b> '+(tc.home?'v ':'@ ')+esc(tc.opp)+', the biggest single-fixture projection in the next '+N+' gameweeks ('+tc.xp.toFixed(1)+' xP), so the armband triples the most.</span></span></div>');
     if(sw.fh&&sw.fh.clear)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Free Hit: GW'+gws[sw.fh.idx]+
-        ' <span class="badge badge-amber">swing</span></span>'+
+        ' <span class="badge badge-amber">swing</span>'+set(gws[sw.fh.idx])+'</span>'+
         '<span class="dl-sub">The most-owned teams face their hardest fixtures this week (weighted difficulty '+sw.fh.score.toFixed(2)+' vs '+sw.fh.base.toFixed(2)+' average): a one-week bespoke XI gains most while the field struggles.</span></span></div>');
     if(sw.wc&&sw.wc.gain>2)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Wildcard: GW'+gws[sw.wc.idx]+
-        ' <span class="badge badge-blue">reshape</span></span>'+
+        ' <span class="badge badge-blue">reshape</span>'+set(gws[sw.wc.idx])+'</span>'+
         '<span class="dl-sub">The current best-fixture teams turn hardest from here (difficulty shed by reshaping ≈ '+sw.wc.gain.toFixed(0)+'): the fixtures reshuffle, so a full reset pays.</span></span></div>');
     if(!items.length)return '';
     return '<div class="card mb-20"><div class="card-title">'+svg(ICON.diamond,'width="15" height="15"')+' Opening chip roadmap'+
         (b.preseason?' <span class="badge badge-amber">pre-season</span>':'')+'</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">When the fixtures themselves suggest each chip over the next '+N+' gameweeks: before any double or blank is scheduled, and before you even link a team. Bench Boost timing depends on your own bench (link your team for that).</p>'+
+      (split?'<p style="margin-bottom:10px"><b>Your first set expires after GW'+CHIP_HALF_END+'.</b> Weeks marked second set are for the new chips you get in GW'+(CHIP_HALF_END+1)+'. Use the Chip plan above for the first set.</p>':'')+
       '<div class="dl desc">'+items.join('')+'</div></div>';
   }catch(_){return '';}
 }
@@ -26808,7 +27139,7 @@ async function titleRaceCard(res,meId){
     const tooBig=members.length>RACE_ADJUST_MAX;
     if(pro&&left>0&&curId&&!tooBig){
       const nextGw=curDone?curId+1:curId;
-      const hz=buildHorizon(b,fixtures,Math.min(RACE_SQUAD_GWS,left));
+      const hz=buildHorizon(b,fixtures,Math.min(RACE_SQUAD_GWS,left),{locked:true});
       const byId={};b.elements.forEach(e=>{byId[e.id]=e;});
       const got=await mapLimit(members,6,async m=>{
         const [h,p]=await Promise.all([loadHistory(m.entry).catch(()=>null),
@@ -29015,10 +29346,10 @@ function captainEligible(el){
    is testable and returns an empty array before fixtures are published. */
 function captainPlan(b,fixtures,N){
   N=N||7;
-  const hz=buildHorizon(b,fixtures,N);
+  const shut=closedGws(b,fixtures),hz=buildHorizon(b,fixtures,N);
   const pool=(b.elements||[]).filter(captainEligible);
   const gws=[];
-  Object.keys(hz).forEach(t=>hz[t].forEach(fx=>{if(gws.indexOf(fx.event)<0)gws.push(fx.event);}));
+  Object.keys(hz).forEach(t=>hz[t].forEach(fx=>{if(!shut[fx.event]&&gws.indexOf(fx.event)<0)gws.push(fx.event);}));
   gws.sort((a,c)=>a-c);
   return gws.slice(0,N).map(gw=>{
     const ranked=[];
@@ -29288,7 +29619,8 @@ function calibration(rows){
    Field captaincy share ∝ ownership × xP over the eligible universe. */
 function captainModel(b,nf,pool,topN){
   topN=topN||3;
-  const cands=(pool||[]).filter(captainEligible)
+  const known=nf&&Object.keys(nf).length>0;
+  const cands=(pool||[]).filter(e=>captainEligible(e)&&(!known||nf[e.team]))
     .map(e=>({e,xp:xP(b,e,nf[e.team])}))
     .filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
   if(!cands.length)return {picks:[],fieldEV:0,univ:[]};
@@ -29372,6 +29704,26 @@ function capHintFrom(capModel,nf){
   return {gw:f.event||null,name:p.el.web_name,lam:f.lam!=null?f.lam:null,
     xp:p.xp,opp:f.opp||null,home:!!f.home};
 }
+/* Gameweeks past changing: the deadline has gone, or a match has started. */
+function closedGws(b,fixtures){
+  const shut={},now=Date.now();
+  ((b&&b.events)||[]).forEach(e=>{if(e&&e.deadline_time&&Date.parse(e.deadline_time)<=now)shut[e.id]=true;});
+  (fixtures||[]).forEach(f=>{if(f&&f.event&&(f.started||fixtureOver(f)))shut[f.event]=true;});
+  return shut;
+}
+/* The next gameweek a manager can still change, or null at the season's end. */
+function openGw(b,fixtures){
+  const shut=closedGws(b,fixtures);
+  return (fixtures||[]).filter(f=>fixtureToCome(f)&&!shut[f.event]).reduce((m,f)=>m==null||f.event<m?f.event:m,null);
+}
+/* Each club's match in that gameweek, for captain and lineup advice.
+   buildNextFix alone gives the next match to be PLAYED, which on a Saturday
+   night is Sunday's, when the armband is already locked. A club without a
+   match that week is absent, so its players are never suggested. */
+function captainFix(b,fixtures){
+  const gw=openGw(b,fixtures);
+  return buildNextFix(b,fixtures,gw==null?null:f=>f.event===gw);
+}
 /* Chip-timing model — recommend a window with a reason and confidence,
    never a bare HOLD. Bench Boost wants a double GW; Free Hit covers the
    nearest blank (and is at its best on the blank right after a double);
@@ -29381,10 +29733,43 @@ function capHintFrom(capModel,nf){
    fires on flags / a fixture swing. squadXi is the linked XI (optional) for
    personalised BB/WC; capHint (optional, from capHintFrom) powers the
    single-GW Triple Captain call. */
+/* Each set of chips dies with its half of the season. This many gameweeks from
+   the end, advice stops waiting for a better week and gives each chip one. */
+const CHIP_LAST_WEEKS=4;
+const CHIP_PLAN_KEY={freehit:'freehit',bboost:'benchboost','3xc':'triplecaptain',wildcard:'wildcard'};
+function chipLastCall(b,fixtures,all,gw,end,squadXi,capHint,flagged){
+  const plan=chipPlanFdr(b,fixtures,{startGw:gw,left:all.map(a=>CHIP_PLAN_KEY[a.chip]),
+    els:squadXi&&squadXi.length?squadXi:null,reset:flagged>=3});
+  if(!plan)return null;
+  const means=plan.gws.map(g=>g.mean),only=plan.gws.length===1;
+  return all.map(a=>{
+    const p=plan.picks[CHIP_PLAN_KEY[a.chip]];
+    if(!p)return {...a,window:'hold',lost:true,conf:30,
+      reason:'You can play one chip a gameweek, and your other chips suit the weeks left better. This one expires after GW'+end+'.'};
+    const w='GW'+p.gw,best=p.spare||only?w+' is the week still free.':w+' is the best week still free.';
+    let why=best;
+    if(a.chip==='freehit')why=p.blank?p.blank+' clubs have no match in '+w+'.'
+      :!p.spare&&!only&&p.mean===Math.max(...means)?w+' has the hardest fixtures left.':best;
+    else if(a.chip==='bboost')why=p.double?p.double+' clubs play twice in '+w+'.'
+      :!p.spare&&!only&&p.mean===Math.min(...means)?w+' has the easiest fixtures left.':best;
+    else if(a.chip==='3xc'){
+      const h=capHint&&capHint.gw===p.gw&&capHint.opp?capHint:p.el?{name:p.el.web_name,opp:teamShort(b,p.opp),home:p.home}:null;
+      if(h)why=h.name+' v '+h.opp+(h.home?' (H)':' (A)')+' looks the best captain match in '+w+'.';
+    }else if(flagged>=3)why=flagged+' of your XI are flagged, so reset the squad now.';
+    return {...a,window:w,conf:p.blank||p.double?72:55,reason:why+' It expires after GW'+end+'.'};
+  }).sort((x,y)=>(x.lost?99:+x.window.slice(2))-(y.lost?99:+y.window.slice(2)));
+}
 function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
-  const shape=eventShape(fixtures);
-  const nextDbl=shape.rows.find(r=>r.isDouble)||null;
-  const nextBlank=shape.rows.find(r=>r.isBlank)||null;
+  /* A gameweek whose deadline has gone is closed to chips. Counting only its
+     matches still to come made every part-played round look like a blank, so
+     a Free Hit was advised for a week nobody could play it in. */
+  const shut=closedGws(b,fixtures);
+  if(capHint&&shut[capHint.gw])capHint=null;
+  const shape=eventShape((fixtures||[]).filter(f=>f&&!shut[f.event]));
+  /* A chip in hand can only reach the end of its own half. */
+  const gw=openGw(b,fixtures),end=gw==null?38:chipHalfWindow(gw).to;
+  const nextDbl=shape.rows.find(r=>r.isDouble&&r.gw<=end)||null;
+  const nextBlank=shape.rows.find(r=>r.isBlank&&r.gw<=end)||null;
   const has=c=>!chipsLeft||chipsLeft.indexOf(c)>=0;
   const flagged=(squadXi||[]).filter(e=>e&&e.status&&e.status!=='a').length;
   const all=[];
@@ -29422,7 +29807,9 @@ function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
     : {chip:'wildcard',label:'Wildcard',window:'hold',conf:34,
        reason:'squad is largely fit: hold the Wildcard for a fixture swing or pile-up of flags.'});
   all.sort((a,c)=>c.conf-a.conf);
-  return {best:all[0]||null,second:all[1]||null,all,nextDbl,nextBlank};
+  const last=gw!=null&&end-gw<CHIP_LAST_WEEKS&&all.length?chipLastCall(b,fixtures,all,gw,end,squadXi,capHint,flagged):null;
+  const out=last||all;
+  return {best:out[0]||null,second:out[1]||null,all:out,nextDbl,nextBlank,expires:last?end:null};
 }
 
 /* Top model drivers behind each My Week call — the "Explain this" drawer.
@@ -29657,7 +30044,7 @@ function lineupCheck(b,picks,nf){
       if(!legalSwap(e.element_type,s.element_type))return;
       const sp=willPlay(s)?proj(s):0;
       if(ep-sp>=LC_MIN_GAIN&&(!weakest||sp<weakest.sp))weakest={s,sp};});
-    if(weakest)issues.push({level:'info',
+    if(weakest)issues.push({level:'info',swap:{in:e,out:weakest.s,inXp:ep,outXp:weakest.sp},
       msg:e.web_name+' (bench, '+ep.toFixed(1)+' xP) is projected to outscore '+weakest.s.web_name+' ('+weakest.sp.toFixed(1)+' xP) in your XI. Worth a swap.'});});
   const cap=xi.find(p=>p.is_captain);
   if(cap){const e=elOf(cap);if(!willPlay(e))issues.push({level:'warn',msg:'Your captain '+e.web_name+' may not play: set a safe vice-captain.'});}

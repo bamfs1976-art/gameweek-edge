@@ -172,6 +172,86 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   check('and records that as terminal so it never flips later', b2.stored, 'terminal');
 }
 
+/* ── simple pages: short, plain, and the same advice as the full ones ── */
+{
+  const seed = async (o) => {
+    const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 844 } });
+    await ctx.addInitScript((x) => { try{
+      if(sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ge-api-base', 'http://127.0.0.1:8731'); localStorage.setItem('ge-visited', '1'); localStorage.setItem('ge-onboard', 'done');
+      if(x.mode) localStorage.setItem('ge-mode', x.mode); if(x.mid) localStorage.setItem('ge-mid', x.mid);
+    }catch(_){} }, o);
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e).split('\n')[0]));
+    await page.goto(BASE + '/', { waitUntil: 'load' });
+    return { ctx, page, errors };
+  };
+  const text = (page, sel) => page.evaluate(q => (document.querySelector(q) || {}).textContent || '', sel);
+  const show = async (page, id, sel) => { await page.evaluate(i => openPanel(i), id); await page.waitForSelector(sel, { timeout: 15000 }).catch(() => {}); };
+  const { ctx, page, errors } = await seed({ mode: 'simple', mid: '101' });
+  await page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.sp-row')].map(r => ({ call: r.querySelector('.sp-call').textContent, num: (r.querySelector('.sp-num b') || {}).textContent || '' })));
+  check('simple home: captain, transfer, lineup and chip come first', await page.evaluate(() => [...document.querySelectorAll('.sp-row .sp-grow > .sp-lab')].slice(0, 4).map(e => e.textContent).join('|')), 'Captain|Transfer|Lineup|Chip');
+  check('simple home: the lineup row is the Squad page checker', await page.evaluate(async () => {
+    const b = MEM._idx, nf = buildNextFix(b, await loadFixtures()), pk = await loadPicks('101', b.cur.id);
+    const w = lineupCheck(b, pk, nf), first = w.find(i => i.level === 'warn') || w[0], call = [...document.querySelectorAll('.sp-row')][2].querySelector('.sp-call').textContent;
+    return first.swap ? call.includes(first.swap.in.web_name) && call.includes(first.swap.out.web_name) : first.level === 'ok' ? call === 'Looks good' : call === 'Check your team'; }), true);
+  check('simple home: the hobby notice is on the page', await text(page, '.sp-legal'), t => /free hobby project/.test(t) && /never a guarantee/.test(t));
+  check('simple home: no chip advice for a gameweek already gone', await page.evaluate(() => {
+    const b = MEM._idx, done = spChip(b, [{ event: 5, team_h: 1, team_a: 2 }], { chips: [] }, [], { picks: [] }, {}, 6); return done.call; }), 'Save them');
+  check('captain and lineup advice skips a gameweek under way', await page.evaluate(async () => {
+    const b = MEM._idx, fx = await loadFixtures(), gw = openGw(b, fx); let first = true;
+    const mid = fx.map(f => { if(f.event !== gw || !first) return f; first = false; return { ...f, started: true }; });
+    const after = openGw(b, mid), m = captainFix(b, mid), plan = captainPlan(b, mid, 7);
+    return after > gw && Object.values(m).length > 0 && Object.values(m).every(n => n.event === after) && plan[0].gw === after; }), true);
+  check('chips: a set about to expire is played, not saved', await page.evaluate(() => {
+    const b = { ...MEM._idx, events: [] }, T = b.raw.teams.map(t => t.id), fx = [];
+    for (let g = 17; g <= 38; g++) for (let i = 0; i + 1 < T.length; i += 2) fx.push({ id: g * 100 + i, event: g, team_h: T[i], team_a: T[i + 1], team_h_difficulty: 3, team_a_difficulty: 3 });
+    const r = spChip(b, fx, { chips: [] }, [], { picks: [] }, {}, 17); return /^Play /.test(r.call) + '|' + r.why; }), 'true|4 chips expire after Gameweek 19. You can play one a week');
+  check('chips: only one place decides which chips are left', await page.evaluate(() =>
+    [spChip, hydrateMyWeek, hydrateDashboard, hydrateChips].map(f => /chipsInHand\(/.test(String(f)) && !/hist\.chips\|\|\[\]\)\.map\(c=>c\.name\)/.test(String(f))).join()), 'true,true,true,true');
+  check('transfers: totals skip a gameweek under way, for every club', await page.evaluate(async () => {
+    const b = MEM._idx, fx = await loadFixtures(), gw = openGw(b, fx); let n = 0;
+    const mid = fx.map(f => f.event === gw && n++ < 5 ? { ...f, started: true, finished: true, finished_provisional: true, team_h_score: 1, team_a_score: 0 } : f);
+    const starts = h => [...new Set(Object.values(h).map(a => a[0].event))].sort((a, c) => a - c).join();
+    return [starts(buildHorizon(b, mid, 5)) === String(gw + 1), Object.values(buildHorizon(b, mid, 5)).every(a => a.length === 5), starts(buildHorizon(b, mid, 5, { locked: true })).split(',').includes(String(gw))].join(); }), 'true,true,true');
+  check('chips: roadmap weeks past Gameweek 19 are marked for the second set', await page.evaluate(() => {
+    const base = MEM._idx, T = base.raw.teams.map(t => t.id), card = (from) => {
+      const b = { ...base, events: [], upcoming: { id: from }, cur: { id: from } }, fx = [];
+      for (let g = from; g <= 38; g++) for (let i = 0; i + 1 < T.length; i += 2) fx.push({ id: g * 100 + i, event: g, team_h: T[(i + g) % T.length], team_a: T[(i + 1 + g) % T.length], team_h_difficulty: 3, team_a_difficulty: 3 });
+      return { road: chipRoadmapCard(b, fx), plan: chipPlanCard(b, fx) }; };
+    const now = card(17), later = card(21), early = card(8), rows = now.road.split('dl-row').slice(1);
+    return [rows.length > 0 && rows.every(r => /second set/.test(r) === (+r.match(/: GW(\d+)/)[1] > 19)), /first set expires after GW19/i.test(now.road), !/second set/.test(later.road), /expire after GW19/.test(now.plan) && !/costs nothing/.test(now.plan), /costs nothing until/.test(early.plan)].join(); }), 'true,true,true,true,true');
+  check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
+    spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
+  await show(page, 'transfers', '.sp-seg');
+  const move = await text(page, '.sp-lead');
+  check('simple transfers: the same move as Home', rows[1] && rows[1].call.split(' → ').every(n => move.includes(n)) && move.includes(rows[1].num), true);
+  await page.click('.sp-seg button:first-child');
+  check('simple transfers: the position filter works', await page.evaluate(() => document.querySelector('.sp-seg button').getAttribute('aria-pressed') + document.querySelectorAll('#sp-targets .sp-item').length), 'true5');
+  await show(page, 'captain', '.sp-top');
+  check('simple captain: the same pick as Home', await text(page, '.sp-name'), rows[0] && rows[0].call);
+  check('simple pages: no jargon', await page.evaluate(() => /\b(xP|EV|EO|P10|haul)\b/.test(document.querySelector('.sp').textContent)), false);
+  check('simple pages: nothing wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.evaluate(() => { setDisplayMode('terminal'); });
+  await page.waitForTimeout(1500);
+  check('terminal: the full Captaincy Lab is untouched', await page.evaluate(() => !document.querySelector('.sp') && /Captaincy Lab/.test(document.querySelector('h1').textContent)), true);
+  check('simple pages: no page errors', errors.length, 0);
+  await ctx.close();
+
+  const n = await seed({});
+  await n.page.waitForTimeout(1500);
+  await n.page.evaluate(() => setMid('101'));
+  await n.page.reload({ waitUntil: 'load' });
+  await n.page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
+  check('linking a team keeps a newcomer in simple mode', await n.page.evaluate(() => localStorage.getItem('ge-mode') + !!document.querySelector('.sp-row')), 'simpletrue');
+  await n.ctx.close();
+
+  const o = await seed({ mode: 'terminal', mid: '101' });
+  await o.page.waitForSelector('#sp-offer', { timeout: 15000 }).catch(() => {});
+  check('terminal home offers the simpler view once', await o.page.evaluate(() => { const had = !!document.getElementById('sp-offer'); spOfferDone(); return had && !document.getElementById('sp-offer') && spOfferHtml() === ''; }), true);
+  await o.ctx.close();
+}
+
 /* ── first run: three steps, under a minute ── */
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1100 } });
@@ -214,7 +294,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   }));
   check('onboarding: step 3 is one recommended action', s3.step, 'One thing to do');
   check('onboarding: the action opens a named panel', s3.go, g => /^Open /.test(g));
-  check('onboarding: the sign-in prompt appears only now', s3.signin, true);
+  check('onboarding: no sign-in prompt at all', s3.signin, false);
   check('onboarding: the whole flow ran well inside a minute', Date.now() - t0, ms => ms < 60000);
   await page.click('#ob-go');
   await page.waitForTimeout(1500);
@@ -270,7 +350,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     groups: [...document.querySelectorAll('.more-group-h')].map(e => e.textContent.trim()),
     items: document.querySelectorAll('.more-it').length,
   }));
-  check('More is a grouped index screen', got.groups.join('|'), g => /Plan/.test(g) && /Research/.test(g) && /Account/.test(g));
+  check('More is a grouped index screen', got.groups.join('|'), g => /Plan/.test(g) && /Research/.test(g) && /Settings/.test(g));
   check('More lists the deeper destinations', got.items, n => n >= 12);
   check('More: no page errors', errors.length, 0);
   await ctx.close();
