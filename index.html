@@ -8079,6 +8079,17 @@ function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
     :/double/.test(a.reason)?'Some clubs play twice that week':'Your captain has a standout match';
   return at===g?{call:'Consider '+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
 }
+/* The lineup checker as one line: the most pressing item first, the rest on
+   the Squad page. A swap that benches the player being sold says so. */
+function spLineup(b,picks,nf,best){
+  const all=lineupCheck(b,picks,nf),todo=all.filter(i=>i.level!=='ok');
+  if(!todo.length)return {call:'Looks good',why:'All 11 starters are fit, with a match to play'};
+  const i=todo.find(x=>x.level==='warn')||todo[0],w=i.swap;
+  const more=todo.length>1?'. '+(todo.length-1)+' more to check':'';
+  if(!w)return {call:'Check your team',why:i.msg.replace(/your XI/gi,'your eleven').replace(/\.$/,'')+more};
+  return {call:'Start '+w.in.web_name+' ahead of '+w.out.web_name,
+    why:(best&&best.out.id===w.out.id?'If you keep '+w.out.web_name+': ':'')+w.inXp.toFixed(1)+' points against '+w.outXp.toFixed(1)+more};
+}
 function spRow(to,label,call,why,num,unit,cls){
   return '<a class="sp-row" href="'+(PANEL_PATH[to]||'/'+to)+'" onclick="openPanel(\''+to+'\');return false">'+
     '<span class="sp-grow"><span class="sp-lab">'+label+'</span><span class="sp-call">'+call+'</span><span class="sp-why">'+why+'</span></span>'+
@@ -8103,7 +8114,7 @@ async function simpleWeek(host,mid){
   try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
   catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
   if(!host.isConnected)return;
-  const dl=spDeadline(b,fixtures),cap=M.capM.picks[0],best=M.best,chip=spChip(b,fixtures,hist,M.xiEls,M.capM,nf,dl.gw);
+  const dl=spDeadline(b,fixtures),cap=M.capM.picks[0],best=M.best,chip=spChip(b,fixtures,hist,M.xiEls,M.capM,nf,dl.gw),line=spLineup(b,picks,nf,best);
   spSub(host,dl.text);
   const out=M.squad.filter(e=>e.status&&e.status!=='a'||e.chance_of_playing_next_round!=null&&e.chance_of_playing_next_round<100);
   const news=out.map(e=>{const c=e.chance_of_playing_next_round,no=c===0||c==null&&e.status!=='d';
@@ -8117,6 +8128,7 @@ async function simpleWeek(host,mid){
         :spRow('captain','Captain','No pick yet','No attacker in your eleven is fit to captain'))+
       (best?spRow('transfers','Transfer',esc(best.out.web_name)+' → '+esc(best.cand.web_name),'Over five fixtures, '+spMoney(M.fr.bankAfter*10)+' left',spPts(best.gain),'points','pos')
         :spRow('transfers','Transfer','Save it','No move gains enough over five fixtures'))+
+      spRow('squad','Lineup',esc(line.call),esc(line.why))+
       spRow('chips','Chip',esc(chip.call),esc(chip.why))+
     '</section>'+
     '<section class="card sp-card"><h2>Team news</h2>'+news+
@@ -29652,7 +29664,14 @@ function capHintFrom(capModel,nf){
    personalised BB/WC; capHint (optional, from capHintFrom) powers the
    single-GW Triple Captain call. */
 function chipAdvice(b,fixtures,chipsLeft,squadXi,capHint){
-  const shape=eventShape(fixtures);
+  /* A gameweek whose deadline has gone is closed to chips. Counting only its
+     matches still to come made every part-played round look like a blank, so
+     a Free Hit was advised for a week nobody could play it in. */
+  const shut={},now=Date.now();
+  ((b&&b.events)||[]).forEach(e=>{if(e&&e.deadline_time&&Date.parse(e.deadline_time)<=now)shut[e.id]=true;});
+  (fixtures||[]).forEach(f=>{if(f&&f.event&&(f.started||fixtureOver(f)))shut[f.event]=true;});
+  if(capHint&&shut[capHint.gw])capHint=null;
+  const shape=eventShape((fixtures||[]).filter(f=>f&&!shut[f.event]));
   const nextDbl=shape.rows.find(r=>r.isDouble)||null;
   const nextBlank=shape.rows.find(r=>r.isBlank)||null;
   const has=c=>!chipsLeft||chipsLeft.indexOf(c)>=0;
@@ -29927,7 +29946,7 @@ function lineupCheck(b,picks,nf){
       if(!legalSwap(e.element_type,s.element_type))return;
       const sp=willPlay(s)?proj(s):0;
       if(ep-sp>=LC_MIN_GAIN&&(!weakest||sp<weakest.sp))weakest={s,sp};});
-    if(weakest)issues.push({level:'info',
+    if(weakest)issues.push({level:'info',swap:{in:e,out:weakest.s,inXp:ep,outXp:weakest.sp},
       msg:e.web_name+' (bench, '+ep.toFixed(1)+' xP) is projected to outscore '+weakest.s.web_name+' ('+weakest.sp.toFixed(1)+' xP) in your XI. Worth a swap.'});});
   const cap=xi.find(p=>p.is_captain);
   if(cap){const e=elOf(cap);if(!willPlay(e))issues.push({level:'warn',msg:'Your captain '+e.web_name+' may not play: set a safe vice-captain.'});}

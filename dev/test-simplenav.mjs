@@ -190,7 +190,11 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   const { ctx, page, errors } = await seed({ mode: 'simple', mid: '101' });
   await page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
   const rows = await page.evaluate(() => [...document.querySelectorAll('.sp-row')].map(r => ({ call: r.querySelector('.sp-call').textContent, num: (r.querySelector('.sp-num b') || {}).textContent || '' })));
-  check('simple home: captain, transfer and chip come first', await page.evaluate(() => [...document.querySelectorAll('.sp-row .sp-grow > .sp-lab')].slice(0, 3).map(e => e.textContent).join('|')), 'Captain|Transfer|Chip');
+  check('simple home: captain, transfer, lineup and chip come first', await page.evaluate(() => [...document.querySelectorAll('.sp-row .sp-grow > .sp-lab')].slice(0, 4).map(e => e.textContent).join('|')), 'Captain|Transfer|Lineup|Chip');
+  check('simple home: the lineup row is the Squad page checker', await page.evaluate(async () => {
+    const b = MEM._idx, nf = buildNextFix(b, await loadFixtures()), pk = await loadPicks('101', b.cur.id);
+    const w = lineupCheck(b, pk, nf), first = w.find(i => i.level === 'warn') || w[0], call = [...document.querySelectorAll('.sp-row')][2].querySelector('.sp-call').textContent;
+    return first.swap ? call.includes(first.swap.in.web_name) && call.includes(first.swap.out.web_name) : first.level === 'ok' ? call === 'Looks good' : call === 'Check your team'; }), true);
   check('simple home: the hobby notice is on the page', await text(page, '.sp-legal'), t => /free hobby project/.test(t) && /never a guarantee/.test(t));
   check('simple home: no chip advice for a gameweek already gone', await page.evaluate(() => {
     const b = MEM._idx, done = spChip(b, [{ event: 5, team_h: 1, team_a: 2 }], { chips: [] }, [], { picks: [] }, {}, 6); return done.call; }), 'Save them');
