@@ -83,7 +83,8 @@ const M = new Function('const MEM={};\n' + [
      falls back to RULES; the plan only needs the XI size and the club cap. */
   'const RULES_FALLBACK=' + JSON.stringify({ xiSize: 11, teamLimit: 3 }) + ';\nlet RULES=RULES_FALLBACK;',
   fn('minClubsForXi'), 'const teamShort=(b,t)=>((b.teams[t]||{}).short_name||String(t));',
-  fn('chipPlanFdr'), topConst('CHIP_LABEL'),
+  fn('fixtureOver'), fn('fixtureToCome'), fn('closedGws'), fn('openGw'),
+  lineConst('CONGEST_GAP_DAYS'), lineConst('BB_CONGEST_PENALTY'), fn('congestedGws'), fn('chipPlanFdr'), topConst('CHIP_LABEL'),
 ].join('\n') + '\nreturn {plsimRatings,plsimMatch,fdrDefence,fdrAttack,rotationChain,' +
   'clubLean,oopBenchmarks,oopFlag,setPieceClubRows,chipPlanFdr,CHIP_LABEL};')();
 
