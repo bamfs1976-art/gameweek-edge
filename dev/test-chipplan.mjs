@@ -511,6 +511,14 @@ console.log('• chipPlanFdr: a gameweek needs enough clubs to be a gameweek');
   ok(p3.picks.freehit.gw === 9, 'a real blank gameweek takes the Free Hit');
 }
 
+console.log('• chipPlanFdr: a gameweek under way is not planned for');
+{
+  const fx = makeFixtures(8, 19, (gw) => (gw === 12 ? 5 : 3)).map((f, i) => (f.event === 8 && i < 5 ? { ...f, started: true, finished: true, finished_provisional: true } : f));
+  const plan = API.chipPlanFdr(boot({ cur: { id: 8 }, upcoming: { id: 8 } }), fx);
+  ok(plan.window.from === 9 && plan.picks.freehit.gw === 12, 'clubs that have already played are not read as a blank');
+  ok(API.chipPlanFdr(boot({ cur: { id: 17 }, upcoming: { id: 18 } }), makeFixtures(18, 38, () => 3)).window.from === 18, 'the last two weeks of a half still get a plan');
+}
+
 console.log('• chipAdvice: a set about to expire is used, not saved');
 {
   const ALL = ['wildcard', '3xc', 'bboost', 'freehit'];

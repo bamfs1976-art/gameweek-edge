@@ -18015,7 +18015,7 @@ async function hydrateTransfers(host){
      the form table, while the reason it will end is not. */
   const hIdx=histPriorIndex(await loadArchive().catch(()=>null));
   if(stale())return;
-  const nf=buildNextFix(b,fixtures);
+  const nf=captainFix(b,fixtures);
   const hz=buildHorizon(b,fixtures,6);
   /* The recommended move is quoted, framed and compared over five, here and
      on Home, so it is summed over five. The target lists look six ahead and
@@ -21636,15 +21636,21 @@ function xP(b,el,nf){
   return Math.max(0,Math.round(p*(chance/100)*10)/10);
 }
 /* Per-team fixture horizon: the model's view of the next N scheduled
-   fixtures (expected goals, clean-sheet odds, opponent). */
-function buildHorizon(b,fixtures,N){
+   fixtures (expected goals, clean-sheet odds, opponent).
+
+   A gameweek past its deadline is left out: nobody bought now plays in it.
+   Counting it also made clubs incomparable mid-round, since one yet to play
+   was summed over that match and one that had played was not. Pass
+   opts.locked to keep it, for projecting the round in progress. */
+function buildHorizon(b,fixtures,N,opts){
   N=N||6;
+  const shut=opts&&opts.locked?{}:closedGws(b,fixtures);
   const R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
     played[f.team_a]=(played[f.team_a]||0)+1;}});
   const map={};
-  fixtures.filter(fixtureToCome).sort((a,c)=>a.event-c.event).forEach(f=>{
+  fixtures.filter(f=>fixtureToCome(f)&&!shut[f.event]).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);if(!m)return;
     const push=(team,opp,home,lam,cs,win)=>{
       const arr=map[team]=map[team]||[];
@@ -23888,7 +23894,7 @@ function fdrGameweeks(b,fixtures,from,to){
 }
 function chipPlanFdr(b,fixtures,opts){
   opts=opts||{};
-  const startGw=opts.startGw||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
+  const startGw=opts.startGw||openGw(b,fixtures)||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
   const win=chipHalfWindow(startGw);
   const breaks=opts.breaks||intlBreakGws(b&&b.events);
   const congested=opts.congested||congestedGws(b&&b.events);
@@ -23906,7 +23912,7 @@ function chipPlanFdr(b,fixtures,opts){
   const played=gws.filter(g=>g.mean!=null);
   /* opts.left is the end-of-half case: the chips still in hand, planned over
      however few weeks remain. The full plan needs a run of weeks to compare. */
-  if(played.length<(opts.left?1:3))return null;
+  if(played.length<(opts.left?1:Math.min(3,win.to-win.from+1)))return null;
 
   const easiest=played.slice().sort((a,c)=>a.mean-c.mean||c.easy-a.easy)[0];
   const hardest=played.slice().sort((a,c)=>c.mean-a.mean||c.hard-a.hard)[0];
@@ -24459,7 +24465,7 @@ function transferLedgerCard(b,squad,plan,ftNow){
 
 function chipRoadmapCard(b,fixtures){
   try{
-    const startGw=(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
+    const startGw=openGw(b,fixtures)||(b.upcoming&&b.upcoming.id)||(b.cur&&b.cur.id)||1;
     const N=Math.min(8,39-startGw);
     if(N<3||!fixtures||!fixtures.length)return '';
     const gws=[];for(let g=startGw;g<startGw+N&&g<=38;g++)gws.push(g);
@@ -24478,8 +24484,8 @@ function chipRoadmapCard(b,fixtures){
     /* Triple Captain: the biggest single-fixture ceiling over the horizon. */
     const hz=buildHorizon(b,fixtures,N);
     let tc=null;
-    b.elements.filter(e=>captainEligible(e)).forEach(e=>{(hz[e.team]||[]).forEach((fx,i)=>{
-      const xp=fixtureXP(b,e,fx);if(!tc||xp>tc.xp)tc={xp,el:e,gw:gws[i],opp:fx.opp,home:fx.home};});});
+    b.elements.filter(e=>captainEligible(e)).forEach(e=>{(hz[e.team]||[]).forEach(fx=>{
+      const xp=fixtureXP(b,e,fx);if(!tc||xp>tc.xp)tc={xp,el:e,gw:fx.event,opp:fx.opp,home:fx.home};});});
     const items=[];
     if(tc&&tc.xp>0)items.push(
       '<div class="dl-row"><span class="dl-grow"><span class="dl-nm">Triple Captain: GW'+tc.gw+
@@ -27111,7 +27117,7 @@ async function titleRaceCard(res,meId){
     const tooBig=members.length>RACE_ADJUST_MAX;
     if(pro&&left>0&&curId&&!tooBig){
       const nextGw=curDone?curId+1:curId;
-      const hz=buildHorizon(b,fixtures,Math.min(RACE_SQUAD_GWS,left));
+      const hz=buildHorizon(b,fixtures,Math.min(RACE_SQUAD_GWS,left),{locked:true});
       const byId={};b.elements.forEach(e=>{byId[e.id]=e;});
       const got=await mapLimit(members,6,async m=>{
         const [h,p]=await Promise.all([loadHistory(m.entry).catch(()=>null),
@@ -29318,7 +29324,7 @@ function captainEligible(el){
    is testable and returns an empty array before fixtures are published. */
 function captainPlan(b,fixtures,N){
   N=N||7;
-  const shut=closedGws(b,fixtures),hz=buildHorizon(b,fixtures,N+1);
+  const shut=closedGws(b,fixtures),hz=buildHorizon(b,fixtures,N);
   const pool=(b.elements||[]).filter(captainEligible);
   const gws=[];
   Object.keys(hz).forEach(t=>hz[t].forEach(fx=>{if(!shut[fx.event]&&gws.indexOf(fx.event)<0)gws.push(fx.event);}));

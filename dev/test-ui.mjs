@@ -2786,6 +2786,10 @@ section('squad planner: a rebuild against your own budget, not a clean £100m');
      useful output is the TRANSFERS from your team to the plan rather
      than a squad in a vacuum. */
   const pp = await browser.newPage();
+  /* The saved season's deadlines are all in August 2026. By today's clock every
+     gameweek is locked, and a planner rightly has nothing to plan, so this page
+     runs just after the saved Gameweek 1 deadline. */
+  await pp.clock.setFixedTime(new Date('2026-08-15T20:00:00Z'));
   const pErrors = [];
   pp.on('pageerror', (e) => pErrors.push(e.message));
   await pp.addInitScript(() => { try { localStorage.setItem('ge-mid', '1234567'); } catch (_) {} });
