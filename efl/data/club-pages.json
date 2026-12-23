@@ -1,12 +1,12 @@
 {
- "built": "2026-12-23T10:04:32.245Z",
+ "built": "2026-12-23T19:00:34.025Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-23T10:04:32.245Z",
+  "generatedAt": "2026-12-23T19:00:34.025Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -1672,172 +1672,6 @@
    "cardRisk": []
   },
   {
-   "id": "50",
-   "name": "Port Vale",
-   "short": "PVL",
-   "slug": "port-vale",
-   "division": "league-two",
-   "divisionName": "League Two",
-   "position": 6,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "W",
-    "L",
-    "W"
-   ],
-   "rating": 54.7,
-   "summary": "6 points from the last 3 — steady, next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.67
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Cheltenham Town",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Bristol Rovers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Fleetwood Town",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Rotherham United",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "K. Dempsey",
-     "position": "MID",
-     "rating": 81.6,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), 4 goals and 4 assists."
-    },
-    {
-     "name": "O. Hernández",
-     "position": "FWD",
-     "rating": 76.5,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), away from home."
-    },
-    {
-     "name": "J. Lawrence-Gabriel",
-     "position": "DEF",
-     "rating": 75.8,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "O. Lynch",
-     "position": "FWD",
-     "rating": 74.7,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), away from home."
-    },
-    {
-     "name": "G. Byers",
-     "position": "MID",
-     "rating": 73.9,
-     "status": "available",
-     "minutesShare": 85,
-     "summary": "Started 17 of 20 (85%), 4 goals and 2 assists."
-    },
-    {
-     "name": "J. Headley",
-     "position": "DEF",
-     "rating": 73.6,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "L. Montsma",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury, expected back 9 Feb"
-    },
-    {
-     "name": "B. Waine",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "M. Faal",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "M. Craig",
-     "position": "MID",
-     "status": "injured",
-     "news": "ACL Knee Injury"
-    },
-    {
-     "name": "R. Croasdale",
-     "position": "MID",
-     "status": "injured",
-     "news": "Unknown injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "78",
    "name": "York City",
    "short": "YOR",
@@ -2970,6 +2804,166 @@
    "cardRisk": []
   },
   {
+   "id": "50",
+   "name": "Port Vale",
+   "short": "PVL",
+   "slug": "port-vale",
+   "division": "league-two",
+   "divisionName": "League Two",
+   "position": 6,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "W",
+    "L",
+    "W"
+   ],
+   "rating": 53,
+   "summary": "6 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.67
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.4
+    },
+    {
+     "label": "Home matches",
+     "value": 0.67
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Cheltenham Town",
+       "home": false,
+       "rating": 4
+      },
+      {
+       "opponent": "Bristol Rovers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Fleetwood Town",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "K. Dempsey",
+     "position": "MID",
+     "rating": 81.6,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), 4 goals and 4 assists."
+    },
+    {
+     "name": "O. Hernández",
+     "position": "FWD",
+     "rating": 76.5,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), away from home."
+    },
+    {
+     "name": "J. Lawrence-Gabriel",
+     "position": "DEF",
+     "rating": 75.8,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "O. Lynch",
+     "position": "FWD",
+     "rating": 74.7,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 20 of 20 (100%), away from home."
+    },
+    {
+     "name": "G. Byers",
+     "position": "MID",
+     "rating": 73.9,
+     "status": "available",
+     "minutesShare": 85,
+     "summary": "Started 17 of 20 (85%), 4 goals and 2 assists."
+    },
+    {
+     "name": "J. Headley",
+     "position": "DEF",
+     "rating": 73.6,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), tough fixture (rated 4 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "L. Montsma",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury, expected back 9 Feb"
+    },
+    {
+     "name": "B. Waine",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "M. Faal",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "M. Craig",
+     "position": "MID",
+     "status": "injured",
+     "news": "ACL Knee Injury"
+    },
+    {
+     "name": "R. Croasdale",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "108",
    "name": "Reading",
    "short": "REA",
@@ -4091,6 +4085,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Calf Injury, expected back 17 Jan"
+    },
+    {
+     "name": "R. Taylor",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "J. McAtee",
@@ -8691,12 +8691,6 @@
    ],
    "unavailable": [
     {
-     "name": "R. Taylor",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
      "name": "A. Charles",
      "position": "MID",
      "status": "injured",
@@ -10918,172 +10912,6 @@
    "cardRisk": []
   },
   {
-   "id": "72",
-   "name": "Rotherham United",
-   "short": "ROT",
-   "slug": "rotherham-united",
-   "division": "league-two",
-   "divisionName": "League Two",
-   "position": 24,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "L",
-    "L",
-    "L"
-   ],
-   "rating": 36,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Rochdale",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Accrington Stanley",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Colchester United",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Port Vale",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "P. Mullin",
-     "position": "FWD",
-     "rating": 82.1,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), 10 goals and 0 assists."
-    },
-    {
-     "name": "S. Aljofree",
-     "position": "DEF",
-     "rating": 73.8,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "D. Hall",
-     "position": "DEF",
-     "rating": 72.1,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "T. Bradshaw",
-     "position": "FWD",
-     "rating": 72,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 19 of 19 (100%), playing at home."
-    },
-    {
-     "name": "A. Nemane",
-     "position": "FWD",
-     "rating": 68.9,
-     "status": "available",
-     "minutesShare": 84,
-     "summary": "Started 16 of 19 (84%), playing at home."
-    },
-    {
-     "name": "J. Austerfield",
-     "position": "MID",
-     "rating": 67.8,
-     "status": "available",
-     "minutesShare": 84,
-     "summary": "Started 16 of 19 (84%), even fixture (rated 3 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "G. Sebine",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury, expected back 25 Jan"
-    },
-    {
-     "name": "F. Tavares",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Achilles Tendon Rupture injury, expected back 1 Jul"
-    },
-    {
-     "name": "E. Otoo",
-     "position": "MID",
-     "status": "injured",
-     "news": "Thigh Injury"
-    },
-    {
-     "name": "J. Rafferty",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Thigh Injury, expected back 9 May"
-    },
-    {
-     "name": "J. Jellis",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury, expected back 4 Feb"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "92",
    "name": "Blackpool",
    "short": "BPL",
@@ -11778,6 +11606,166 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 27 Dec"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
+   "id": "72",
+   "name": "Rotherham United",
+   "short": "ROT",
+   "slug": "rotherham-united",
+   "division": "league-two",
+   "divisionName": "League Two",
+   "position": 24,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "L",
+    "L",
+    "L"
+   ],
+   "rating": 30.6,
+   "summary": "Next 3 rated 3.6 of 5 on average. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.35
+    },
+    {
+     "label": "Home matches",
+     "value": 0.33
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Rochdale",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Accrington Stanley",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Colchester United",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    }
+   ],
+   "players": [
+    {
+     "name": "P. Mullin",
+     "position": "FWD",
+     "rating": 82.1,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), 10 goals and 0 assists."
+    },
+    {
+     "name": "S. Aljofree",
+     "position": "DEF",
+     "rating": 73.8,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "D. Hall",
+     "position": "DEF",
+     "rating": 72.1,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "T. Bradshaw",
+     "position": "FWD",
+     "rating": 72,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), playing at home."
+    },
+    {
+     "name": "A. Nemane",
+     "position": "FWD",
+     "rating": 68.9,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
+    },
+    {
+     "name": "J. Austerfield",
+     "position": "MID",
+     "rating": 67.8,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), even fixture (rated 3 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "G. Sebine",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Groin Injury, expected back 25 Jan"
+    },
+    {
+     "name": "F. Tavares",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Achilles Tendon Rupture injury, expected back 1 Jul"
+    },
+    {
+     "name": "E. Otoo",
+     "position": "MID",
+     "status": "injured",
+     "news": "Thigh Injury"
+    },
+    {
+     "name": "J. Rafferty",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Thigh Injury, expected back 9 May"
+    },
+    {
+     "name": "J. Jellis",
+     "position": "MID",
+     "status": "injured",
+     "news": "Knee Injury, expected back 4 Feb"
     }
    ],
    "cardRisk": []
