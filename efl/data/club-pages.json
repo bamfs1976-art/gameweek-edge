@@ -1,12 +1,12 @@
 {
- "built": "2026-12-22T19:20:52.391Z",
+ "built": "2026-12-23T01:25:02.984Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-22T19:20:52.391Z",
+  "generatedAt": "2026-12-23T01:25:02.984Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -6448,172 +6448,6 @@
    "cardRisk": []
   },
   {
-   "id": "85",
-   "name": "Leyton Orient",
-   "short": "LEY",
-   "slug": "leyton-orient",
-   "division": "league-one",
-   "divisionName": "League One",
-   "position": 11,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "L",
-    "L",
-    "W"
-   ],
-   "rating": 45.3,
-   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.33
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.5
-    },
-    {
-     "label": "Home matches",
-     "value": 0.5
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 20,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "MK Dons",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Leicester City",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 21,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Oxford United",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    },
-    {
-     "round": 22,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Notts County",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "J. Kabia",
-     "position": "MID",
-     "rating": 78.2,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 6 goals and 3 assists."
-    },
-    {
-     "name": "I. El Mizouni",
-     "position": "MID",
-     "rating": 76.3,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "F. Stevens",
-     "position": "DEF",
-     "rating": 75.9,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "J. Olowu",
-     "position": "DEF",
-     "rating": 73.6,
-     "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "N. Baxter",
-     "position": "GK",
-     "rating": 72,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "Y. Akhamrich",
-     "position": "FWD",
-     "rating": 69.5,
-     "status": "available",
-     "minutesShare": 89,
-     "summary": "Started 16 of 18 (89%), away from home."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "I. Hayden",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury"
-    },
-    {
-     "name": "P. Chinedu",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Concussion injury"
-    },
-    {
-     "name": "N. Oyekunle",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "O. O'Neill",
-     "position": "MID",
-     "status": "injured",
-     "news": "Knee Injury, expected back 28 Feb"
-    },
-    {
-     "name": "O. Dovin",
-     "position": "GK",
-     "status": "injured",
-     "news": "Shoulder Injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "87",
    "name": "Cheltenham Town",
    "short": "CLT",
@@ -8546,6 +8380,178 @@
    "cardRisk": []
   },
   {
+   "id": "77",
+   "name": "Mansfield Town",
+   "short": "MAN",
+   "slug": "mansfield-town",
+   "division": "league-one",
+   "divisionName": "League One",
+   "position": 19,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "D",
+    "D",
+    "L"
+   ],
+   "rating": 42.2,
+   "summary": "Next 3 rated 3.0 of 5 on average. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.22
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.5
+    },
+    {
+     "label": "Home matches",
+     "value": 0.5
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 20,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Barnsley",
+       "home": true,
+       "rating": 3
+      },
+      {
+       "opponent": "Sheffield Wednesday",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 21,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Cambridge United",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 22,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Plymouth Argyle",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "name": "L. Reed",
+     "position": "MID",
+     "rating": 79.2,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), 3 goals and 0 assists."
+    },
+    {
+     "name": "N. Moriah-Welsh",
+     "position": "MID",
+     "rating": 78.6,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), 3 goals and 4 assists."
+    },
+    {
+     "name": "A. Oshilaja",
+     "position": "DEF",
+     "rating": 75.1,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 19 of 19 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "M. Smith",
+     "position": "FWD",
+     "rating": 72.9,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), playing at home."
+    },
+    {
+     "name": "J. Russell",
+     "position": "MID",
+     "rating": 72.4,
+     "status": "available",
+     "minutesShare": 79,
+     "summary": "Started 15 of 19 (79%), 3 goals and 3 assists."
+    },
+    {
+     "name": "R. Hendry",
+     "position": "MID",
+     "rating": 70.9,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "R. Sweeney",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "E. Hewitt",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 26 Dec"
+    },
+    {
+     "name": "G. Maris",
+     "position": "MID",
+     "status": "injured",
+     "news": "Calf Injury"
+    },
+    {
+     "name": "L. Thompson",
+     "position": "MID",
+     "status": "injured",
+     "news": "Calf Injury, expected back 25 Dec"
+    },
+    {
+     "name": "K. Knoyle",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "L. Bolton",
+     "position": "MID",
+     "status": "injured",
+     "news": "Calf Injury, expected back 10 Feb"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "2050",
    "name": "Bromley",
    "short": "BRO",
@@ -9940,13 +9946,13 @@
    "cardRisk": []
   },
   {
-   "id": "77",
-   "name": "Mansfield Town",
-   "short": "MAN",
-   "slug": "mansfield-town",
+   "id": "85",
+   "name": "Leyton Orient",
+   "short": "LEY",
+   "slug": "leyton-orient",
    "division": "league-one",
    "divisionName": "League One",
-   "position": 19,
+   "position": 11,
    "points": 0,
    "played": 0,
    "form": [
@@ -9985,14 +9991,14 @@
      "double": true,
      "matches": [
       {
-       "opponent": "Barnsley",
-       "home": true,
-       "rating": 3
-      },
-      {
-       "opponent": "Sheffield Wednesday",
+       "opponent": "MK Dons",
        "home": false,
        "rating": 4
+      },
+      {
+       "opponent": "Leicester City",
+       "home": true,
+       "rating": 3
       }
      ]
     },
@@ -10002,9 +10008,9 @@
      "double": false,
      "matches": [
       {
-       "opponent": "Cambridge United",
-       "home": false,
-       "rating": 4
+       "opponent": "Oxford United",
+       "home": true,
+       "rating": 3
       }
      ]
     },
@@ -10014,99 +10020,93 @@
      "double": false,
      "matches": [
       {
-       "opponent": "Plymouth Argyle",
-       "home": true,
-       "rating": 3
+       "opponent": "Notts County",
+       "home": false,
+       "rating": 4
       }
      ]
     }
    ],
    "players": [
     {
-     "name": "L. Reed",
+     "name": "J. Kabia",
      "position": "MID",
-     "rating": 78.2,
+     "rating": 78.9,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 3 goals and 0 assists."
+     "summary": "Started 19 of 19 (100%), 6 goals and 3 assists."
     },
     {
-     "name": "N. Moriah-Welsh",
+     "name": "I. El Mizouni",
      "position": "MID",
-     "rating": 78,
+     "rating": 77.2,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), 3 goals and 4 assists."
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "A. Oshilaja",
+     "name": "F. Stevens",
      "position": "DEF",
-     "rating": 74.7,
+     "rating": 76.1,
      "status": "available",
      "minutesShare": 100,
-     "summary": "Started 18 of 18 (100%), even fixture (rated 3 of 5)."
+     "summary": "Started 19 of 19 (100%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "M. Smith",
-     "position": "FWD",
+     "name": "N. Baxter",
+     "position": "GK",
      "rating": 72.5,
      "status": "available",
-     "minutesShare": 83,
-     "summary": "Started 15 of 18 (83%), playing at home."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "J. Russell",
-     "position": "MID",
-     "rating": 71.8,
+     "name": "J. Olowu",
+     "position": "DEF",
+     "rating": 72.1,
      "status": "available",
-     "minutesShare": 78,
-     "summary": "Started 14 of 18 (78%), 3 goals and 3 assists."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "R. Hendry",
-     "position": "MID",
-     "rating": 70.5,
+     "name": "Y. Akhamrich",
+     "position": "FWD",
+     "rating": 69.8,
      "status": "available",
-     "minutesShare": 94,
-     "summary": "Started 17 of 18 (94%), even fixture (rated 3 of 5)."
+     "minutesShare": 89,
+     "summary": "Started 17 of 19 (89%), away from home."
     }
    ],
    "unavailable": [
     {
-     "name": "R. Sweeney",
+     "name": "I. Hayden",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
+     "name": "P. Chinedu",
      "position": "DEF",
+     "status": "injured",
+     "news": "Concussion injury"
+    },
+    {
+     "name": "N. Oyekunle",
+     "position": "FWD",
      "status": "injured",
      "news": "Unknown injury"
     },
     {
-     "name": "E. Hewitt",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 26 Dec"
-    },
-    {
-     "name": "G. Maris",
+     "name": "O. O'Neill",
      "position": "MID",
      "status": "injured",
-     "news": "Calf Injury"
+     "news": "Knee Injury, expected back 28 Feb"
     },
     {
-     "name": "L. Thompson",
-     "position": "MID",
+     "name": "O. Dovin",
+     "position": "GK",
      "status": "injured",
-     "news": "Calf Injury, expected back 25 Dec"
-    },
-    {
-     "name": "L. Bolton",
-     "position": "MID",
-     "status": "injured",
-     "news": "Calf Injury, expected back 10 Feb"
-    },
-    {
-     "name": "K. Knoyle",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
+     "news": "Shoulder Injury"
     }
    ],
    "cardRisk": []
