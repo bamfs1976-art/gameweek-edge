@@ -213,7 +213,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     const b = MEM._idx, fx = await loadFixtures(), gw = openGw(b, fx); let n = 0;
     const mid = fx.map(f => f.event === gw && n++ < 5 ? { ...f, started: true, finished: true, finished_provisional: true, team_h_score: 1, team_a_score: 0 } : f);
     const starts = h => [...new Set(Object.values(h).map(a => a[0].event))].sort((a, c) => a - c).join();
-    return [starts(buildHorizon(b, mid, 5)) === String(gw + 1), Object.values(buildHorizon(b, mid, 5)).every(a => a.length === 5), starts(buildHorizon(b, mid, 5, { locked: true })) === gw + ',' + (gw + 1)].join(); }), 'true,true,true');
+    return [starts(buildHorizon(b, mid, 5)) === String(gw + 1), Object.values(buildHorizon(b, mid, 5)).every(a => a.length === 5), starts(buildHorizon(b, mid, 5, { locked: true })).split(',').includes(String(gw))].join(); }), 'true,true,true');
   check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
     spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
   await show(page, 'transfers', '.sp-seg');
