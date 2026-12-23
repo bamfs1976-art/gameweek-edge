@@ -45,7 +45,7 @@ console.log('• captainPlan: best armband per upcoming gameweek');
     'function buildHorizon(){return ' + JSON.stringify(HZ) + ';}\n' +
     'function fixtureXP(b,el,fx){return el.rate;}\n' +
     grabFn('captainEligible') + '\n' +
-    grabFn('captainPlan') + '\nreturn captainPlan;'
+    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;'
   )();
 
   const el = (id, team, rate, extra) => Object.assign(
@@ -89,7 +89,7 @@ console.log('• captainPlan: best armband per upcoming gameweek');
     'function buildHorizon(){return {};}\n' +
     'function fixtureXP(){return 1;}\n' +
     grabFn('captainEligible') + '\n' +
-    grabFn('captainPlan') + '\nreturn captainPlan;')();
+    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;')();
   ok(empty(b, [], 7).length === 0, 'no fixtures published yields an empty plan');
 }
 

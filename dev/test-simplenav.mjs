@@ -198,6 +198,11 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   check('simple home: the hobby notice is on the page', await text(page, '.sp-legal'), t => /free hobby project/.test(t) && /never a guarantee/.test(t));
   check('simple home: no chip advice for a gameweek already gone', await page.evaluate(() => {
     const b = MEM._idx, done = spChip(b, [{ event: 5, team_h: 1, team_a: 2 }], { chips: [] }, [], { picks: [] }, {}, 6); return done.call; }), 'Save them');
+  check('captain and lineup advice skips a gameweek under way', await page.evaluate(async () => {
+    const b = MEM._idx, fx = await loadFixtures(), gw = openGw(b, fx); let first = true;
+    const mid = fx.map(f => { if(f.event !== gw || !first) return f; first = false; return { ...f, started: true }; });
+    const after = openGw(b, mid), m = captainFix(b, mid), plan = captainPlan(b, mid, 7);
+    return after > gw && Object.values(m).length > 0 && Object.values(m).every(n => n.event === after) && plan[0].gw === after; }), true);
   check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
     spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
   await show(page, 'transfers', '.sp-seg');
