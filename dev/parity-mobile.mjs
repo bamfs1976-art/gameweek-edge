@@ -42,14 +42,14 @@ try {
     const b=await boot(),fixtures=await loadFixtures(),id=${TEAM},gw=b.cur.id;
     const [picks,trs,hist]=await Promise.all([loadPicks(id,gw),loadTransfers(id),loadHistory(id)]);
     await attachRecent(b,picks.picks.map(p=>p.element));
-    const nf=buildNextFix(b,fixtures),hz=buildHorizon(b,fixtures,5),xp={},five={};
+    const nf=captainFix(b,fixtures),hz=buildHorizon(b,fixtures,5),xp={},five={};
     b.elements.forEach(e=>{xp[e.id]=xP(b,e,nf[e.team]);five[e.id]=horizonXP(b,e,hz);});
     const of=l=>l.map(p=>b.els[p.element]),all=of(picks.picks),xi=of(picks.picks.filter(p=>p.position<=11));
     const cap=captainModel(b,nf,xi,3),pp=purchasePrices(all.map(e=>e.id),trs,b.els,{fee:RULES.sellFee,chips:hist.chips,startGw:Number(hist.current[0].event)});
     const sale=saleSquad(all,pp),by={};sale.forEach(e=>{by[e.id]=e;});
     const best=bestTransfer(b,sale,xi.map(e=>by[e.id]||e),picks.entry_history.bank,hz,new Set(cap.picks.slice(0,2).map(p=>p.el.id)));
     const r=squadRating(b,nf,picks);
-    return {gw:b.upcoming.id,xp,five,recent:all.filter(e=>e._recent).length,
+    return {gw:openGw(b,fixtures),xp,five,recent:all.filter(e=>e._recent).length,
       captains:cap.picks.map(p=>({id:p.el.id,xp:p.xp,eo:p.eo,ev:p.ev,band:p.band})),confidence:captainConfidence(cap).tier,
       move:best?{out:best.out.id,in:best.cand.id,gain:best.gain}:null,rating:r.share,mine:r.myXP,
       shown:document.querySelector('.mw-card .mw-call').textContent};})()`);

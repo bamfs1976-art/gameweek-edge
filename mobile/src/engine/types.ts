@@ -66,7 +66,10 @@ export interface Engine {
   priceStatus(p: number, kind: 'official' | 'estimate', dir?: PriceDirection): { label: string; tone: PriceDirection; strong: boolean };
   getRules(): { sellFee?: number };
   makeIndex(boot: Bootstrap, fixtures: Fixture[], extras: Partial<Extras> | null): ModelIndex;
-  buildNextFix(b: ModelIndex, fixtures: Fixture[]): NextFixtures;
+  /** The next gameweek a manager can still change, or null once the last deadline has gone. */
+  openGw(b: ModelIndex, fixtures: Fixture[]): number | null;
+  /** Each club's match in that gameweek. */
+  captainFix(b: ModelIndex, fixtures: Fixture[]): NextFixtures;
   gwAnchor(events: GameweekEvent[], fixtures: Fixture[]): GameweekEvent | null;
   xP(b: ModelIndex, el: Player, nf: NextFixture | undefined): number;
   squadRating(b: ModelIndex, nf: NextFixtures, picks: Picks | null): SquadRating;

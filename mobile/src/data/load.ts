@@ -27,6 +27,12 @@ export function bootstrapFresh(b: Bootstrap, savedAt: number, now: number): bool
   return savedAt >= deadline && now - savedAt < 10 * MIN;
 }
 
+/** What there is left to plan for. A gameweek past its deadline is left out, so every
+    screen but Live looks at the next one a manager can still change, as the website does. */
+export function plan(engine: Engine, index: ModelIndex, fixtures: Fixture[]): Pick<Model, 'next' | 'horizon' | 'gameweek'> {
+  return { next: engine.captainFix(index, fixtures), horizon: engine.buildHorizon(index, fixtures, HORIZON), gameweek: engine.openGw(index, fixtures) };
+}
+
 export async function loadModel(d: Deps, force = false): Promise<Model> {
   const o = { store: d.store, now: d.now, force };
   const [boot, fixtures] = await Promise.all([
@@ -45,8 +51,7 @@ export async function loadModel(d: Deps, force = false): Promise<Model> {
   ]);
   const index = d.engine.makeIndex(boot.value, fixtures.value, { coreInsights, elo, odds, euro });
   return {
-    index, fixtures: fixtures.value, next: d.engine.buildNextFix(index, fixtures.value),
-    horizon: d.engine.buildHorizon(index, fixtures.value, HORIZON), gameweek: index.upcoming?.id ?? null,
+    index, fixtures: fixtures.value, ...plan(d.engine, index, fixtures.value),
     savedAt: Math.min(boot.savedAt, fixtures.savedAt), stale: boot.stale || fixtures.stale,
   };
 }

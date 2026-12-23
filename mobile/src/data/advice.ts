@@ -16,7 +16,8 @@ export function advise(engine: Engine, model: Model, squad: TeamPicks | null | u
   const players = (from: typeof picks) => from.map((p) => index.els[p.element]).filter(Boolean);
   const all = players(picks), xi = players(picks.filter((p) => p.position <= 11));
   const mine = xi.filter((e) => engine.captainEligible(e));
-  const captain = engine.captainModel(index, next, mine.length ? mine : index.elements, 3);
+  /* No gameweek left to change: no captain to choose. */
+  const captain = engine.captainModel(index, next, !model.gameweek ? [] : mine.length ? mine : index.elements, 3);
   let move: Advice['move'], frame: TransferFrame | null = null;
   if (squad && model.gameweek) {
     const sale = engine.saleSquad(all, squad.prices), byId = new Map(sale.map((e) => [e.id, e]));
@@ -34,6 +35,7 @@ export function advise(engine: Engine, model: Model, squad: TeamPicks | null | u
 export interface Target { el: Player; points: number }
 /** The strongest available players in a position over the horizon, leaving out anyone already owned. */
 export function targets(engine: Engine, model: Model, position: Position, n: number, owned: ReadonlySet<number> = new Set()): Target[] {
+  if (!model.gameweek) return [];
   return model.index.elements
     .filter((e) => e.element_type === position && e.status === 'a' && e.minutes > 0 && !owned.has(e.id))
     .map((el) => ({ el, points: engine.horizonXP(model.index, el, model.horizon) }))

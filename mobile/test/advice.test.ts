@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import { advise, countdown, nextDeadline, priceBoard, targets } from '../src/data/advice.ts';
-import type { Model, TeamPicks } from '../src/data/load.ts';
+import { plan, type Model, type TeamPicks } from '../src/data/load.ts';
 import type { Engine, GameweekEvent, Player } from '../src/engine/types.ts';
 
 const engine: Engine = createRequire(import.meta.url)('../src/engine/generated.js');
 const json = (n: string) => JSON.parse(readFileSync(new URL(`../../dev/fixtures/fpl-mock-${n}.json`, import.meta.url), 'utf8'));
+/* The saved season's deadlines are in August 2026, and a locked gameweek is left out by the clock. */
+mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-08-15T20:00:00Z') });
 const make = (): Model => {
   const fixtures = json('fixtures'), index = engine.makeIndex(json('bootstrap'), fixtures, null);
-  return { index, fixtures, next: engine.buildNextFix(index, fixtures), horizon: engine.buildHorizon(index, fixtures, 5), gameweek: index.upcoming?.id ?? null, savedAt: 0, stale: false };
+  return { index, fixtures, ...plan(engine, index, fixtures), savedAt: 0, stale: false };
 };
 const squadOf = (m: Model, ids: number[], bank = 0): TeamPicks => ({
   gameweek: 1, savedAt: 0, stale: false, bank, pricesKnown: true, prices: engine.purchasePrices(ids, null, m.index.els, {}),
@@ -43,6 +45,25 @@ test('injured, banned, doubtful and departed players are all flagged, bench incl
   const m = make(), owned = ids();
   ['i', 's', 'd', 'u', 'n'].forEach((st, k) => { m.index.els[owned[k === 4 ? 14 : k]].status = st; });
   assert.equal(advise(engine, m, squadOf(m, owned)).flagged.length, 5);
+});
+
+test('a gameweek past its deadline is never planned for, whoever has played', () => {
+  const m = make(), gw = m.gameweek!;
+  assert.equal(gw, 2);
+  let n = 0;
+  const live = m.fixtures.map((f) => (f.event === gw && n++ < 5 ? { ...f, started: true, finished: true, finished_provisional: true, team_h_score: 1, team_a_score: 0 } : f));
+  const p = plan(engine, m.index, live);
+  assert.equal(p.gameweek, 3);
+  assert.ok(Object.values(p.next).every((f) => f!.event === 3), 'every captain is judged on the next match he can play');
+  assert.ok(Object.values(p.horizon).every((h) => h![0].event === 3), 'every club is summed from the same gameweek');
+});
+
+test('after the last deadline there is nothing left to advise', () => {
+  const m = make(), over = { ...m, ...plan(engine, m.index, m.fixtures.map((f) => ({ ...f, started: true }))) };
+  assert.equal(over.gameweek, null);
+  const a = advise(engine, over, squadOf(over, ids(), 500));
+  assert.deepEqual(a.captain.picks, []); assert.equal(a.move, undefined);
+  assert.deepEqual(targets(engine, over, 3, 8), []);
 });
 
 test('targets: right position, available, unowned, best first', () => {

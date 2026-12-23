@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Functions the app needs beyond the shared engine. */
 export const MOBILE_FNS = [
   'teamShort', 'fixtureOver', 'fixtureToCome', 'gwAnchor', 'plsimDiff', 'fplScoring', 'euroIndex',
-  'buildNextFix', 'xP', 'scoutScored', 'squadRating',
+  'buildNextFix', 'closedGws', 'openGw', 'captainFix', 'xP', 'scoutScored', 'squadRating',
   'captainEligible', 'captainBand', 'captainModel', 'captainConfidence',
   'buildHorizon', 'fixtureXP', 'horizonXP', 'bestTransfer', 'transferFrame',
   'sellingPrice', 'purchasePrices', 'saleSquad',

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import engine from '../engine';
-import { advise, type Advice } from './advice';
+import { advise, nextDeadline, type Advice } from './advice';
 import { ApiError, createApi, type ApiErrorKind } from './api';
 import { loadLive, type LiveData } from './live';
 import { eraseAll, forgetTeamData } from './device';
@@ -102,6 +102,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   /* Deadlines move, so reminders follow every load. */
   const events = model?.index.events;
   useEffect(() => { if (remind && events) scheduleReminders(events).catch(() => {}); }, [remind, events]);
+  /* A deadline can pass with the app open. Load again as it does, so the advice moves
+     on with the countdown. setTimeout cannot wait longer than 24 days. */
+  useEffect(() => {
+    const next = events && nextDeadline(events, Date.now()), wait = next ? next.at - Date.now() + 1000 : Infinity;
+    if (wait > 0x7fffffff) return;
+    const timer = setTimeout(() => load(false), wait);
+    return () => clearTimeout(timer);
+  }, [events, load]);
   const setRemind = useCallback(async (on: boolean) => {
     if (on && !(await askToRemind().catch(() => false))) return false;
     setRemindState(on);

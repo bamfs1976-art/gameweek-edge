@@ -82,7 +82,7 @@ export default function Transfers() {
         {list.length ? list.map(({ el, points: p }) => (
           <PlayerRow key={el.id} name={el.web_name} detail={`${club(el.team)} · ${money(el.now_cost)} · ${el.selected_by_percent}% own · ${fixtureText(model.next[el.team])}`} figure={points(p)}
             spoken={`${el.web_name}, ${club(el.team)}, ${money(el.now_cost)}, ${points(p)} predicted points, next ${fixtureText(model.next[el.team])}`} />
-        )) : <Text color="text2">No available players yet. Targets appear once the season has started.</Text>}
+        )) : <Text color="text2">No players to show. Targets appear while there are gameweeks left to plan for.</Text>}
       </Card>
       <View style={{ gap: 4 }}>
         <Text variant="heading" accessibilityRole="header">Price watch</Text>
