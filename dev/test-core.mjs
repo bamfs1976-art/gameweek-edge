@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
    mock of it — the whole point of the change was typo tolerance, and a
    mock would happily "tolerate" whatever we told it to. */
 import Fuse from 'fuse.js';
-import { extractArrayConst, extractBlock, extractConst, extractFn, extractLine, MINUTES_SUPPORT_CONSTS, minutesSupport } from './extract.mjs';
+import { extractArrayConst, extractBlock, extractConst, extractDecl, extractFn, extractLine, MINUTES_SUPPORT_CONSTS, minutesSupport } from './extract.mjs';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -376,6 +376,9 @@ const pieces = [
   extractFn(html, 'openGw'),
   extractFn(html, 'captainFix'),
   extractFn(html, 'chipAdvice'),
+  extractDecl(html, 'CHIP_LAST_WEEKS'),
+  extractDecl(html, 'CHIP_HALF_END'),
+  extractFn(html, 'chipHalfWindow'),
   /* Section 3: My Week "Explain this" feature drivers. */
   extractFn(html, 'captainFeatures'),
   extractFn(html, 'transferFeatures'),

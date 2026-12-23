@@ -511,6 +511,33 @@ console.log('• chipPlanFdr: a gameweek needs enough clubs to be a gameweek');
   ok(p3.picks.freehit.gw === 9, 'a real blank gameweek takes the Free Hit');
 }
 
+console.log('• chipAdvice: a set about to expire is used, not saved');
+{
+  const ALL = ['wildcard', '3xc', 'bboost', 'freehit'];
+  const flat = (from, to) => makeFixtures(from, to, (gw) => (gw === 17 ? 4 : gw === 18 ? 2 : 3));
+  const advise = (from, left, xi, fx) => API.chipAdvice(boot(), fx || flat(from, 38), left, xi || null, null);
+  const weeks = (a) => a.all.filter((x) => !x.lost).map((x) => x.window);
+
+  ok(advise(15, ALL).expires === null && advise(15, ALL).all.every((x) => x.window === 'hold'), 'five weeks out, it still waits for a better week');
+  const four = advise(16, ALL);
+  ok(four.expires === 19 && weeks(four).join() === 'GW16,GW17,GW18,GW19', 'four weeks and four chips: one each, in order');
+  const three = advise(17, ALL);
+  ok(weeks(three).join() === 'GW17,GW18,GW19', 'one chip a gameweek, never two');
+  ok(three.all.filter((x) => x.lost).map((x) => x.chip).join() === 'wildcard' && three.all[3].lost, 'with one chip too many, the Wildcard is the one left over, listed last');
+  ok(three.all.find((x) => x.chip === 'freehit').window === 'GW17' && /hardest/.test(three.all.find((x) => x.chip === 'freehit').reason), 'Free Hit takes the hardest week');
+  ok(three.all.find((x) => x.chip === 'bboost').window === 'GW18' && /easiest/.test(three.all.find((x) => x.chip === 'bboost').reason), 'Bench Boost takes the easiest');
+  ok(three.all.every((x) => /expires after GW19/.test(x.reason)), 'every reason says when it expires');
+  ok(ALL.every((c) => advise(19, [c]).all[0].window === 'GW19'), 'in the final week any single chip is played that week');
+  ok(advise(18, ['wildcard']).all[0].window === 'GW18', 'a lone Wildcard is played as soon as it can be');
+  const hurt = advise(17, ALL, [1, 2, 3].map((id) => ({ id, status: 'i', element_type: 3 })));
+  ok(hurt.best.chip === 'wildcard' && hurt.best.window === 'GW17', 'three flagged starters put the Wildcard first');
+  ok(advise(20, ALL).expires === null, 'the new set in GW20 starts the wait again');
+  ok(advise(36, ALL).expires === 38, 'the second set expires at the season end');
+  const dbl = flat(12, 38).concat([24, 24, 24].map((event, i) => ({ id: 9000 + i, event, team_h: 1 + 2 * i, team_a: 2 + 2 * i, team_h_difficulty: 2, team_a_difficulty: 2 })));
+  ok(advise(12, ALL, null, dbl).all.every((x) => x.window === 'hold'), 'a first-half chip is never saved for a second-half double');
+  ok(advise(20, ALL, null, dbl.filter((f) => f.event > 19)).all.some((x) => x.window === 'GW24'), 'but the second set is');
+}
+
 console.log('• chipPlanFdr: blanks and doubles outrank a merely hard week');
 {
   const base = makeFixtures(1, 19, (gw) => (gw === 12 ? 5 : 3));

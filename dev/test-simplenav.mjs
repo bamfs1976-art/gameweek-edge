@@ -203,6 +203,10 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     const mid = fx.map(f => { if(f.event !== gw || !first) return f; first = false; return { ...f, started: true }; });
     const after = openGw(b, mid), m = captainFix(b, mid), plan = captainPlan(b, mid, 7);
     return after > gw && Object.values(m).length > 0 && Object.values(m).every(n => n.event === after) && plan[0].gw === after; }), true);
+  check('chips: a set about to expire is played, not saved', await page.evaluate(() => {
+    const b = { ...MEM._idx, events: [] }, T = b.raw.teams.map(t => t.id), fx = [];
+    for (let g = 17; g <= 38; g++) for (let i = 0; i + 1 < T.length; i += 2) fx.push({ id: g * 100 + i, event: g, team_h: T[i], team_a: T[i + 1], team_h_difficulty: 3, team_a_difficulty: 3 });
+    const r = spChip(b, fx, { chips: [] }, [], { picks: [] }, {}, 17); return /^Play /.test(r.call) + '|' + r.why; }), 'true|4 chips expire after Gameweek 19. You can play one a week');
   check('chips: only one place decides which chips are left', await page.evaluate(() =>
     [spChip, hydrateMyWeek, hydrateDashboard, hydrateChips].map(f => /chipsInHand\(/.test(String(f)) && !/hist\.chips\|\|\[\]\)\.map\(c=>c\.name\)/.test(String(f))).join()), 'true,true,true,true');
   check('chips: a first-half chip is back for the second half', await page.evaluate(() =>
