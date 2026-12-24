@@ -35,7 +35,7 @@ The brand rules it demonstrated still stand, because they are the rules for **an
 
 - **Name rule.** A competition's name — "Champions League", "UCL", "UEFA", "Premier League" — never appears in a product name, only descriptively in body copy. Pick a word the competition uses but does not own ("Matchday", "Gameweek").
 - **Sibling, not sub-brand.** Its own name and its own colour, the same voice and the same mark shape. That shared shape is what makes two apps read as a family.
-- **Relationship line:** *one account, one subscription, both apps.*
+- **Relationship line:** *same maker, same voice, both apps — no account, nothing to buy.*
 - **Disclaimer on every public surface:** not affiliated with, endorsed by, or associated with the rights holder or its official game.
 - **No competition imagery.** A sibling ships none at all and has no third-party `img-src` in its CSP, so there is no switch to get wrong.
 
@@ -59,7 +59,7 @@ brand rests on:
 | Ink-2 (`--text-2`) | `#aab3be` | `#586673` | Secondary text |
 | Background (`--bg`) | `#0a0c0f` | `#f4f6f8` | The canvas (`theme-color`, manifest, native status bar) |
 | Surface (`--surface`) | `#111418` | `#ffffff` | Cards |
-| Amber (`--amber`) | `#f5a524` | `#8f5a12` | Caution, price fall, the Pro affordance |
+| Amber (`--amber`) | `#f5a524` | `#8f5a12` | Caution, price fall |
 | Red (`--red`) | `#ff6163` | `#b02a27` | Risk, injury, over budget |
 | Blue (`--blue`) · Purple (`--purple`) | `#4f92ff` · `#a78bfa` | `#2e6ac2` · `#795ac6` | Data accents |
 

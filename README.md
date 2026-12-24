@@ -42,11 +42,11 @@ Each has its own name and its own identity — Gameweek Edge is pitch green and
 daytime, Fantasy EFL is indigo with a three-stripe division motif — and both
 ship from one deployment.
 
-They are one Netlify site on purpose, not for tidiness. Supabase persists the
-session in `localStorage`, which is **scoped per origin** — so on two domains
-a user would sign in twice, and a Pro subscription bought on one would look
-absent on the other. Same origin makes *one account, one subscription, every
-game* true in the browser rather than only in the database.
+They are one Netlify site on purpose, not for tidiness. The app keeps a
+reader's state — Manager ID, watchlist, rivals and plans — in `localStorage`,
+which is **scoped per origin**: on two domains none of it would carry across.
+Same origin makes *your team and settings, every game* true in the browser,
+with no account and nothing stored on a server.
 
 > **Euro Matchday Edge (`/euro/`) has been removed.** It played UEFA
 > Champions League Fantasy on the same model. UEFA's Fantasy feeds return
@@ -117,9 +117,9 @@ the scoring looks like, and which of the game's **mechanics exist at all**.
 Panels declare the capabilities they need (`needs:` in the `NAV` registry) and
 a panel whose capability is missing is **removed, not locked**:
 
-> A Pro panel still exists for a free user — it is shown locked, as an upsell.
-> A Price Predictor in a game where prices never move is not locked, it is
-> *meaningless*. Those are different states and the UI says so.
+> A Price Predictor in a game where prices never move is not disabled, it is
+> *meaningless* — so it is removed, not greyed out. A missing capability and a
+> switched-off feature are different states, and the UI says so.
 
 Today there is one pack and every capability is present, so nothing is hidden —
 `dev/test-social.mjs` asserts exactly that, and separately proves the gate
@@ -181,9 +181,9 @@ conceded), which sharpens the keeper projection. It is fully optional and needs
 
 See `docs/FEATURES.md` §5 and `docs/MODELLING.md` (P7) for details.
 
-## No paid tier
+## No paid tier, no accounts
 
-Every feature is free this season. Payments were removed on 22 December 2026: there is no checkout, portal or webhook, and `isPro()` in `index.html` answers yes for everyone. The AI scout needs a sign-in and is capped per person and per day across the site (`DAILY_QUOTA` and `SITE_DAILY_QUOTA` in `netlify/functions/ai.js`). Bringing payments back needs terms, cancellation rights and the UK subscription rules in force from 1 January 2027.
+Every feature is free this season. Payments and accounts were removed on 22 December 2026: there is no checkout, portal, webhook or sign-in, nothing about a reader is stored on a server, and `isPro()` in `index.html` answers yes for everyone. Bringing payments back needs terms, cancellation rights and the UK subscription rules in force from 1 January 2027.
 
 ## Ask the model from your assistant (MCP)
 
@@ -244,7 +244,7 @@ All data comes live from the official FPL API via the proxy (the FPL API has no 
 **All 38 panels (7 areas) are wired to live data** — see `docs/FEATURES.md` for the full panel reference.
 
 - **Free:** My Week, Overview, Gameweek recap, Gameweek Debrief, The Wire, The Model, My Squad, Transfer Planner, Captaincy Lab, Chip Strategy, Squad Planner, Manager Report, Live (Percentile and Bonus views), Players (with the Differentials and Fitness lenses), Scout Board, Player Compare, Price Predictor, Latest News, Fixtures (grid, points and clean-sheet views), Watchlist, Alerts, Mini-Leagues, Matchday, Title Race, Clubs, Ten Seasons.
-- **Once Pro, open to everyone this season:** the Scout, the DEFCON, Rank threats and Auto-subs views of Live, Set Piece Register, Rotation Risk, Simulators (season and what-if), Rival Scout, Ownership (your EO and the template). Live is an estimated percentile, not a true live rank, and says so.
+- **Also free this season** (these were once the deepest tools): the Scout, the DEFCON, Rank threats and Auto-subs views of Live, Set Piece Register, Rotation Risk, Simulators (season and what-if), Rival Scout, Ownership (your EO and the template). Live is an estimated percentile, not a true live rank, and says so.
 
 Panel names are canonical across the app, the landing page and the docs: see `docs/NAMING.md`.
 
