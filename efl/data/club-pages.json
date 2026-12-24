@@ -1,12 +1,12 @@
 {
- "built": "2026-12-24T10:25:51.516Z",
+ "built": "2026-12-24T18:45:25.349Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-24T10:25:51.516Z",
+  "generatedAt": "2026-12-24T18:45:25.349Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -4073,12 +4073,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Calf Injury, expected back 17 Jan"
-    },
-    {
-     "name": "R. Taylor",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
     },
     {
      "name": "J. McAtee",
