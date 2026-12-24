@@ -27,10 +27,10 @@ three at once.
    match forecasts come from a backtested team-strength model — and the Match
    Centre grades the model against every real result, in public. We show our
    workings.
-3. **Fair and simple.** The free tier is genuinely useful. Pro is one tap to
-   cancel from inside the app. No dark patterns. *(A quiet, pointed contrast
-   with the billing reputation of a certain large competitor — never name
-   them.)*
+3. **Free, with nothing held back.** Every tool, all season — no account, no
+   payment, nothing to buy and nothing to cancel. No dark patterns. *(A quiet,
+   pointed contrast with the billing reputation of a certain large competitor
+   — never name them.)*
 
 **One-liner:** *Gameweek Edge — the calm, clear edge for Fantasy Premier
 League managers.*
@@ -38,8 +38,8 @@ League managers.*
 **50-word blurb:** Gameweek Edge is a fast, ad-free companion for Fantasy
 Premier League managers. Live points and bonus, a full Match Centre, price
 predictions, set-piece and suspension intel, transfer planning and captaincy
-from a backtested model, per-gameweek debriefs and an AI scout. Free to use;
-Pro unlocks the deep tools.
+from a backtested model, and per-gameweek debriefs. Free to use — every tool,
+no account, no payment.
 
 ---
 
@@ -135,7 +135,7 @@ posts from the EO tracker, "the model's GW1 forecasts" thread.
 > ads on all of them), so over the summer I built the app I wanted:
 > **Gameweek Edge**.
 >
-> The free tier: live points and provisional bonus, a Match Centre (scorers,
+> Everything, free: live points and provisional bonus, a Match Centre (scorers,
 > cards, saves, defensive contributions and the bonus race for every match,
 > with your players flagged), price-change predictions with the method
 > explained, set-piece takers, a suspension watch (who's one yellow from a
@@ -144,11 +144,9 @@ posts from the EO tracker, "the model's GW1 forecasts" thread.
 > Debrief after every gameweek — what worked, what your captain call cost,
 > what the model would do next.
 >
-> No ads anywhere, including the free tier. Works as a web app on any phone
-> — add it to your home screen and it does push alerts (price changes,
-> deadline, your players scoring). There's a Pro tier for the deepest tools
-> (AI scout, live rank percentile, season simulator) — cancel is one tap,
-> no tricks.
+> No ads anywhere. Works as a web app on any phone — add it to your home
+> screen. Every tool is free, including the deepest ones (live rank
+> percentile, season simulator): no account to create, nothing to buy.
 >
 > It's a solo project — I'd genuinely value feedback, feature requests and
 > bug reports. Link in the comments per sub rules.
@@ -174,8 +172,8 @@ posts from the EO tracker, "the model's GW1 forecasts" thread.
 5. Everything runs on a backtested team-strength model — and it's graded in
    public, match by match, inside the app. When it's wrong, you'll see that
    too. We show our workings.
-6. Free tier is genuinely useful, no ads anywhere. Pro unlocks the deepest
-   tools — cancel in one tap. Built solo; feedback very welcome.
+6. Every tool is free, no ads anywhere, no account and nothing to buy. Built
+   solo; feedback very welcome.
    (Not affiliated with the Premier League or the official FPL game.)
 
 ### Profile bio (X / anywhere)
@@ -225,8 +223,8 @@ themselves in public.
 >
 > Hi mods — I'm a long-time lurker and FPL manager, and over the summer I
 > built a free, ad-free web app for FPL managers (live points, match
-> centre, price predictions, per-gameweek debriefs). No ads on the free
-> tier; there's an optional paid tier for the deepest tools.
+> centre, price predictions, per-gameweek debriefs). No ads, no account,
+> and every tool is free.
 >
 > Before posting anything I wanted to ask how you'd prefer this shared —
 > a standalone post, the weekly thread, or not at all. Happy to follow
@@ -248,12 +246,12 @@ Keep answers short, honest, and never defensive.
   the method and accuracy are shown in-app)."
 - **"Is giving my team ID safe?"** → "Team IDs are public in FPL — anyone
   can see any team. The app never asks for your FPL login or password."
-- **"What do you do with my data?"** → "Sign-in is optional. First-party
-  analytics only, no ad trackers, nothing sold. AI questions are metered
-  per-account and not used for anything else."
-- **"Why is there a paid tier?"** → "Servers and the AI cost money and I
-  won't run ads. Free tier stays genuinely useful; Pro is the deep tools,
-  and cancelling is one tap in the app."
+- **"What do you do with my data?"** → "There are no accounts and nothing
+  you enter is stored on a server — your Manager ID, watchlist and plans
+  stay on your own device. First-party visit count only, no ad trackers,
+  nothing sold."
+- **"Is it really free?"** → "Yes — every tool, all season. No account, no
+  card details, no ads. It's a hobby project, not a business."
 - **"Will there be an iOS app?"** → "It installs from the browser today
   (share → add to home screen) with push alerts. A native App Store build
   is on the roadmap."
@@ -268,8 +266,7 @@ Keep answers short, honest, and never defensive.
 ## 8. Measuring it (already wired)
 
 First-party analytics are live at `/api/track`. Watch weekly: new visitors →
-installs (home-screen), team-linked %, push opt-ins, share-card taps, Pro
-checkouts. The share card and Debrief are the viral loops — if share taps
-are low, make the buttons louder before spending more effort on channels.
-Ask every early Pro subscriber one question: "what convinced you?" — reuse
-the answers as copy.
+installs (home-screen), team-linked %, push opt-ins, share-card taps. The
+share card and Debrief are the viral loops — if share taps are low, make the
+buttons louder before spending more effort on channels. Ask an early user who
+shares a card one question: "what convinced you?" — reuse the answers as copy.
