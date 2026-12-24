@@ -3795,9 +3795,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
    The capability layer earns its place even so, because it is what a
    panel checks instead of assuming. `hasCap('transferCost')` reads as a
    question about the game rather than a constant, and a game without
-   price changes would remove the Price Predictor rather than show it
-   locked — a Pro panel is withheld from you, a missing mechanic simply
-   does not exist. Adding a second game means adding a pack and a proxy;
+   price changes would remove the Price Predictor rather than keep a
+   panel it cannot fill: a missing mechanic simply does not exist. Adding a second game means adding a pack and a proxy;
    no panel needs to know it happened.
    ═══════════════════════════════════════════════════════════ */
 
@@ -5658,9 +5657,9 @@ const NAV = [
    scripts/strip-studio.mjs removes everything between the studio markers.
    `npm run studio` builds a private copy with it in and sets GE_OWNER. */
 function ownerOnly(o){return !!o&&o.tier==='owner';}
-/* Two independent gates, and the distinction matters. Owner/Pro gating is
-   about *who you are* — a Pro panel still exists for a free user, shown
-   locked as an upsell. A capability gate is about *what the game has*: in a
+/* Two independent gates, and the distinction matters. Owner gating is
+   about *who you are*: an owner-only panel (the Social Studio) is absent
+   unless GE_OWNER is set. A capability gate is about *what the game has*: in a
    game where prices never move the Price Predictor is not withheld from you,
    it is meaningless. So a panel whose capability is absent is removed
    entirely rather than shown behind a lock. */
@@ -5737,9 +5736,9 @@ function migrateDisplayMode(){
 }
 function simpleNav(){return displayMode()==='simple';}
 /* Visible in the NAV — a narrower question than canSeePanel's "does this
-   exist for you". Pro panels drop out of simple mode entirely: a lock is a
-   good advertisement to someone who has found their feet, and a wall to
-   someone who has not. */
+   exist for you". The advanced (tier:'paid') panels drop out of simple
+   mode's nav, which shows only the beginner set; they stay reachable by
+   deep link and the command palette. */
 function navVisible(p){
   if(!canSeePanel(p))return false;
   if(!simpleNav())return true;
@@ -6447,9 +6446,8 @@ function activeDest(panelId){
 
 /* ── THE MORE INDEX ──────────────────────────────────────
    A grouped, self-describing map of everything beyond the four main
-   tabs. Pro panels appear with a quiet lock (opening one shows the
-   preview-not-paywall screen); panels the active game has no capability
-   for are absent entirely. */
+   tabs. Every panel the active game supports is listed; panels the game
+   has no capability for are absent entirely. */
 const MORE_GROUPS=[
   {label:'Plan',items:[
     ['transfers','Plan moves over the next five gameweeks'],
@@ -6534,8 +6532,8 @@ function navItemHtml(d){
    Under the desktop breakpoint the rail is a drawer behind the hamburger,
    and a drawer that lists six areas leaves every other panel two taps
    away and unnamed. So the drawer also carries a grouped index of every
-   panel the reader can open: each area as a heading, its panels beneath,
-   Pro ones marked. Built from NAV, so a new panel is in it by definition.
+   panel the reader can open: each area as a heading, its panels beneath.
+   Built from NAV, so a new panel is in it by definition.
    CSS hides it on the desktop rail, where hover-expansion and the area
    tabs do the same job. */
 /* WHAT IS NEW, and why the badge takes itself down.
@@ -7057,8 +7055,7 @@ const RAIL_PANELS=new Set(['myweek','dashboard','captain']);
    you are reading, and nothing else.
 
    Panels the active game has no capability for are gone rather than shown
-   dead; paid ones are shown locked, because you cannot want what you cannot
-   see. A one-panel area gets no strip at all — a single tab is furniture. */
+   dead. A one-panel area gets no strip at all: a single tab is furniture. */
 function areaTabsHtml(panelId){
   const panel=PANELS[panelId];if(!panel)return '';
   const area=NAV.filter(a=>a.id===panel.areaId)[0];
@@ -19504,8 +19501,8 @@ async function hydrateAlerts(host){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PRO PANELS — Live + Intelligence + Set Piece / Rotation
-   Fully functional now; gated behind the paywall in Phase M4.
+   ADVANCED PANELS — Live + Intelligence + Set Piece / Rotation
+   Fully functional and free for everyone.
    ═══════════════════════════════════════════════════════════ */
 
 /* Shared live helpers. */
@@ -30989,7 +30986,7 @@ const WIRED={
   fixtures:hydrateFixturesHub,
   price:hydratePrice,
   news:hydrateNews,
-  /* Pro tier — fully functional, gated behind the paywall in Phase M4. */
+  /* Advanced panels — fully functional and free for everyone. */
   liverank:hydrateLive,
   whatif:hydrateWhatif,
   eo:OW_HUB.hydrate,
