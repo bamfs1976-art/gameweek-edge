@@ -26,7 +26,7 @@ const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log('  �
 
 const names = ['TP_CHIPS', 'TP_HORIZON', 'TP_FT_MAX', 'TP_HIT', 'TP_HALF_GWS', 'tpHalf', 'tpChipLabel',
   'tpChipAvailable', 'bestXI', 'tpBestXI', 'tpEvaluate', 'sellingPrice', 'purchasePrices', 'sellSummary',
-  'saleSquad', 'normCdf', 'MOVE_SD_PER_GW', 'moveConfidence', 'freeTransfers', 'TP_FREE_DRAFTS'];
+  'saleSquad', 'normCdf', 'MOVE_SD_PER_GW', 'moveConfidence', 'freeTransfers'];
 const line = (n) => { const i = html.indexOf('const ' + n + '='); if (i < 0) throw new Error('const not found: ' + n); return html.slice(i, html.indexOf('\n', i)); };
 const src = (n) => (n === 'TP_CHIPS' ? extractArrayConst(html, n) : /^[A-Z_]+$/.test(n) ? line(n) : extractFn(html, n));
 const P = new Function(names.map(src).join('\n') + '\nreturn {' + names.join(',') + '};')();
@@ -193,9 +193,6 @@ console.log('\n• planner: solver confidence');
   ok(P.moveConfidence(2, 1) > P.moveConfidence(2, 6), 'the same edge is surer over a shorter horizon');
   ok(P.moveConfidence(-50, 3) === 1 && P.moveConfidence(500, 3) === 99, 'clamped to 1-99');
 }
-
-console.log('\n• planner: free tier keeps two plans');
-ok(P.TP_FREE_DRAFTS >= 2, 'free readers keep at least two plans on the device');
 
 console.log('\n' + passes + ' passed, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);

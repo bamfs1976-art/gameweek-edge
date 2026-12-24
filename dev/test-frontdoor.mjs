@@ -7,10 +7,9 @@
  * browser against a static server that mimics the one netlify.toml rule that
  * matters (/welcome -> landing.html, status 200).
  *
- * Two cases are the ones worth having. "Blocked storage fails open" guards a
+ * "Blocked storage fails open" is the case worth calling out: it guards a
  * redirect loop with no escape — private mode cannot record the visit, so a
- * gate that failed closed would bounce forever. "Stripe return never hits the
- * pitch" guards answering a completed payment with a marketing page.
+ * gate that failed closed would bounce forever.
  *
  * Skips (exit 0) when Playwright's browser is not installed, so a checkout
  * without browsers still passes npm test. Set CHROMIUM_PATH to point at a
@@ -63,9 +62,9 @@ const check = (name, got, want) => {
   console.log(`${ok ? '✓' : '✗'} ${name}\n    got ${got}${ok ? '' : `   want ${want}`}`);
 };
 
-/* Assert on which document loaded, not on the URL: the app strips ?panel= and
-   ?upgrade= from the bar once it has acted on them, so a URL check would mark
-   correct behaviour as a failure. */
+/* Assert on which document loaded, not on the URL: the app strips ?panel= from
+   the bar once it has acted on it, so a URL check would mark correct behaviour
+   as a failure. */
 const where = async (page) => {
   const isApp = await page.evaluate(() => !!document.getElementById('pages'));
   const isLanding = await page.evaluate(() => !!document.querySelector('#features, #pricing'));
@@ -106,10 +105,6 @@ check('returning from /welcome into the app does not bounce back', await run(asy
   await go(page, '/welcome');
   await go(page, '/');
   return where(page);
-}), 'app @ /');
-
-check('Stripe return never hits the pitch', await run(async (page) => {
-  await go(page, '/?upgrade=success', 'https://checkout.stripe.com/'); return where(page);
 }), 'app @ /');
 
 /* Path routing normalises the ?panel= link to the panel's real URL. */

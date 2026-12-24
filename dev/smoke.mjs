@@ -136,8 +136,7 @@ for (const p of PANELS) {
    there would only ever show up on one lens — the default one is not
    representative of the other nine. */
 let lensChecks = 0;
-for (const tier of ['pro', 'free']) {
-  await page.evaluate((t) => setTier(t), tier);
+for (const tier of ['all']) {
   for (const lens of await page.evaluate(() => PL_LENSES.map((l) => l.id))) {
     current = `players:${lens}:${tier}`; lensChecks++;
     await page.evaluate((l) => { plSetLens(l); renderPage('allplayers'); }, lens);
@@ -149,7 +148,6 @@ for (const tier of ['pro', 'free']) {
     if (locked) { overflow++; console.error(`  ! ${tier} ${lens} lens showed a lock, and every feature is free`); }
   }
 }
-await page.evaluate(() => setTier('pro'));
 
 /* The value scatter is a third render mode, not a lens, so the loop above
    never reaches it — it renders every lens in the TABLE view. A chart that
@@ -200,8 +198,7 @@ if (await page.evaluate(() => PL_STATE.lens) !== 'all') {
 /* Every view of the Live hub, in both tiers — three of the five are paid, so
    the gate lives inside the panel and only one view is on screen at a time. */
 let lvChecks = 0;
-for (const tier of ['pro', 'free']) {
-  await page.evaluate((t) => setTier(t), tier);
+for (const tier of ['all']) {
   for (const view of await page.evaluate(() => LV_VIEWS.map((v) => v.id))) {
     current = `live:${view}:${tier}`; lvChecks++;
     await page.evaluate((v) => { lvSetView(v); renderPage('liverank'); }, view);
@@ -219,7 +216,6 @@ for (const tier of ['pro', 'free']) {
     }
   }
 }
-await page.evaluate(() => setTier('pro'));
 
 /* Every view of the Matchday hub — three readings of one fixture list. */
 let mcChecks = 0;
