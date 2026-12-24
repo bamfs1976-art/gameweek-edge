@@ -99,12 +99,10 @@ try{
     catch(_){ return false; }
 
     /* Arriving with an intent already: a bookmarked #panel, a push
-       notification's ?panel=, an explicit ?app=1 — and, above all, the
-       ?upgrade=success return from Stripe checkout, which must never be
-       answered with a marketing page. utm_* tags are not intent and are
-       deliberately not listed. */
+       notification's ?panel=, an explicit ?app=1. utm_* tags are not intent
+       and are deliberately not listed. */
     if(location.hash.length > 1) return false;
-    if(/[?&](panel|upgrade|app)=/.test(location.search)) return false;
+    if(/[?&](panel|app)=/.test(location.search)) return false;
 
     /* Any trace of a previous visit. ge-onboarded is the retired first-run
        flag — anyone still carrying one is emphatically not new. */
@@ -120,8 +118,8 @@ try{
     return;
   }
   /* Got through, so this device has now seen the app. Marking it here (rather
-     than only on landing) means the deep links and the Stripe return above
-     also count as a visit — none of them should route to the pitch later. */
+     than only on landing) means the deep links above also count as a visit,
+     none of them routing to the pitch later. */
   try{ ls.setItem('ge-visited','1'); }catch(_){}
 })();
 </script>
@@ -413,7 +411,6 @@ body[data-density="beginner"] .beginner-only{display:block}
 .prc-price{font-size:1.6rem;font-weight:800;color:var(--text);margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .prc-price span{font-size:.8rem;font-weight:600;color:var(--text-3)}
 .prc-buy{display:flex;flex-wrap:wrap;gap:8px}
-.prc-hero .pro-prices{max-width:520px;margin-top:18px}
 .prc-adds{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--border);display:grid;gap:5px;font-size:.8rem;color:var(--text-2);line-height:1.4}
 .prc-adds b{color:var(--text)}
 @media (max-width:560px){.prc-plans{grid-template-columns:1fr}}
@@ -1107,13 +1104,6 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .lensbtn.lk{color:var(--lock)}
 .lensbtn.lk.on{background:var(--lock);border-color:var(--lock);color:var(--lock-on)}
 .lensbtn svg{vertical-align:-1px}
-/* A locked column: visible, legible, and plainly not yours yet. The heading
-   keeps full text contrast — dimming it would read as "disabled" rather than
-   "paid", and the whole point is that you can see what you are missing. */
-.ptable th.lk{color:var(--lock);cursor:pointer}
-.ptable th.lk:hover{color:var(--lock);text-decoration:underline}
-.ptable td.lk{text-align:center;background:var(--surface-3)}
-.pl-lk{display:inline-flex;color:var(--lock);cursor:pointer}
 /* Sample count beside a venue rate — present but subordinate: the rate is
    the number, the count is how much to trust it. */
 .pl-vn{color:var(--text-3);font-size:.82em}
@@ -1122,7 +1112,6 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .pl-leg{display:inline-flex;align-items:center;gap:5px}
 .pl-leg i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .dl-sub2{display:block;font-size:11px;color:var(--text-3)}
-.pl-lk:hover{opacity:.75}
 .pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
 .plc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
   background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);
@@ -1622,52 +1611,9 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
   .page-head-tools .btn{min-width:44px;min-height:44px;justify-content:center}
 }
 
-/* Locked banner */
-/* ── PRO PAYWALL ───────────────────────────────────────── */
-.pro-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--r-pill);
-  background:var(--green-soft);color:var(--green-bright);font-size:.66rem;font-weight:800;
-  letter-spacing:.06em;text-transform:uppercase}
-.pro-chip svg{width:12px;height:12px}
-.pro-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
-  box-shadow:var(--shadow);padding:26px 22px;text-align:center}
-.pro-hero h2{font-family:var(--font-display);font-size:1.5rem;margin:14px 0 6px;letter-spacing:-.02em}
-.pro-lead{font-size:.9rem;color:var(--text-2);max-width:440px;margin:0 auto 20px;line-height:1.5}
-.pro-benefits{display:flex;flex-direction:column;gap:12px;text-align:left;max-width:420px;margin:0 auto 22px}
-.pro-benefit{display:flex;gap:12px;align-items:flex-start}
-.pro-benefit svg{width:22px;height:22px;color:var(--green-bright);flex-shrink:0;margin-top:1px}
-.pro-benefit b{font-size:.88rem;color:var(--text)}
-.pro-benefit p{font-size:.8rem;color:var(--text-2);margin-top:1px;line-height:1.45}
-.pro-foot{font-size:.74rem;color:var(--text-3);margin-top:12px}
-.pro-active{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;
-  color:var(--text-3);margin-bottom:16px}
-.pro-active .badge svg{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
-/* Upgrade modal extras */
-.pro-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px;align-items:stretch}
-.pro-price{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--text);
-  background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--r-md);padding:16px 12px 12px;cursor:pointer;text-align:center;transition:border-color .14s,background .14s}
-.pro-price:hover{border-color:var(--green-bright)}
-.pro-price-main{border:2px solid var(--green);background:var(--green-soft);padding:15px 11px 11px}
-.pro-price-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;
-  background:var(--green);color:var(--on-brand,#fff);font-size:var(--fs-min);font-weight:800;letter-spacing:.06em;
-  text-transform:uppercase;padding:2px 9px;border-radius:var(--r-pill)}
-.pro-price-v{font-family:var(--font-display);font-size:1.4rem;font-weight:800}
-.pro-price-l{font-size:.7rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
-.pro-price-n{font-size:.72rem;color:var(--text-2);line-height:1.4;margin:6px 0 10px;flex:1}
-.pro-price-go{display:block;width:100%;padding:11px 6px;line-height:1.25;border-radius:var(--r-md);font-size:.84rem;font-weight:800;
-  border:1px solid var(--border-3);background:var(--surface);color:var(--text)}
-.pro-price-main .pro-price-go{border-color:transparent;background:var(--accent-cta);color:var(--accent-cta-ink)}
-.pro-price:hover .pro-price-go{filter:brightness(1.08)}
-.pro-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;
-  background:none;border:0;border-radius:var(--r-md);color:var(--text-3);cursor:pointer}
-.pro-x:hover{color:var(--text);background:var(--surface-2)}
-.pro-cmp-row span:first-child{text-align:left}
-.pro-cmp-row b{color:var(--text)}
 .modal-hint a,.prc-proof a{color:var(--green-bright);text-decoration:underline}
-.pro-proof{margin-top:0}
-@media(max-width:380px){.pro-prices{grid-template-columns:1fr}.pro-price-main{order:-1}}
 .acct-link{display:block;width:100%;text-align:center;margin-top:14px;
   font-size:.78rem;font-weight:600;color:var(--green-bright)}
-/* When Pro, hide the lock badges in the nav */
 
 /* ── GRID HELPERS ──────────────────────────────────────── */
 .grid{display:grid;gap:14px}
@@ -2380,13 +2326,8 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .more-it-t{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px}
 .more-it-s{font-size:11.5px;color:var(--text-3);line-height:1.4}
 .more-it-go{color:var(--text-4);font-size:15px}
-.lock-chip{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-min);font-weight:800;
-  letter-spacing:.05em;text-transform:uppercase;color:var(--lock);
-  background:var(--amber-soft);border-radius:var(--r-pill);padding:1px 7px}
-/* Same geometry as the lock chip so the pair line up when a panel is both
-   new and Pro. Green, because amber is spoken for by the lock and this is
-   good news rather than a gate. --green on --green-soft over the surface
-   is the pairing already used for the hint summaries. */
+/* The "New" badge on a recently shipped panel. Green on green-soft over the
+   surface, the pairing already used for the hint summaries. */
 .new-chip{display:inline-flex;align-items:center;font-size:var(--fs-min);font-weight:800;
   letter-spacing:.05em;text-transform:uppercase;color:var(--green);
   background:var(--green-soft);border-radius:var(--r-pill);padding:1px 7px;margin-left:6px}
@@ -3146,15 +3087,6 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .inj-chip{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;
   border:1px solid var(--amber);color:var(--amber);background:rgba(245,165,36,.09);flex-shrink:0;margin-left:8px}
 .inj-chip.out{border-color:var(--red);color:var(--red);background:rgba(255,77,79,.09)}
-/* Free vs Pro — compact comparison inside the upgrade modal */
-.pro-cmp{border:1px solid var(--border-2);border-radius:var(--r-md);overflow:hidden;margin:2px 0 14px}
-.pro-cmp-row{display:grid;grid-template-columns:1fr 40px 44px;align-items:center;gap:8px;padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border)}
-.pro-cmp-row:last-child{border-bottom:0}
-.pro-cmp-head{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);background:var(--surface-2)}
-.pro-cmp-row span:nth-child(2),.pro-cmp-row span:nth-child(3){text-align:center;font-weight:800}
-.pro-cmp-row .x{color:var(--text-4)}
-.pro-cmp-row .y{color:var(--green)}
-
 /* ── The Wire: newswire rows, not cards ── */
 .blog-list{gap:0;border:1px solid var(--border-2);border-radius:var(--r-md);
   background:var(--surface);overflow:hidden}
@@ -3174,17 +3106,6 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .post-full{padding:0 12px 12px}
 .post.is-open{background:var(--surface-2)}
 
-/* ── Pro blur-lock: real UI behind a single lock strip ── */
-.pro-lockwrap{position:relative}
-.pro-blur{filter:blur(5px) saturate(.75);pointer-events:none;user-select:none;min-height:300px;overflow:hidden}
-.pro-lockstrip{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:6;
-  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
-  padding:20px 16px;border-top:1px solid var(--border-3);border-bottom:1px solid var(--border-3);
-  background:color-mix(in srgb,var(--bg) 92%,transparent)}
-.pls-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;
-  letter-spacing:.08em;text-transform:uppercase;font-weight:800;
-  color:var(--lock);background:var(--amber-soft);border-radius:var(--r-pill);padding:3px 10px}
-.pls-txt{font-size:13px;color:var(--text-2)}
 
 /* ── /design primitives page ── */
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -3235,8 +3156,8 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .soc-plan-c .soc-gw,.cbl-club b,.cbl-m,.cns-tag,.vb-t,.vb-hd,.vb-pos,
 .dcb-hd,.cp-dgw,.sig-row,.cmdk-in,.cmdk-row .ck-sub,.cmdk-foot,
 .kbd-sheet h3,.qd-label,.qd-meta,.qd-k,.qd-foot,
-.qd-sub-label,.trust-strip,.dash-meta,.inj-chip,.pro-cmp-head,
-.post-meta,.pls-tag,.ds-sw>span,.conf-chip,.modal-in{font-family:var(--font-body)}
+.qd-sub-label,.trust-strip,.dash-meta,.inj-chip,
+.post-meta,.ds-sw>span,.conf-chip,.modal-in{font-family:var(--font-body)}
 /* The strips and rows above still carry numbers inline — keep them tabular. */
 .sig-row,.rr-stat,.qd-meta,.qd-foot,.proof-stat,.trust-strip,
 .dash-meta,.mxi-pct,.cs-x{font-variant-numeric:tabular-nums}
@@ -3245,9 +3166,9 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .qd-meta{letter-spacing:.02em}
 .mxi-group,.qd-sub-label{letter-spacing:.09em;font-weight:800}
 /* Display type — headings take the brand grotesque. */
-.page-head h1,.modal-card h3,.pro-hero h2,.kbd-sheet h3,
+.page-head h1,.modal-card h3,.kbd-sheet h3,
 .brand-name,.tb-name{font-family:var(--font-display)}
-.stat-v,.kpi-value,.pro-price-v,.qd-count{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat-v,.kpi-value,.qd-count{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
 /* ── ConfidenceMeter — Low / Medium / High as a 3-step dot scale.
    The same component everywhere confidence appears; never a bare word. */
@@ -3874,9 +3795,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
    The capability layer earns its place even so, because it is what a
    panel checks instead of assuming. `hasCap('transferCost')` reads as a
    question about the game rather than a constant, and a game without
-   price changes would remove the Price Predictor rather than show it
-   locked — a Pro panel is withheld from you, a missing mechanic simply
-   does not exist. Adding a second game means adding a pack and a proxy;
+   price changes would remove the Price Predictor rather than keep a
+   panel it cannot fill: a missing mechanic simply does not exist. Adding a second game means adding a pack and a proxy;
    no panel needs to know it happened.
    ═══════════════════════════════════════════════════════════ */
 
@@ -5419,20 +5339,13 @@ function linkBox(){
 
 /* ═══════════════════════════════════════════════════════════
    EVERYTHING IS FREE (decided 22 December 2026, for this season)
-   There is no paid tier, no price and no checkout. isPro() answers yes for
-   everyone, so every gate in the app stands open. The `tier:'paid'` flags
-   stay on the panels because simple mode uses them to keep its shortlist
-   short, and so a later season can see where the line used to be. The
-   checkout, portal and webhook functions were deleted, not hidden: git
-   history has them.
+   There is no paid tier, no price and no checkout: every feature stands
+   open. The `tier:'paid'` flags stay on the panels because simple mode uses
+   them to keep its shortlist short, and so a later season can see where the
+   line used to be. The checkout, portal and webhook functions were deleted,
+   not hidden: git history has them.
    ═══════════════════════════════════════════════════════════ */
-function isPro(){return true;}
-function getTier(){try{return localStorage.getItem('ge-tier')==='pro'?'pro':'free';}catch(_){return 'free';}}
-function setTier(t){const v=t==='pro'?'pro':'free';try{localStorage.setItem('ge-tier',v);}catch(_){}reflectTier();}
-function reflectTier(){document.documentElement.classList.toggle('is-pro',isPro());if(MEM._idx)ovrApply(MEM._idx);}
-/* Nothing is locked, so nothing should call this. It stays as a safe landing
-   for any gate still written around isPro(). */
-function openUpgrade(){openAccount();}
+function reflectTier(){if(MEM._idx)ovrApply(MEM._idx);}
 
 /* ═══════════════════════════════════════════════════════════
    NO ACCOUNTS (removed 22 December 2026)
@@ -5478,11 +5391,10 @@ function ovrMerge(local,cloud){
   }
   return out;
 }
-/* Attach the live notes to the players the model reads. Pro only: a lapsed
-   subscription stops applying them but never deletes them. */
+/* Attach the live notes to the players the model reads. */
 function ovrApply(idx){
   if(!idx||!idx.els)return;
-  const items=isPro()?ovrLoadStore(idx.season).items:{};
+  const items=ovrLoadStore(idx.season).items;
   for(const k of Object.keys(idx.els)){
     const el=idx.els[k],o=items[k];
     if(o&&o.kind!=='clear'&&overrideLive(o))el._ovr=o;else if(el._ovr)delete el._ovr;
@@ -5491,7 +5403,6 @@ function ovrApply(idx){
 /* Set or clear a note, then redraw whatever is showing it. The date input
    is optional: an empty one means "until I clear it". */
 async function ovrSet(id,kind){
-  if(!isPro()){openUpgrade();return;}
   if(OVR_KINDS.indexOf(kind)<0)return;
   const inp=document.getElementById('ovr-until');
   const until=kind==='clear'?null:((inp&&inp.value)||null);
@@ -5554,7 +5465,7 @@ function startChanceInner(b,id,sync){
 }
 function startChanceCard(b,id,sync){
   const inner=startChanceInner(b,id,sync);
-  const body=isPro()?inner:proLockWrap(inner,null,'Pro shows how likely he is to start, why, and lets you record your own team news.');
+  const body=inner;
   return '<div class="card pd-sec"><div class="card-title">Start chance</div>'+body+'</div>';
 }
 function pdStartRefresh(id,sync){
@@ -5626,9 +5537,9 @@ function focusModal(id){
   const m=document.getElementById(id);if(!m)return;
   setTimeout(()=>{const f=m.querySelector('input:not([disabled]),button:not([data-mid-close]):not([data-acct-close])');if(f)f.focus();},60);
 }
-/* ── NAVIGATION MODEL — 7 areas: six free, one paid ("The Edge") ──
-   Every Pro tool lives under a single, obviously-paid "The Edge" area so
-   free users see one clear upgrade, not Pro locks scattered everywhere. */
+/* ── NAVIGATION MODEL — 7 areas ──
+   The deepest tools are grouped under "The Edge". Everything is free; the
+   `tier` flags remain only so simple mode can keep its shortlist short. */
 const NAV = [
   {
     id:'home', label:'Home', icon:'home',
@@ -5746,9 +5657,9 @@ const NAV = [
    scripts/strip-studio.mjs removes everything between the studio markers.
    `npm run studio` builds a private copy with it in and sets GE_OWNER. */
 function ownerOnly(o){return !!o&&o.tier==='owner';}
-/* Two independent gates, and the distinction matters. Owner/Pro gating is
-   about *who you are* — a Pro panel still exists for a free user, shown
-   locked as an upsell. A capability gate is about *what the game has*: in a
+/* Two independent gates, and the distinction matters. Owner gating is
+   about *who you are*: an owner-only panel (the Social Studio) is absent
+   unless GE_OWNER is set. A capability gate is about *what the game has*: in a
    game where prices never move the Price Predictor is not withheld from you,
    it is meaningless. So a panel whose capability is absent is removed
    entirely rather than shown behind a lock. */
@@ -5825,9 +5736,9 @@ function migrateDisplayMode(){
 }
 function simpleNav(){return displayMode()==='simple';}
 /* Visible in the NAV — a narrower question than canSeePanel's "does this
-   exist for you". Pro panels drop out of simple mode entirely: a lock is a
-   good advertisement to someone who has found their feet, and a wall to
-   someone who has not. */
+   exist for you". The advanced (tier:'paid') panels drop out of simple
+   mode's nav, which shows only the beginner set; they stay reachable by
+   deep link and the command palette. */
 function navVisible(p){
   if(!canSeePanel(p))return false;
   if(!simpleNav())return true;
@@ -6130,31 +6041,6 @@ function peSkeleton(){
   return '<div class="card"><div class="card-title">Your team</div><div class="dl">'+rows+'</div></div>';
 }
 
-/* The plan table, built from the same tier flags the app gates on: the nav
-   panels, the Live views and the Players lenses. Written out by hand it
-   would drift the first time a panel moved tier; read from the registry it
-   cannot say anything the app does not do. Owner tools and panels the game
-   has no mechanic for are left out. */
-function pricingRows(nav,lvViews,lenses,caps){
-  const met=p=>!p.needs||p.needs.every(n=>caps(n));
-  const groups=(nav||[]).filter(a=>a.tier!=='owner').map(a=>{
-    const rows=[];
-    (a.panels||[]).filter(p=>p.tier!=='owner'&&met(p)).forEach(p=>{
-      if(p.id==='liverank'&&lvViews&&lvViews.length)
-        lvViews.forEach(v=>rows.push({name:'Live: '+v.label,paid:v.tier==='paid'}));
-      else rows.push({name:p.label,paid:p.tier==='paid'});
-      if(p.id==='allplayers'&&lenses&&lenses.length){
-        const paid=lenses.filter(l=>l.tier==='paid').map(l=>l.label);
-        const nFree=lenses.filter(l=>l.tier!=='paid').length;
-        rows.push({name:'Players table lenses: '+nFree+' free view'+(nFree===1?'':'s'),paid:false});
-        if(paid.length)rows.push({name:'Players table lenses: '+paid.join(', '),paid:true});
-      }
-    });
-    return {label:a.label,rows};
-  }).filter(g=>g.rows.length);
-  const all=[].concat(...groups.map(g=>g.rows));
-  return {groups,free:all.filter(r=>!r.paid).length,paid:all.filter(r=>r.paid).length};
-}
 async function hydrateGlossary(host){
   const rows=Object.keys(GLOSSARY).map(k=>'<div class="dl-row" style="display:block;padding:11px 0">'+
     '<div class="dl-nm mono" style="text-transform:none;color:var(--green-bright)">'+esc(k)+'</div>'+
@@ -6560,9 +6446,8 @@ function activeDest(panelId){
 
 /* ── THE MORE INDEX ──────────────────────────────────────
    A grouped, self-describing map of everything beyond the four main
-   tabs. Pro panels appear with a quiet lock (opening one shows the
-   preview-not-paywall screen); panels the active game has no capability
-   for are absent entirely. */
+   tabs. Every panel the active game supports is listed; panels the game
+   has no capability for are absent entirely. */
 const MORE_GROUPS=[
   {label:'Plan',items:[
     ['transfers','Plan moves over the next five gameweeks'],
@@ -6616,8 +6501,7 @@ async function hydrateMore(host){
       const p=PANELS[resolvePanel(id)];
       if(!p||!canSeePanel(p))return '';
       const label=id==='diffs'?'Differentials':p.label;
-      const lk=p.tier==='paid'&&!isPro();
-      return moreRow(label,why,'openPanel(\''+id+'\')',p.icon,lk);
+      return moreRow(label,why,'openPanel(\''+id+'\')',p.icon);
     }).filter(Boolean).join('');
     return rows?'<h2 class="more-group-h">'+esc(g.label)+'</h2><div class="more-grid">'+rows+'</div>':'';
   }).join('');
@@ -6632,11 +6516,10 @@ async function hydrateMore(host){
   /* studio:end */
   host.innerHTML=groups+studio;
 }
-function moreRow(label,why,on,icon,locked){
+function moreRow(label,why,on,icon){
   return '<button type="button" class="more-it" onclick="'+on+'">'+
     '<span class="more-it-ic">'+svg(ICON[icon]||ICON.grid)+'</span>'+
     '<span class="more-it-tx"><span class="more-it-t">'+esc(label)+
-    (locked?' <span class="lock-chip" aria-label="Pro feature">'+svg(ICON.lock,'width="10" height="10"')+' Pro</span>':'')+
     '</span><span class="more-it-s">'+esc(why)+'</span></span>'+
     '<span class="more-it-go" aria-hidden="true">›</span></button>';
 }
@@ -6649,8 +6532,8 @@ function navItemHtml(d){
    Under the desktop breakpoint the rail is a drawer behind the hamburger,
    and a drawer that lists six areas leaves every other panel two taps
    away and unnamed. So the drawer also carries a grouped index of every
-   panel the reader can open: each area as a heading, its panels beneath,
-   Pro ones marked. Built from NAV, so a new panel is in it by definition.
+   panel the reader can open: each area as a heading, its panels beneath.
+   Built from NAV, so a new panel is in it by definition.
    CSS hides it on the desktop rail, where hover-expansion and the area
    tabs do the same job. */
 /* WHAT IS NEW, and why the badge takes itself down.
@@ -6682,11 +6565,9 @@ function newChipHtml(id,now){
 }
 function navGroupsHtml(){
   const row=(p,label)=>{
-    const lk=p.tier==='paid'&&!isPro();
     return '<button type="button" class="sb-sub" data-panel="'+p.id+'">'+
       svg(ICON[p.icon]||ICON.grid,'width="14" height="14"')+'<span>'+esc(label||p.label)+'</span>'+
       newChipHtml(p.id)+
-      (lk?'<span class="lock-chip" aria-label="Pro feature">'+svg(ICON.lock,'width="9" height="9"')+' Pro</span>':'')+
       '</button>';
   };
   const groups=NAV.filter(canSeeArea).map(a=>{
@@ -7165,53 +7046,6 @@ const WIDE_PANELS=new Set(['draft']);
    280px from tables that need the width more, so those pages run full
    width and the rail stays where it earns its place. */
 const RAIL_PANELS=new Set(['myweek','dashboard','captain']);
-/* The Pro lock treatment, shared by a locked PANEL and a locked VIEW inside
-   a hub. Merging the Live boards made the second case necessary: three of
-   the five views are paid and two are free, so the gate had to move inside
-   the panel — the same journey the players table's column gate made. */
-/* THE BLUR IS NOT A LOCK. The preview renders the real tool, so the real
-   names and numbers sat in the page as text: select-all, reader mode or
-   the inspector read every paid figure straight through a CSS filter.
-   Anything rendered inside a .pro-blur host is therefore rewritten to
-   shape-only text (letters to e, digits to 8) as it arrives. The preview
-   keeps its layout and rhythm; the values are gone. Idempotent, so the
-   re-renders hydrators do are scrubbed again without looping. */
-function proScrubText(t){return t.replace(/[0-9]/g,'8').replace(/[A-ZÀ-Þ]/g,'E').replace(/[a-zß-ÿ]/g,'e');}
-function proScrub(host){
-  const w=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);
-  let n;while((n=w.nextNode())){
-    const v=n.nodeValue;if(!v||!/[0-9A-Za-zÀ-ÿ]/.test(v))continue;
-    const par=n.parentNode,pe=par&&par.nodeName;if(pe==='STYLE'||pe==='SCRIPT')continue;
-    /* Section headings name the tool, not its answer. They stay readable. */
-    if(par&&par.closest&&par.closest('.card-title'))continue;
-    const o=proScrubText(v);if(o!==v)n.nodeValue=o;
-  }
-  host.querySelectorAll('[alt],[title],[aria-label],[data-tip],[placeholder]').forEach(el=>{
-    ['alt','title','aria-label','data-tip','placeholder'].forEach(a=>{
-      const v=el.getAttribute(a);if(v){const o=proScrubText(v);if(o!==v)el.setAttribute(a,o);}
-    });
-  });
-}
-(function(){
-  if(typeof MutationObserver==='undefined'||typeof document==='undefined')return;
-  const live=document.getElementsByClassName('pro-blur');
-  let queued=false;
-  const run=()=>{queued=false;for(let i=0;i<live.length;i++){try{proScrub(live[i]);}catch(_){}}};
-  const start=()=>new MutationObserver(()=>{
-    if(!live.length||queued)return;
-    queued=true;run();
-  }).observe(document.body,{childList:true,subtree:true});
-  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
-})();
-function proLockWrap(inner,id,why){
-  /* ProGate — preview, not paywall: the real tool renders blurred behind
-     one quiet strip, so you can see the shape of the answer you'd get. */
-  return '<div class="pro-lockwrap">'+
-    '<div'+(id?' id="'+id+'"':'')+' class="ge-host pro-blur" inert aria-hidden="true">'+inner+'</div>'+
-    '<div class="pro-lockstrip"><span class="pls-tag">'+svg(ICON.lock,'width="11" height="11"')+' Pro</span>'+
-      '<span class="pls-txt">'+(why||'This is the live tool, running now. Pro unlocks the specifics.')+'</span>'+
-      '<button class="btn btn-primary btn-sm" onclick="openUpgrade()">Unlock Pro</button></div></div>';
-}
 
 /* ── AREA TABS ─────────────────────────────────────────────
    The sidebar used to be the only way sideways: open an area, read a list of
@@ -7221,8 +7055,7 @@ function proLockWrap(inner,id,why){
    you are reading, and nothing else.
 
    Panels the active game has no capability for are gone rather than shown
-   dead; paid ones are shown locked, because you cannot want what you cannot
-   see. A one-panel area gets no strip at all — a single tab is furniture. */
+   dead. A one-panel area gets no strip at all: a single tab is furniture. */
 function areaTabsHtml(panelId){
   const panel=PANELS[panelId];if(!panel)return '';
   const area=NAV.filter(a=>a.id===panel.areaId)[0];
@@ -7242,10 +7075,10 @@ function areaTabsHtml(panelId){
   if(!sibs.some(p=>p.id===tabId))return '';
   return '<nav class="area-tabs" id="area-tabs" aria-label="'+esc(area.label)+' views">'+
     sibs.map(p=>{
-      const on=p.id===tabId,lk=p.tier==='paid'&&!isPro();
-      return '<button class="area-tab'+(on?' on':'')+(lk?' lk':'')+'" data-panel="'+p.id+'"'+
+      const on=p.id===tabId;
+      return '<button class="area-tab'+(on?' on':'')+'" data-panel="'+p.id+'"'+
         (on?' aria-current="page"':'')+' onclick="openPanel(\''+p.id+'\')">'+
-        (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(p.label)+newChipHtml(p.id)+'</button>';
+        esc(p.label)+newChipHtml(p.id)+'</button>';
     }).join('')+'</nav>';
 }
 /* ── Per-route metadata ─────────────────────────────────
@@ -7337,23 +7170,12 @@ function renderPage(panelId){
   seoSync(panelId);
 
   const pages=document.getElementById('pages');
-  const isPaid=(panel.tier==='paid');
-  const locked=isPaid&&!isPro();
 
   let body='';
-
-  /* Pro panels, free user: render the REAL tool, blurred and inert,
-     behind a single lock strip — you can see exactly what you'd get,
-     you just can't use it. Nothing is locked this season. */
-  if(locked){
-    body+=proLockWrap(WIRED[panelId]?skel(5):standardLayout(panel,content),'ge-data');
-    if(panelId==='scout')body+='<div id="ask-taster" style="margin-top:16px">'+askCardHtml()+'</div>';
+  if(WIRED[panelId]){
+    body+='<div id="ge-data" class="ge-host">'+skel(5)+'</div>';
   } else {
-    if(WIRED[panelId]){
-      body+='<div id="ge-data" class="ge-host">'+skel(5)+'</div>';
-    } else {
-      body+=standardLayout(panel,content);
-    }
+    body+=standardLayout(panel,content);
   }
 
   pages.innerHTML=
@@ -7375,11 +7197,7 @@ function renderPage(panelId){
       body+
     '</main>';
 
-  if(locked&&panelId==='scout'){
-    const th=document.getElementById('ask-taster');
-    if(th){try{wireAsk(th);}catch(_){}}
-  }
-  if(WIRED[panelId]&&!locked){
+  if(WIRED[panelId]){
     const host=document.getElementById('ge-data');
     Promise.resolve().then(()=>WIRED[panelId](host))
       .catch(async err=>{
@@ -7413,12 +7231,6 @@ function renderPage(panelId){
         }
       }).then(restoreScroll,restoreScroll);
     armLiveRefresh(panelId);
-  } else if(WIRED[panelId]&&locked){
-    /* Hydrate the blurred preview too — real UI, no interaction, no
-       live polling. Failures just leave the skeleton under the blur. */
-    const host=document.getElementById('ge-data');
-    Promise.resolve().then(()=>WIRED[panelId](host)).catch(()=>{}).then(restoreScroll);
-    armLiveRefresh(null);
   } else { armLiveRefresh(null);restoreScroll(); }
 }
 
@@ -9542,7 +9354,7 @@ async function hydrateGwhistory(host){
       srLineSvg(curvePts.map(c=>({x:c.gw,y:c.value})),{label:'Team value by gameweek',color:'var(--blue)',fmt:v=>'£'+v.toFixed(1)+'m'})+
       '<div class="dl-sub" style="margin-top:6px">Squad value at each deadline'+(curvePts.length?', £'+curvePts[curvePts.length-1].bank.toFixed(1)+'m in the bank now':'')+'.</div></div>'+
     '</div>';
-  const proWrap=(id,inner,why)=>{const sec=reportSection(id);return sec&&sec.tier==='paid'&&!isPro()?proLockWrap(inner,null,why):inner;};
+  const proWrap=(id,inner,why)=>inner;
   const oddsSec=reportSection('rankodds');
   host.innerHTML=tiles+shape+curves+chart+rankChart+
     (oddsSec&&capsMet(oddsSec.needs)?'<div class="card mb-20" id="rank-odds"><div class="card-title">'+esc(oddsSec.label)+'</div>'+skel(3)+'</div>':'')+
@@ -9716,7 +9528,7 @@ async function hydrateRankOdds(b,hist){
         (firstOfficial===weeks[0]?'':(firstOfficial?'Earlier lines':'The lines')+' are rebuilt from a 495-manager sample'+(RKO_BT&&RKO_BT.matched?' that matched the official lines exactly at GW'+RKO_BT.matched:'')+'.')+'</p>';
     const sec=reportSection('rankoddsweekly');
     weekly='<div style="margin-top:14px"><div class="card-title" style="font-size:var(--fs-sm,13px)">'+esc(sec?sec.label:'Week by week')+'</div>'+
-      (sec&&sec.tier==='paid'&&!isPro()?proLockWrap(table,null,'Pro shows how your odds moved, week by week.'):table)+'</div>';
+      table+'</div>';
   }
   host.innerHTML=title+
     '<p class="dl-sub" style="margin:0 0 6px">Your chance of finishing the season inside each overall rank line, from your first '+lastGw+' gameweeks, with '+left+' to play.</p>'+
@@ -10198,7 +10010,7 @@ function squadStartCard(b,picks,nf){
       '<span class="dl-sub" style="width:84px;text-align:right">60+: '+pct(r.m.p60)+'</span></div>').join('')+'</div>'+
     '<div class="dl-sub" style="margin-top:8px">Chance each player starts the next game, from the learned minutes model. Tap a player to see why, or to record your own team news.</div>';
   return '<div class="card mb-20">'+cardHead('Start chance','<span class="badge badge-grey">Next game</span>')+
-    (isPro()?inner:proLockWrap(inner,null,'Pro shows how likely each of your players is to start, and lets you record your own team news.'))+'</div>';
+    inner+'</div>';
 }
 
 /* ── Shareable gameweek card ─────────────────────────────
@@ -13228,11 +13040,10 @@ function repNav(step){
    `seasonHistory` is a different gate again and stays a hard one: it is a
    capability of the GAME, not of the subscription, so a game that publishes
    no history simply has no such section. */
-/* DECLARATIVE, so the guarantee above is checkable. An inline `!isPro()`
-   buried in a render function is a promise no test can read: dev/test-social
-   counts where the Pro gates ARE, and a merge that quietly dropped one would
-   look identical to a panel having been retired. The Live hub learned this
-   the same way, which is why LV_VIEWS carries its tiers as data.
+/* DECLARATIVE. The `tier` on each section is data, not a check buried in a
+   render function: dev/test-social reads these flags, and simple mode uses
+   them to keep its shortlist short. The Live hub carries its tiers the same
+   way, in LV_VIEWS.
    KEEP ON ONE LINE — the test reads it with a balanced-bracket scan. */
 const REPORT_SECTIONS=[{id:'debrief',label:'This gameweek',tier:'free'},{id:'season',label:'Your season',tier:'free',needs:['seasonHistory']},{id:'chips',label:'Chip effectiveness',tier:'paid'},{id:'decisions',label:'Decision timeline',tier:'paid'},{id:'narrative',label:'Season narrative',tier:'paid'},{id:'clubbias',label:'Club loyalty',tier:'free'},{id:'rankodds',label:'Rank odds',tier:'free',needs:['seasonHistory']},{id:'rankoddsweekly',label:'Rank odds, week by week',tier:'paid',needs:['seasonHistory']}];
 function reportSection(id){return REPORT_SECTIONS.filter(x=>x.id===id)[0]||null;}
@@ -13244,14 +13055,9 @@ function reportShell(host,debriefHtml){
     '<button class="btn btn-ghost btn-sm" onclick="clubBiasRun()">Check my club loyalty</button></div>';
   debriefHtml=debriefHtml+bias;
   if(!sec||!capsMet(sec.needs)){host.innerHTML=debriefHtml;return;}
-  const locked=sec.tier==='paid'&&!isPro();
   host.innerHTML=debriefHtml+
-    '<div class="card-title" style="margin:24px 0 10px">'+esc(sec.label)+
-      (locked?' <span class="badge badge-amber">Pro</span>':'')+'</div>'+
-    (locked
-      ? proLockWrap(skel(5),'mr-season')
-      : '<div id="mr-season">'+skel(5)+'</div>');
-  if(locked)return;
+    '<div class="card-title" style="margin:24px 0 10px">'+esc(sec.label)+'</div>'+
+    '<div id="mr-season">'+skel(5)+'</div>';
   const seasonHost=document.getElementById('mr-season');
   if(seasonHost)hydrateGwhistory(seasonHost).catch(()=>{
     seasonHost.innerHTML=stateBox('calendar','Season review unavailable',
@@ -14865,20 +14671,6 @@ function plWriteUrl(){
 }
 function fnum(v){const x=parseFloat(v);return isNaN(x)?'–':x.toFixed(2);}
 
-/* ── The column gate ────────────────────────────────────────
-   Pro used to be gated a whole panel at a time, which only works while Pro
-   data lives in its own panel. Once the paid boards fold into this table the
-   unit of value is the COLUMN, so the gate has to move with it — otherwise
-   every Pro number becomes free the moment the merge lands.
-
-   Lock, don't hide, in the same spirit as proPreview: a free reader sees the
-   column exists, sees its heading, and sees a lock where the number would be.
-   Hiding it would make the upsell invisible; printing it would give it away.
-
-   Two doors have to be shut, not one. The cell is the obvious one. The sort
-   is the leak: order a locked column and the ranking itself hands over the
-   data, one row at a time, without ever rendering a value. */
-function plColLocked(c){return !!(c&&c.tier==='paid')&&!isPro();}
 /* Suspension proximity against the cutoff in force THIS gameweek, with the
    season-open guard the Injury Monitor carried: disciplinary totals reset
    each summer, but FPL can still be serving last season's yellow cards
@@ -14889,8 +14681,6 @@ function plSusp(e){
   if(!(S&&S.ctx&&S.ctx.seasonStarted))return {yellows:0,limit:suspCutoff(gw).limit,left:suspCutoff(gw).limit,level:''};
   return suspRisk(e.yellow_cards,gw);
 }
-/* A cell that says "there is a number here, and it isn't yours yet". */
-function plLockCell(){return '<span class="pl-lk" title="Pro: unlock to see this column">'+svg(ICON.lock,'width="11" height="11"')+'</span>';}
 
 function plCols(b,xpMap,ctx){
   ctx=ctx||{};
@@ -15080,9 +14870,6 @@ const PL_LENSES=[
    desc:'Minutes security for the players enough managers own to be hurt by. Starts share, minutes share and availability. Lowest first.'}
 ];
 function plLens(id){return PL_LENSES.filter(l=>l.id===(id||'all'))[0]||PL_LENSES[0];}
-/* A paid lens is locked in exactly the way a paid column is, and for the
-   same reason: its whole point is the Pro column it sorts on. */
-function plLensLocked(l){return !!(l&&l.tier==='paid')&&!isPro();}
 /* The columns a lens shows, in table order — identity block first, then the
    lens's own picks, both drawn from the single descriptor list so a column
    can never appear in a lens without its gate coming with it. */
@@ -15099,7 +14886,7 @@ function plFilteredSorted(){
   const lens=plLens(PL_STATE.lens);
   /* A locked lens narrows nothing — a free reader looking at the Rotation
      lens would otherwise get the paid shortlist for free, minus one column. */
-  const nf=(!plLensLocked(lens)&&lens.filter)||null;
+  const nf=lens.filter||null;
   const list=b.elements.filter(e=>{
     if(PL_STATE.pos&&e.element_type!==PL_STATE.pos)return false;
     if(PL_STATE.team&&e.team!==PL_STATE.team)return false;
@@ -15112,7 +14899,7 @@ function plFilteredSorted(){
      the data. An unknown key falls back the same way, so a hand-typed sort
      cannot reach a column either. */
   let col=cols.filter(c=>c.k===PL_STATE.k)[0];
-  if(!col||plColLocked(col))col=cols.filter(c=>c.k==='total_points')[0]||cols[0];
+  if(!col)col=cols.filter(c=>c.k==='total_points')[0]||cols[0];
   list.sort((a,c)=>{const va=col.v(a),vc=col.v(c);
     const base=col.num?(va-vc):String(va).localeCompare(String(vc));
     return base*PL_STATE.dir;});
@@ -15170,7 +14957,7 @@ function exportPlayersCSV(){
   const list=plFilteredSorted();
   if(!list.length){toast('No players to export');return;}
   track('players_export',{rows:list.length});
-  const csv=playersCsv(S.b,S.xpMap,list,{...(S.ctx||{}),pro:isPro()});
+  const csv=playersCsv(S.b,S.xpMap,list,{...(S.ctx||{}),pro:true});
   try{
     const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
     const gw=S.b.cur?S.b.cur.id:'';
@@ -15285,24 +15072,18 @@ function renderPlayerTable(){
        name and three figures or a name and one. They stay sortable by link. */
     const cols=plLensCols(plCols(b,xpMap,S.ctx),plLens(PL_STATE.lens)).filter(c=>c.k!=='team'&&c.k!=='pos');
     const head='<thead><tr>'+cols.map(c=>{
-      const lk=plColLocked(c);
-      const active=!lk&&c.k===PL_STATE.k,arrow=active?(PL_STATE.dir===-1?' ▼':' ▲'):'';
+      const active=c.k===PL_STATE.k,arrow=active?(PL_STATE.dir===-1?' ▼':' ▲'):'';
       /* Column-header glossary: the same plain-English definition the
          inline jargon terms carry, as a hover/focus tooltip. */
       const def=GLOSSARY[c.l]||GLOSSARY[String(c.l).replace(/\s.*$/,'')]||'';
-      /* A locked heading carries no data-k, so the sort handler cannot see
-         it at all — the lock is in the markup, not only in the handler. */
-      return '<th '+(lk?'data-lk="1" title="Pro: unlock this column"':'data-k="'+c.k+'"'+
-          (def?' title="'+esc(def)+'"':''))+
-        ' class="'+(c.num?'num':'')+(active?' active':'')+(lk?' lk':'')+'"'+
-        (lk?'':' aria-sort="'+(active?(PL_STATE.dir===1?'ascending':'descending'):'none')+'"')+
+      return '<th data-k="'+c.k+'"'+(def?' title="'+esc(def)+'"':'')+
+        ' class="'+(c.num?'num':'')+(active?' active':'')+'"'+
+        ' aria-sort="'+(active?(PL_STATE.dir===1?'ascending':'descending'):'none')+'"'+
         (def?' aria-label="'+esc(c.l)+': '+esc(def)+'"':'')+'>'+
-        (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(c.l)+arrow+'</th>';
+        esc(c.l)+arrow+'</th>';
     }).join('')+'</tr></thead>';
     const body='<tbody>'+shown.map(e=>'<tr data-id="'+e.id+'">'+cols.map(c=>
-      plColLocked(c)
-        ? '<td class="'+(c.num?'num ':'')+'lk">'+plLockCell()+'</td>'
-        : '<td class="'+(c.num?'num':'')+(c.k===PL_STATE.k&&c.k!=='web_name'?' sorted':'')+'">'+(c.k==='web_name'?pcell(b,e):c.d?c.d(e):String(c.v(e)))+'</td>').join('')+'</tr>').join('')+'</tbody>';
+      '<td class="'+(c.num?'num':'')+(c.k===PL_STATE.k&&c.k!=='web_name'?' sorted':'')+'">'+(c.k==='web_name'?pcell(b,e):c.d?c.d(e):String(c.v(e)))+'</td>').join('')+'</tr>').join('')+'</tbody>';
     view.innerHTML='<div class="pl-scroll"><table class="ptable" data-tbl="model" data-export="1">'+head+body+'</table></div>';
   }
   const cnt=document.getElementById('pl-count');
@@ -15313,20 +15094,15 @@ function renderPlayerTable(){
   if(note){
     const lens=plLens(PL_STATE.lens);
     note.innerHTML=esc(lens.desc)+
-      (plLensLocked(lens)
-        ? ' <a href="#" onclick="openUpgrade();return false"><b>Part of Pro: unlock this lens</b></a>.'
-        : '')+
       (PL_STATE.lens==='all'?' Tap a heading to sort, a row for the full profile.':'');
   }
 }
-/* The lens bar. A locked lens is shown, not hidden — the same argument as a
-   locked column: you cannot want what you cannot see. Selecting one still
-   works, and lands on a table where the point of the lens is behind a lock. */
+/* The lens bar. */
 function plLensBar(){
   return tkbMenu('pl-lens-m',plLens(PL_STATE.lens).label,'<div id="pl-lensbar">'+PL_LENSES.map(l=>{
-    const on=l.id===PL_STATE.lens,lk=plLensLocked(l);
-    return '<button type="button" class="tkb-o'+(on?' on':'')+(lk?' lk':'')+'" data-lens="'+l.id+'">'+
-      (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(l.label)+'</button>';
+    const on=l.id===PL_STATE.lens;
+    return '<button type="button" class="tkb-o'+(on?' on':'')+'" data-lens="'+l.id+'">'+
+      esc(l.label)+'</button>';
   }).join('')+'</div>',{key:'View',aria:'Lens: '+plLens(PL_STATE.lens).label});
 }
 /* Moving to a lens takes its sort with it, but only when the reader can
@@ -15349,8 +15125,7 @@ function plLensDefault(l){
   const cols=window._pl?plCols(window._pl.b,window._pl.xpMap,window._pl.ctx):[];
   if(!cols.length)return null;
   const target=cols.filter(c=>c.k===l.sort)[0];
-  if(target&&!plColLocked(target))return {k:l.sort,dir:l.dir===1?1:-1};
-  if(plColLocked(target))return {k:'total_points',dir:-1};
+  if(target)return {k:l.sort,dir:l.dir===1?1:-1};
   return {k:PL_STATE.k,dir:PL_STATE.dir};
 }
 function plApplyLensSort(l){
@@ -15440,14 +15215,10 @@ async function hydrateAllPlayers(host){
   plSyncFilters();
   host.querySelector('#pl-view').addEventListener('click',ev=>{
     const th=ev.target.closest('th');
-    /* A locked heading has no data-k, so it can never reach the sort; the
-       tap is spent on the upsell instead of failing silently. */
-    if(th&&th.dataset.lk){openUpgrade();return;}
     if(th&&th.dataset.k){const k=th.dataset.k;
       if(PL_STATE.k===k)PL_STATE.dir*=-1;
       else{PL_STATE.k=k;PL_STATE.dir=PL_TEXTCOLS.indexOf(k)>=0?1:-1;}
       plWriteUrl();renderPlayerTable();return;}
-    if(ev.target.closest('.pl-lk')){openUpgrade();return;}
     const hit=ev.target.closest('[data-id]');
     if(hit)openPlayer(+hit.dataset.id);
   });
@@ -17059,23 +16830,19 @@ function summarySections(b,sum,id){
     out+=consistencyCard(hist);
   }
   if(past.length){
-    /* Free readers keep the last four seasons. Pro readers get every
-       season the game records, with price and points per 90, and the
+    /* Every season the game records, with price and points per 90, and the
        ten-season career behind it. Official API data throughout. */
-    const pro=isPro();
     const el=(b.els&&b.els[id])||(b.elements||[]).find(x=>x.id===id);
-    const rows=pro?past.slice().reverse():past.slice(-4).reverse();
+    const rows=past.slice().reverse();
     const p90=s=>s.minutes>0?((s.total_points||0)/(s.minutes/90)).toFixed(1):'–';
     const price=s=>(s.start_cost!=null&&s.end_cost!=null)?money(s.start_cost)+' → '+money(s.end_cost):'–';
-    out+='<div class="card pd-sec"><div class="card-title">Previous seasons'+(pro?'':' <span class="badge badge-grey">last 4</span>')+'</div>'+
-      '<div class="dl"><div class="dl-row head"><span class="dl-grow">Season</span><span class="dl-col">Pts</span>'+(pro?'<span class="dl-col">Pts/90</span>':'')+'<span class="dl-col">G/A</span><span class="dl-col">Mins</span>'+(pro?'<span class="dl-col">Price</span>':'')+'</div>'+
+    out+='<div class="card pd-sec"><div class="card-title">Previous seasons</div>'+
+      '<div class="dl"><div class="dl-row head"><span class="dl-grow">Season</span><span class="dl-col">Pts</span><span class="dl-col">Pts/90</span><span class="dl-col">G/A</span><span class="dl-col">Mins</span><span class="dl-col">Price</span></div>'+
       rows.map(s=>'<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(s.season_name)+'</span></span>'+
-        '<span class="dl-col mono">'+(s.total_points||0)+'</span>'+(pro?'<span class="dl-col mono">'+p90(s)+'</span>':'')+'<span class="dl-col mono">'+(s.goals_scored||0)+'/'+(s.assists||0)+'</span>'+
-        '<span class="dl-col mono">'+fmtNum(s.minutes)+'</span>'+(pro?'<span class="dl-col mono" style="min-width:110px">'+price(s)+'</span>':'')+'</div>').join('')+'</div>'+
-      (pro
-        ?'<div class="dl-sub" style="margin-top:8px">Every season the game records, from the official API.'+
-          (el&&el.code!=null?' <a href="#archive" onclick="shOpenCareer('+el.code+');return false">Ten-season career</a>, with clubs, prices and returns season by season.':'')+'</div>'
-        :'<div class="dl-sub" style="margin-top:8px">Pro readers see every season with price and points per 90, and the ten-season career behind it.</div>')+
+        '<span class="dl-col mono">'+(s.total_points||0)+'</span><span class="dl-col mono">'+p90(s)+'</span><span class="dl-col mono">'+(s.goals_scored||0)+'/'+(s.assists||0)+'</span>'+
+        '<span class="dl-col mono">'+fmtNum(s.minutes)+'</span><span class="dl-col mono" style="min-width:110px">'+price(s)+'</span></div>').join('')+'</div>'+
+      '<div class="dl-sub" style="margin-top:8px">Every season the game records, from the official API.'+
+        (el&&el.code!=null?' <a href="#archive" onclick="shOpenCareer('+el.code+');return false">Ten-season career</a>, with clubs, prices and returns season by season.':'')+'</div>'+
       '</div>';
   }
   return out;
@@ -17931,10 +17698,9 @@ function solverExactCard(){
       '<button class="btn btn-ghost btn-sm" onclick="runExactPlan(8)">Exact plan: 8 gameweeks</button></div>'+
     '<div id="solverx-out" role="status" style="margin-top:10px"></div>';
   return '<div class="card mb-20"><div class="card-title">'+svg(ICON.target,'width="15" height="15"')+' Exact plan</div>'+
-    (isPro()?inner:proLockWrap(inner,null,'Pro solves your transfer plan exactly, captain included, up to eight gameweeks ahead.'))+'</div>';
+    inner+'</div>';
 }
 async function runExactPlan(h){
-  if(!isPro()){openUpgrade();return;}
   const S=window._solver,box=document.getElementById('solverx-out');if(!S||!S.fixtures||!box)return;
   const ft=parseInt((document.getElementById('solver-ft')||{}).value||'1',10);
   const gws=S.b.events.filter(e=>!e.finished).slice(0,h).map(e=>e.id);
@@ -18165,8 +17931,6 @@ const TP_HORIZON=6;
 const TP_FT_MAX=5;
 const TP_HIT=4;
 const TP_KEY='ge-plan-v1';
-/* How many drafts a locked tier would keep. Unused while all is free. */
-const TP_FREE_DRAFTS=2;
 let TP_VIEW='solver',TP_DRAFT=null;
 function tpSetView(v){TP_VIEW=TP_VIEWS.some(x=>x.id===v)?v:'solver';track('planner_view',{view:TP_VIEW});hubViewChanged('transfers');}
 function tpGo(v){if(v===TP_VIEW)return;historyPoint();tpSetView(v);renderPage('transfers');}
@@ -18412,9 +18176,7 @@ async function renderPlanView(host,b,fixtures,bar,stale){
   let st=tpLoadStore();
   if(stale())return;
   if(!st.drafts.length){st.drafts=[tpNewDraft('My plan',{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}})];st.active=st.drafts[0].id;tpSaveStore(st);}
-  /* Free readers see their first TP_FREE_DRAFTS drafts. Anything beyond is
-     kept in storage, never deleted, and comes back with Pro. */
-  const vis=()=>isPro()?st.drafts:st.drafts.slice(0,TP_FREE_DRAFTS);
+  const vis=()=>st.drafts;
   let active=vis().find(d=>d.id===(TP_DRAFT||st.active))||vis()[0];
   TP_DRAFT=active.id;st.active=active.id;
   const writeUrl=()=>setUrlState({draft:vis().length>1?active.id:null});
@@ -18430,17 +18192,14 @@ async function renderPlanView(host,b,fixtures,bar,stale){
     const planned=Object.keys(plan.gws||{}).map(k=>({gw:+k,chip:(plan.gws[k]||{}).chip})).filter(x=>x.chip);
     const V=vis();
     const draftOpts=V.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===active.id?' selected':'')+'>'+esc(d.name)+'</option>').join('');
-    const canNew=isPro()||V.length<TP_FREE_DRAFTS;
     /* The tools sit on their own wrapping row: five controls do not fit
        beside a title at 320px. */
     const head='<div class="card mb-20">'+cardHead('Six-week plan','')+
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px">'+
         (V.length>1?'<select class="modal-in" id="tp-draft" aria-label="Saved plan" style="max-width:100%;width:auto">'+draftOpts+'</select>':'')+
-        (canNew?'<button class="btn btn-ghost btn-sm" id="tp-new">New plan</button>'
-          :'<button class="btn btn-ghost btn-sm" onclick="openUpgrade()" title="Free keeps '+TP_FREE_DRAFTS+' plans on this device. Pro keeps as many as you like.">New plan <span class="pls-tag">'+svg(ICON.lock,'width="10" height="10"')+' Pro</span></button>')+
+        '<button class="btn btn-ghost btn-sm" id="tp-new">New plan</button>'+
         '<button class="btn btn-ghost btn-sm" id="tp-rename">Rename</button>'+(V.length>1?'<button class="btn btn-ghost btn-sm" id="tp-del">Delete</button>':'')+
         '<button class="btn btn-ghost btn-sm" id="tp-reset">Reset</button></div>'+
-      (!isPro()?'<p class="dl-sub" style="margin:0 0 6px">Free keeps '+TP_FREE_DRAFTS+' plans on this device, no account needed. Pro keeps as many as you like.</p>':'')+
       '<p class="dl-sub" style="margin:0 0 6px"><b>'+esc(active.name)+'</b> starts from '+source+': '+gbp(plan.squad.reduce((s,id)=>s+sell(id),0))+' of players at selling price, '+gbp(plan.bank)+' in the bank, '+plan.ft+' free transfer'+(plan.ft===1?'':'s')+(ftNote&&plan.ft===ftStart?' ('+ftNote+')':'')+'.</p>'+
       '<p class="dl-sub" style="margin:0 0 6px">'+(ss?
         'Selling prices: '+(ss.estimate?ss.exact+' of '+ss.n+' worked out from your FPL transfer history, <b>'+ss.estimate+' estimated</b> at today’s price because the history does not show what you paid':'all '+ss.n+' worked out from your FPL transfer history')+
@@ -18544,15 +18303,15 @@ async function renderPlanView(host,b,fixtures,bar,stale){
     const rm=e.target.closest('[data-rm]');
     if(rm){const [gw,k]=rm.dataset.rm.split(':').map(Number);const g=active.plan.gws[gw];if(g&&g.transfers){g.transfers.splice(k,1);await save();paint();}return;}
     if(e.target.closest('#tp-reset')){if(!confirm('Reset this plan to the starting squad and no moves?'))return;active.plan={squad:start.squad,bank:start.bank,ft:ftStart,gws:{}};await save();paint();return;}
-    if(e.target.closest('#tp-new')){if(!isPro()&&vis().length>=TP_FREE_DRAFTS)return;
+    if(e.target.closest('#tp-new')){
       const name=prompt('Name the new plan','Plan '+(vis().length+1));if(name==null)return;
       const d=tpNewDraft(name.trim()||('Plan '+(vis().length+1)),{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}});
-      if(isPro())st.drafts.unshift(d);else st.drafts.splice(vis().length,0,d);active=d;TP_DRAFT=d.id;st.active=d.id;await save();historyPoint();writeUrl();paint();return;}
+      st.drafts.unshift(d);active=d;TP_DRAFT=d.id;st.active=d.id;await save();historyPoint();writeUrl();paint();return;}
     if(e.target.closest('#tp-rename')){const name=prompt('Rename this plan',active.name);if(name==null||!name.trim())return;active.name=name.trim();await save();paint();return;}
     if(e.target.closest('#tp-del')){if(vis().length<2||!confirm('Delete the plan “'+active.name+'”?'))return;const gone=active.id;st.drafts=st.drafts.filter(d=>d.id!==gone);active=vis()[0];TP_DRAFT=active.id;st.active=active.id;tpSaveStore(st);writeUrl();paint();return;}
   });
   paint();
-  track('planner_plan',{source,gws:gws.length,pro:isPro()});
+  track('planner_plan',{source,gws:gws.length});
 }
 let TP_CMP=null;
 
@@ -19742,8 +19501,8 @@ async function hydrateAlerts(host){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PRO PANELS — Live + Intelligence + Set Piece / Rotation
-   Fully functional now; gated behind the paywall in Phase M4.
+   ADVANCED PANELS — Live + Intelligence + Set Piece / Rotation
+   Fully functional and free for everyone.
    ═══════════════════════════════════════════════════════════ */
 
 /* Shared live helpers. */
@@ -20226,7 +19985,6 @@ let LV_VIEW='pitch';
    chip pointing at a view that will not render. */
 function lvViews(){return LV_VIEWS.filter(v=>capsMet(v.needs));}
 function lvView(id){const a=lvViews();return a.filter(v=>v.id===id)[0]||a[0]||LV_VIEWS[0];}
-function lvLocked(v){return !!(v&&v.tier==='paid')&&!isPro();}
 function lvSetView(id){LV_VIEW=lvView(id).id;track('live_view',{view:LV_VIEW});hubViewChanged('liverank');}
 /* quiet: the 45-second live tick re-runs the active view in place. Painting a
    skeleton first would flash the whole panel every 45 seconds, which is the
@@ -20238,13 +19996,6 @@ function lvRenderBody(opts){
   if(note)note.textContent=v.desc;
   document.querySelectorAll('#lv-views .lensbtn').forEach(btn=>
     btn.classList.toggle('on',btn.dataset.view===v.id));
-  if(lvLocked(v)){
-    /* A locked view must not run its hydrator at all — it fetches your picks
-       and the live feed to build a board you are not going to be shown. */
-    body.innerHTML=proLockWrap(skel(5));
-    markLive(false);
-    return;
-  }
   if(!(opts&&opts.quiet))body.innerHTML=skel(5);
   const token=(MEM._lvToken=(MEM._lvToken||0)+1);
   Promise.resolve().then(()=>LV_HYDRATE[v.id](body)).catch(err=>{
@@ -20259,9 +20010,8 @@ async function hydrateLive(host){
   const views=lvViews();
   host.innerHTML=
     '<div class="lensbar" id="lv-views">'+views.map(v=>{
-      const lk=lvLocked(v);
-      return '<button class="lensbtn'+(v.id===lvView(LV_VIEW).id?' on':'')+(lk?' lk':'')+'" data-view="'+v.id+'">'+
-        (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(v.label)+'</button>';
+      return '<button class="lensbtn'+(v.id===lvView(LV_VIEW).id?' on':'')+'" data-view="'+v.id+'">'+
+        esc(v.label)+'</button>';
     }).join('')+'</div>'+
     '<p class="dl-sub" id="lv-note" style="margin:0 0 12px"></p>'+
     '<div id="lv-body"></div>';
@@ -22949,7 +22699,6 @@ const AR_VIEWS=[
 ];
 let AR_VIEW='archive';
 function arView(id){return AR_VIEWS.find(v=>v.id===id)||AR_VIEWS[0];}
-function arLocked(v){return !!(v&&v.tier==='paid')&&!isPro();}
 function arSetView(id){AR_VIEW=arView(id).id;track('archive_view',{view:AR_VIEW});hubViewChanged('archive');}
 const AR_HYDRATE={archive:(h)=>hydrateArchiveBody(h),seasons:(h)=>hydrateSeasonTable(h)};
 function arRenderBody(){
@@ -22959,10 +22708,6 @@ function arRenderBody(){
   if(note)note.textContent=v.desc;
   document.querySelectorAll('#ar-views .lensbtn').forEach(btn=>
     btn.classList.toggle('on',btn.dataset.view===v.id));
-  if(arLocked(v)){
-    body.innerHTML=proLockWrap(skel(6),null,'Every season as a table, and the whole career behind each player. Pro unlocks it.');
-    return;
-  }
   body.innerHTML=skel(5);
   const token=(MEM._arToken=(MEM._arToken||0)+1);
   Promise.resolve().then(()=>AR_HYDRATE[v.id](body)).catch(err=>{
@@ -22974,9 +22719,8 @@ function arRenderBody(){
 async function hydrateArchive(host){
   host.innerHTML=
     '<div class="lensbar" id="ar-views">'+AR_VIEWS.map(v=>{
-      const lk=arLocked(v);
-      return '<button class="lensbtn'+(v.id===arView(AR_VIEW).id?' on':'')+(lk?' lk':'')+'" data-view="'+v.id+'">'+
-        (lk?svg(ICON.lock,'width="10" height="10"')+' ':'')+esc(v.label)+'</button>';
+      return '<button class="lensbtn'+(v.id===arView(AR_VIEW).id?' on':'')+'" data-view="'+v.id+'">'+
+        esc(v.label)+'</button>';
     }).join('')+'</div>'+
     '<p class="dl-sub" id="ar-note" style="margin:0 0 12px"></p>'+
     '<div id="ar-body"></div>';
@@ -25056,8 +24800,8 @@ async function hydrateScout(host){
   const team=bestXI(scoutScored(b,nf));
   /* No predictions yet is not a reason to withhold the ask box — it answers
      from the model directly and does not need this week's XI. */
-  if(!team){host.innerHTML=stateBox('spark','Predictions not ready','Expected points appear once the gameweek’s fixtures are set.')+(isPro()?askCardHtml():'');
-    if(isPro())wireAsk(host);return;}
+  if(!team){host.innerHTML=stateBox('spark','Predictions not ready','Expected points appear once the gameweek’s fixtures are set.')+askCardHtml();
+    wireAsk(host);return;}
   const capP=Math.max.apply(null,team.xi.map(s=>s.p));
   const cell=(s)=>{const isCap=s.p===capP;const el=s.el;
     return '<div class="pp'+(isCap?' is-cap':'')+'">'+(isCap?'<span class="pp-badge">C</span>':'')+
@@ -25082,8 +24826,8 @@ async function hydrateScout(host){
         '<div class="dl-sub" style="margin-top:10px">xPts = predicted points: FPL’s expected points scaled by availability and fixture.</div>'+
       '</div>'+
     '</div>'+
-    (isPro()?askCardHtml():'');
-  if(isPro())wireAsk(host);
+    askCardHtml();
+  wireAsk(host);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -26831,7 +26575,7 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
         overlap.slice(0,10).map(o=>'<div class="dl-row"><span class="dl-grow"><span class="tr-cell"><span class="dl-nm">'+esc(o.name)+'</span>'+
           '<span class="dl-sub">'+o.shared+' of '+o.of+' shared</span></span></span><span class="dl-col mono">'+Math.round(100*o.share)+'%</span></div>').join('')+'</div>'
         :'<p class="dl-sub" style="margin:0">Your linked team is not in this league, so there is no eleven to compare against.</p>')+'</div>';
-    const proCards=isPro()?diffCard+ovCard+olCard:proLockWrap(diffCard+ovCard+olCard,null,'Pro finds the differentials this league has missed, who is about to overtake you, and how template each rival is.');
+    const proCards=diffCard+ovCard+olCard;
     const extra=capCard+trCard+proCards;
     const scope=whole
       ? 'across all '+eo.managers+' managers in this league'
@@ -27120,10 +26864,10 @@ async function titleRaceCard(res,meId){
     const sp=raceSpread(res.map(r=>r.event_total),curDone);
     const members=res.map(r=>({entry:r.entry,name:r.entry_name,
       mgr:r.player_name,rank:r.rank,total:r.total}));
-    /* Pro: chips in hand (with the GW20 reload) and squad strength. Built
-       per member and allowed to fail per member: one manager whose
-       history will not load keeps the plain treatment, not a blank card. */
-    const pro=isPro();
+    /* Chips in hand (with the GW20 reload) and squad strength. Built per
+       member and allowed to fail per member: one manager whose history will
+       not load keeps the plain treatment, not a blank card. */
+    const pro=true;
     const adj={};
     let adjusted=false;
     /* Two requests per manager, and the league page waits for this card,
@@ -27236,11 +26980,9 @@ async function titleRaceCard(res,meId){
           ' gameweeks (best XI, captain counted twice) and the chips still in hand. Every manager gets a fresh set of chips from GW20, '+
           'so only chips left over from the first half, or already spent in the second, separate managers. Chip values start from a '+
           'prior and lean toward this league’s own chip weeks. Future transfers are not modelled, so treat these as odds, not a forecast.'
-        : base+(pro&&tooBig?'Squad strength and chips are added for leagues of up to '+RACE_ADJUST_MAX+' managers. ':'')+'Nobody is assumed to be a better manager than anybody else, and future transfers, chips and '+
+        : base+(tooBig?'Squad strength and chips are added for leagues of up to '+RACE_ADJUST_MAX+' managers. ':'')+'Nobody is assumed to be a better manager than anybody else, and future transfers, chips and '+
           'fixtures are not modelled, so treat these as odds on the gap, not a forecast of the season.';
-    const tease=(!pro&&!race.decided)
-      ? proLockWrap(skel(3),null,'Pro adds top-three odds, squad strength and every rival’s chips, including the GW20 reload.')
-      : '';
+    const tease='';
     return '<div class="card mb-20"><div class="card-title">'+svg(ICON.trophy,'width="15" height="15"')+' Title race</div>'+
       head+'<div class="dl">'+hdr+rows+'</div>'+
       (adjusted&&modalShared?'<p class="dl-sub" style="margin:8px 0 0">Unless shown, every manager holds: '+esc(modal.replace(/^ · /,''))+'.</p>':'')+threats+
@@ -27408,7 +27150,7 @@ async function renderLeagueStandings(host,leagueId,mid,type,opts){
      league name in its title and replaces the compact table, so the name
      is not left as a heading over an empty card. The pager rides at the
      foot of whichever card is shown. */
-  const detailHint=(!h2h)?'<div class="dl-sub" style="margin-top:6px">Detailed adds every squad, the captains across the league, this week’s transfers'+(isPro()?' and the rival tools':' and the Pro rival tools')+'.</div>':'';
+  const detailHint=(!h2h)?'<div class="dl-sub" style="margin-top:6px">Detailed adds every squad, the captains across the league, this week’s transfers and the rival tools.</div>':'';
   const missingNote=(custom&&data.missing)?'<div class="dl-sub" style="margin-top:6px">'+data.missing+' Team ID'+(data.missing===1?'':'s')+' in this group could not be loaded and '+(data.missing===1?'is':'are')+' left out.</div>':'';
   const leagueCard=detailShown?'':'<div class="card mb-20"><div class="card-title">'+esc(data.league?data.league.name:'League')+
       (h2h?' <span class="badge badge-grey">H2H</span>':custom?' <span class="badge badge-grey">Your own</span>':'')+'</div>'+
@@ -28641,22 +28383,20 @@ async function hydrateMatchForecast(host){
   host.innerHTML=skel(4);
   let m;try{m=await loadModelBundle();}catch(e){host.innerHTML=stateBox('grid','Forecasts unavailable','Match forecasts load from our PL Simulator model. This usually clears within a minute. Try again.',retryBtn());return;}
   if(!m.fixtures){host.innerHTML=stateBox('grid','Fixtures not set','Match forecasts appear once the fixtures are published.');return;}
-  const pro=isPro();
   const mdOpts=Array.from({length:38},(_,i)=>'<option value="'+(i+1)+'">Matchday '+(i+1)+'</option>').join('');
   host.innerHTML='<div class="card"><div class="card-title">'+svg(ICON.grid,'width="15" height="15"')+' Match Forecasts</div>'+
     bundleSeasonWarn(m)+
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><label class="dl-sub" for="mf-md">Matchday</label>'+
     '<select class="modal-in" id="mf-md" style="max-width:150px">'+mdOpts+'</select></div>'+
     '<div id="mf-out"></div>'+
-    (pro?'':'<p class="dl-sub" style="margin-top:10px">'+svg(ICON.lock,'width="12" height="12"')+' BTTS, over/under 2.5 and likely scores unlock with Pro.</p>')+
     '</div>';
   const c=m.constants;
   const render=()=>{const md=+host.querySelector('#mf-md').value;const fx=m.fixtures[md-1]||[];
     const rows=fx.map(([h,a])=>{const [lh,la]=lgLambdas(m.teams,c,h,a);const g=lgScoreGrid(lh,la,c.DC_RHO);const [pH,pD,pA]=lgOutcome(g);
-      let extra='';if(pro){const mk=lgMarket(g);const sc=mk.top.slice(0,3).map(x=>x[0]+'-'+x[1]).join(' · ');
-        extra='<td class="num">'+(mk.btts*100).toFixed(0)+'</td><td class="num">'+(mk.over*100).toFixed(0)+'</td><td>'+sc+'</td>';}
+      const mk=lgMarket(g);const sc=mk.top.slice(0,3).map(x=>x[0]+'-'+x[1]).join(' · ');
+      const extra='<td class="num">'+(mk.btts*100).toFixed(0)+'</td><td class="num">'+(mk.over*100).toFixed(0)+'</td><td>'+sc+'</td>';
       return '<tr><td>'+lgDot(h)+esc(h)+'</td><td>'+lgDot(a)+esc(a)+'</td><td class="num" style="'+lgBar(pH*100,100,'var(--green-soft)')+'">'+(pH*100).toFixed(0)+'</td><td class="num">'+(pD*100).toFixed(0)+'</td><td class="num" style="'+lgBar(pA*100,100,'var(--red-soft)')+'">'+(pA*100).toFixed(0)+'</td><td class="num">'+lh.toFixed(2)+'–'+la.toFixed(2)+'</td>'+extra+'</tr>';}).join('');
-    host.querySelector('#mf-out').innerHTML='<div class="pl-scroll"><table class="ptable"><thead><tr><th>Home</th><th>Away</th><th class="num">H%</th><th class="num">D%</th><th class="num">A%</th><th class="num">xG</th>'+(pro?'<th class="num">BTTS</th><th class="num">O2.5</th><th>Scores</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';};
+    host.querySelector('#mf-out').innerHTML='<div class="pl-scroll"><table class="ptable"><thead><tr><th>Home</th><th>Away</th><th class="num">H%</th><th class="num">D%</th><th class="num">A%</th><th class="num">xG</th><th class="num">BTTS</th><th class="num">O2.5</th><th>Scores</th></tr></thead><tbody>'+rows+'</tbody></table></div>';};
   host.querySelector('#mf-md').addEventListener('change',render);render();
 }
 
@@ -31246,7 +30986,7 @@ const WIRED={
   fixtures:hydrateFixturesHub,
   price:hydratePrice,
   news:hydrateNews,
-  /* Pro tier — fully functional, gated behind the paywall in Phase M4. */
+  /* Advanced panels — fully functional and free for everyone. */
   liverank:hydrateLive,
   whatif:hydrateWhatif,
   eo:OW_HUB.hydrate,

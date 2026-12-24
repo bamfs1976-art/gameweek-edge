@@ -40,6 +40,13 @@ for (const [re, what] of [[/supabase\.co/, 'the Supabase address'], [/GE_SUPABAS
   [/PushManager\)|pushManager\.subscribe/, 'a push subscription'], [/'ge-anon',\s*id|setItem\('ge-(anon|src)'/, 'an analytics identifier'],
   [/id="consent-bar"/, 'a consent bar'], [/Sign in to|free account|AI scout|Scout AI/, 'wording about accounts or the AI scout']])
   ok(!re.test(html), 'index.html has no ' + what);
+
+section('the Pro paywall scaffolding is gone');
+for (const [re, what] of [[/function isPro\(/, 'the isPro() gate'],
+  [/proLockWrap|proScrub/, 'the blur-lock wrapper'], [/openUpgrade/, 'an upgrade call'],
+  [/Unlock Pro|Part of Pro/, 'Pro upsell wording'], [/[?&]upgrade=/, 'the Stripe ?upgrade return']])
+  ok(!re.test(html), 'index.html has no ' + what);
+
 ok(!existsSync(join(ROOT, 'src/auth/index.js')) && !/auth\.js/.test(read('sw.js')), 'the sign-in bundle is neither built nor cached');
 ok(!/addEventListener\('push'/.test(read('sw.js')), 'the service worker does not listen for pushes');
 ok(!existsSync(join(ROOT, 'efl/app/assets/push.js')), 'Fantasy EFL has no push reminder');
