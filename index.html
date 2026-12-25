@@ -4117,6 +4117,16 @@ function noteData(t){
 }
 /* Full request path for an endpoint, via the active pack's proxy. */
 function apiPathFor(path){return apiBase()+GAME.apiPath+path;}
+/* IS THIS ANSWER AN OLD COPY? Every response carries the date it was made,
+   and the edge may hold one for fifteen minutes at most (five fresh, ten
+   stale). On 25 Dec 2026 a Chrome on Windows had 20 Dec's feeds saved as if
+   fetched that minute. Their next deadline was still ahead, so bootBehindNow
+   could not tell. The date can. No date is not evidence. */
+const FEED_OLD_MS=30*60e3;
+function feedCopyOld(r,now){
+  const d=Date.parse((r.headers&&r.headers.get('date'))||'');
+  return now-d>FEED_OLD_MS;
+}
 async function api(path,{timeout=14000,cache}={}){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),timeout);
@@ -4125,8 +4135,17 @@ async function api(path,{timeout=14000,cache}={}){
     /* `cache` is the fetch cache mode, passed through only when a caller asks.
        See fetchBootstrap for why bootstrap and fixtures ask for it. */
     if(cache)opt.cache=cache;
-    const r=await fetch(apiPathFor(path),opt);
+    let r=await fetch(apiPathFor(path),opt);
     if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
+    /* A caller asking for 'no-cache' wants a current copy. Handed an old one,
+       ask once more on an address no cache has seen, and keep the first
+       answer if that fails. */
+    if(cache==='no-cache'&&feedCopyOld(r,Date.now())){
+      try{
+        const again=await fetch(apiPathFor(path)+(path.includes('?')?'&':'?')+feedBust(Date.now()),{...opt,cache:'reload'});
+        if(again.ok)r=again;
+      }catch(_){/* keep the first answer */}
+    }
     const v=await r.json();
     noteData(Date.now());
     return v;
@@ -31117,6 +31136,14 @@ function tickTicker(){
   })();
   const labelEv=b.upcoming||focus;
   set('tk-gw','GW<b>'+(labelEv?labelEv.id:b.cur.id)+'</b>');
+  /* The sidebar says the same thing, so it moves at the same moment. It was
+     written once at start-up, and kept the old week through a Refresh or a
+     page left open. Written only when it changes. */
+  const side=b.upcoming||b.cur,num=document.getElementById('gw-num');
+  if(num&&side.deadline_time&&num.dataset.gw!==side.id+'|'+side.deadline_time){
+    paintGwLabel(side.id,side.deadline_time,false);
+    saveGwHint(side);
+  }
   /* Tone applies to the whole chip: amber inside 6 hours, red inside the
      last hour. The Live tab's pulsing dot follows the same phase read. */
   const chip=document.getElementById('gwchip');
@@ -31575,7 +31602,7 @@ function saveGwHint(ev){
 }
 function paintGwLabel(id,deadlineIso,fromHint,savedAt){
   const n=document.getElementById('gw-num'),d=document.getElementById('gw-deadline');
-  if(n){n.textContent=id;n.removeAttribute('data-skel');n.removeAttribute('aria-label');
+  if(n){n.textContent=id;n.dataset.gw=fromHint?'':id+'|'+deadlineIso;n.removeAttribute('data-skel');n.removeAttribute('aria-label');
     n.title=fromHint?'From the FPL feed, as this device last saw it at '+new Date(savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Checking for an update.':'From the FPL feed';}
   if(d){d.textContent=fmtDeadline(deadlineIso);d.removeAttribute('data-skel');}
 }
