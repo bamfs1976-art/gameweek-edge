@@ -1,12 +1,12 @@
 {
- "built": "2026-12-24T18:45:25.349Z",
+ "built": "2026-12-25T01:20:53.325Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-24T18:45:25.349Z",
+  "generatedAt": "2026-12-25T01:20:53.325Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -8193,12 +8193,6 @@
      "news": "Calf Injury"
     },
     {
-     "name": "T. O'Connor",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 25 Dec"
-    },
-    {
      "name": "M. Garbett",
      "position": "MID",
      "status": "injured",
@@ -8523,12 +8517,6 @@
      "position": "MID",
      "status": "injured",
      "news": "Calf Injury"
-    },
-    {
-     "name": "L. Thompson",
-     "position": "MID",
-     "status": "injured",
-     "news": "Calf Injury, expected back 25 Dec"
     },
     {
      "name": "K. Knoyle",
