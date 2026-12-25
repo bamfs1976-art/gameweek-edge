@@ -143,7 +143,7 @@ try{
 /* ═══════════════════════════════════════════════════════════
    GAMEWEEK EDGE — Phase 1 / Step 1: Structural Shell
    Brand, 7-area navigation, 38 panels as navigable pages.
-   Placeholder content. No live API, accounts or paywall yet.
+   Placeholder content.
    ═══════════════════════════════════════════════════════════ */
 
 /* ── DESIGN TOKENS ─────────────────────────────────────── */
@@ -5353,7 +5353,7 @@ function reflectTier(){if(MEM._idx)ovrApply(MEM._idx);}
    Manager ID, watchlist, rivals, plans and settings live on the device.
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Your team news (Pro) ──────────────────────────────────
+/* ── Your team news ────────────────────────────────────────
    A manager who has read the press conference knows things the FPL flags
    do not say yet. Two notes, both measured rather than guessed:
      out      he will not play, until a date or until cleared;
@@ -5416,10 +5416,10 @@ async function ovrSet(id,kind){
   renderPage(currentPanel);
 }
 
-/* ── Start chance (Pro) ─────────────────────────────────────
+/* ── Start chance ───────────────────────────────────────────
    The learned minutes model's three numbers for one player, and the facts
    behind them in words. The numbers already drive every projection for
-   everyone; Pro is the view of them and the note that overrides them. */
+   everyone; this is the view of them and the note that overrides them. */
 let PD_START=null;   /* {id, n}: the open player card's next fixture context */
 function startReasons(e,gp,m,n){
   const out=[];
@@ -9354,7 +9354,6 @@ async function hydrateGwhistory(host){
       srLineSvg(curvePts.map(c=>({x:c.gw,y:c.value})),{label:'Team value by gameweek',color:'var(--blue)',fmt:v=>'£'+v.toFixed(1)+'m'})+
       '<div class="dl-sub" style="margin-top:6px">Squad value at each deadline'+(curvePts.length?', £'+curvePts[curvePts.length-1].bank.toFixed(1)+'m in the bank now':'')+'.</div></div>'+
     '</div>';
-  const proWrap=(id,inner,why)=>inner;
   const oddsSec=reportSection('rankodds');
   host.innerHTML=tiles+shape+curves+chart+rankChart+
     (oddsSec&&capsMet(oddsSec.needs)?'<div class="card mb-20" id="rank-odds"><div class="card-title">'+esc(oddsSec.label)+'</div>'+skel(3)+'</div>':'')+
@@ -9368,12 +9367,12 @@ async function hydrateGwhistory(host){
       '<p class="dl-sub" style="margin-bottom:10px">Did the transfers pay off? For each move we total the points the incoming player has scored since, versus the one sold, assuming both were held.</p>'+
       '<div id="tr-report" style="margin-top:4px">'+skel(3)+'</div></div>'+
     chipsSec+
-    proWrap('chips','<div class="card mb-20"><div class="card-title">Chip effectiveness</div>'+
+    '<div class="card mb-20"><div class="card-title">Chip effectiveness</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">What each chip actually added, against that gameweek’s average score. FPL does not publish the field’s average chip return, so the gameweek average is the benchmark.</p>'+
-      '<div id="chip-report">'+skel(2)+'</div></div>','Pro reads what each chip really added.')+
-    proWrap('decisions','<div class="card mb-20"><div class="card-title">Decision timeline</div>'+
+      '<div id="chip-report">'+skel(2)+'</div></div>'+
+    '<div class="card mb-20"><div class="card-title">Decision timeline</div>'+
       '<p class="dl-sub" style="margin-bottom:10px">The three decisions that cost the most: an armband, a transfer or a bench call, ranked by the points they left behind.</p>'+
-      '<div id="dec-report">'+skel(3)+'</div></div>','Pro names the three calls that cost the most.');
+      '<div id="dec-report">'+skel(3)+'</div></div>';
   /* The deeper analyses fan out per-gameweek requests, so they run after the
      main report is on screen. Transfers first: the decision timeline reads
      both. */
@@ -9387,7 +9386,7 @@ async function hydrateGwhistory(host){
    The chance of finishing the season inside the top 1k, 10k, 100k and 1M,
    from finished gameweeks only. The maths is lib/rank-odds.js, loaded on
    first use: the same file dev/backtest-rank-odds.mjs graded, results in
-   data/rank-odds-backtest.json. Free: this week's odds. Pro: how they moved
+   data/rank-odds-backtest.json. This week's odds, and how they moved
    week by week (REPORT_SECTIONS 'rankoddsweekly').
 
    THREE THINGS IT REFUSES TO DO.
@@ -9511,7 +9510,7 @@ async function hydrateRankOdds(b,hist){
   }).join('');
   const left=seasonLen-lastGw;
   const stamp=when?(src==='official'?'official overall standings, read '+timeAgo(when):'lines rebuilt from our sample'):'lines rebuilt from our sample';
-  /* Pro: the same forecast for every past week the lines are known. */
+  /* The same forecast for every past week the lines are known. */
   const weeks=Object.keys(past).map(Number).filter(g=>g>=RKO_FIRST_GW&&g<=lastGw).sort((a,b2)=>a-b2);
   let weekly='';
   if(weeks.length>1){
@@ -9758,14 +9757,14 @@ async function genSeasonDepth(b,hist,cur){
     '</div>'+
     srLineSvg(ow.rows.map(r=>({x:r.gw,y:r.mean})),{label:'Mean ownership of the starting eleven by gameweek',color:'var(--purple)',fmt:v=>v.toFixed(0)+'%',zero:true})+
     '<div class="dl-sub" style="margin-top:6px">Template is 25% and over, differential under 15%. Today’s ownership figures, since FPL keeps no history of them.</div>');
-  /* Chip effectiveness (Pro) */
+  /* Chip effectiveness */
   const chips=srChipEffect(hist.chips||[],weeks,cur,b.events);
   fill('chip-report',chips.length?'<div class="dl"><div class="dl-row head"><span class="dl-grow">Chip</span><span class="dl-col">Added</span><span class="dl-col">GW vs avg</span></div>'+
     chips.map(c=>'<div class="dl-row"><span class="dl-grow"><span class="dl-nm">'+esc(c.label)+' · GW'+c.gw+'</span><span class="dl-sub">'+esc(c.basis)+'</span></span>'+
       '<span class="dl-col mono">'+(c.gain==null?'–':(c.gain>=0?'+':'')+c.gain)+'</span>'+
       '<span class="dl-col mono">'+(c.points==null?'–':c.points+(c.avg?' v '+c.avg:''))+'</span></div>').join('')+'</div>'
     :'<div class="dl-sub">No chips played yet.</div>');
-  /* Decision timeline (Pro), once the transfer report has its rows */
+  /* Decision timeline, once the transfer report has its rows */
   let trs=[];try{trs=await (window._srTransfersP||Promise.resolve([]));}catch(_){trs=[];}
   const dec=srDecisions(cap,trs,weeks,b.els);
   fill('dec-report',dec.length?'<ol class="sr-tl">'+dec.map(d=>'<li><span class="sr-cost">-'+d.cost+'</span><span class="sr-body"><b>GW'+d.gw+' · '+({captain:'Captaincy',transfer:'Transfer',bench:'Bench'})[d.kind]+'</b><span class="dl-sub">'+esc(d.text)+'</span></span></li>').join('')+'</ol>'
@@ -9995,7 +9994,7 @@ async function hydrateSquad(host){
 }
 /* Start chance for the whole squad, riskiest first: the fifteen numbers the
    projections above already use, shown so a doubt is spotted before the
-   deadline rather than after. A manager's own note is marked. Pro. */
+   deadline rather than after. A manager's own note is marked. */
 function squadStartCard(b,picks,nf){
   const rows=picks.map(pk=>{const el=b.els[pk.element];if(!el)return null;const n=nf[el.team];
     if(!n||!n.gp)return null;return {el,pk,m:minutesModel(el,n.gp,n.congest)};}).filter(Boolean)
@@ -14748,15 +14747,14 @@ function plCols(b,xpMap,ctx){
     {k:'nettrans',l:'Net',num:1,v:e=>(e.transfers_in_event||0)-(e.transfers_out_event||0),
      d:e=>{const n=(e.transfers_in_event||0)-(e.transfers_out_event||0);
        return n?'<span style="color:var(--'+(n>0?'green':'red')+')">'+(n>0?'+':'-')+fmtK(Math.abs(n))+'</span>':'–';}},
-    /* ── Columns absorbed from the paid boards ──────────────
+    /* ── Columns absorbed from the standalone boards ────────
        Each is the single number that board exists to give you.
 
-       Only three of them carry `tier:'paid'`, and the rule that decided it
-       is worth writing down: a column is Pro only when the paid board is
-       the ONLY place that number appears today. Anything already visible
-       free somewhere else stays free here, because a merge that quietly
-       moves free content behind a paywall is a takeaway dressed up as a
-       feature. Two failed that test on inspection —
+       Only three of them carry `tier:'paid'` (the advanced marker simple
+       mode's nav reads); the rule that decided it is worth writing down: a
+       column is marked advanced only when a dedicated board is the ONLY
+       place that number appears today. Anything already shown elsewhere in
+       the app stays unmarked here. Two failed that test on inspection —
 
          DC hit%  — the Scout Board's defender brackets already print it
                     league-wide, free, and the Differentials board prints it
@@ -14781,7 +14779,7 @@ function plCols(b,xpMap,ctx){
     {k:'setp',l:'SetP',num:1,tier:'paid',v:e=>setPieceConfidence(e).value,
      d:e=>{const s=setPieceConfidence(e);return s.value?'<span class="badge '+(s.value>=70?'badge-green':s.value>=50?'badge-amber':'badge-grey')+'" title="'+esc(s.roles.join(', '))+'">'+s.value+'</span>':'–';}},
     /* The learned model's P(start) for the next game, from season totals (the
-       table does not fetch every player's recent games). Pro, like the card. */
+       table does not fetch every player's recent games). Advanced, like the card. */
     {k:'pstart',l:'Start%',num:1,tier:'paid',v:e=>(games[e.team]||0)<1?-1:Math.round(minutesModel(e,games[e.team],null).pStart*100),
      d:e=>{if((games[e.team]||0)<1)return '–';const v=Math.round(minutesModel(e,games[e.team],null).pStart*100);
        return '<span style="color:var(--'+(v>=75?'green':v>=50?'amber':'red')+')">'+v+'%</span>';}},
@@ -14894,10 +14892,8 @@ function plFilteredSorted(){
     if(nf&&!nf(e))return false;
     return true;
   });
-  /* The second half of the column gate. Rendering a lock in every cell of a
-     Pro column still leaks it if the table will order by it: the ranking IS
-     the data. An unknown key falls back the same way, so a hand-typed sort
-     cannot reach a column either. */
+  /* Sorting resolves the active column, falling back to total points when the
+     key is unknown, so a hand-typed sort key cannot break the ordering. */
   let col=cols.filter(c=>c.k===PL_STATE.k)[0];
   if(!col)col=cols.filter(c=>c.k==='total_points')[0]||cols[0];
   list.sort((a,c)=>{const va=col.v(a),vc=col.v(c);
@@ -14906,15 +14902,14 @@ function plFilteredSorted(){
   return list;
 }
 /* Build a CSV of the given players with the full data set.
-   The export is the third door on the column gate, and the widest one — a
-   CSV hands over every row at once. `ctx.pro` is passed in rather than read
-   from storage so the gate can be tested without a browser. */
+   `ctx.pro` is passed in rather than read from storage so the column set can
+   be chosen without a browser. */
 function playersCsv(b,xpMap,list,ctx){
   ctx=ctx||{};
   const games=ctx.games||{},capId=ctx.capId,tmpl=ctx.tmpl,total=ctx.total||10e6;
   const eoOf=e=>{const own=parseFloat(e.selected_by_percent)||0;return Math.round(own+(e.id===capId?own:0));};
-  /* Exactly the three columns the table locks, and no more — the export and
-     the table have to agree on the gate or the CSV becomes the way round it. */
+  /* Exactly the three advanced columns, and no more: the export and the
+     table have to list the same set, or the CSV becomes the way round it. */
   const pro=[
     ['EO_pct',e=>eoOf(e)],
     ['TemplateRank',e=>(tmpl&&tmpl[e.id])||''],
@@ -15105,8 +15100,7 @@ function plLensBar(){
       esc(l.label)+'</button>';
   }).join('')+'</div>',{key:'View',aria:'Lens: '+plLens(PL_STATE.lens).label});
 }
-/* Moving to a lens takes its sort with it, but only when the reader can
-   actually have it — a free reader on a Pro lens keeps a sort that works. */
+/* Moving to a lens takes its sort with it. */
 function openLens(id){plSetLens(id);openPanel('allplayers',{keepView:true});}
 /* The line a board prints to send you to its column in the table. These
    boards kept their own page because each says something a column cannot —
@@ -15116,10 +15110,10 @@ function lensLink(id,label){
   return '<p class="dl-sub" style="margin:0 0 12px">'+esc(label)+' '+
     '<a href="#allplayers" onclick="openLens(\''+id+'\');return false">Open it in the players table →</a></p>';
 }
-/* The sort a lens opens on: its own column when the reader can have it,
-   total points when that column is behind the Pro lock. Needs the column
-   set, which exists only once the table has loaded; a lens chosen before
-   then (a deep link) is applied by the hydrator. */
+/* The sort a lens opens on: its own column, or total points when the lens
+   has no column of its own. Needs the column set, which exists only once the
+   table has loaded; a lens chosen before then (a deep link) is applied by
+   the hydrator. */
 let PL_LENS_PENDING=false;
 function plLensDefault(l){
   const cols=window._pl?plCols(window._pl.b,window._pl.xpMap,window._pl.ctx):[];
@@ -17687,7 +17681,7 @@ function renderSolver3(){
     'and partly because a move whose payoff is all in the future is one you can still make later, with more information. '+
     saleNote(S.sale)+' Confidence ('+conf3+'/100) is the chance this plan beats rolling every transfer, assuming a typical projection error of ±'+MOVE_SD_PER_GW+' points a gameweek: an estimate, not a measured hit rate.</div>';
 }
-/* The exact plan (Pro). Three weeks is the beam's own problem, solved
+/* The exact plan. Three weeks is the beam's own problem, solved
    exactly; eight weeks is the horizon the beam cannot search, undiscounted,
    because that is what measured best over eight (dev/fit-decay.mjs). The
    engine is fetched on the first tap and cached by the browser after. */
@@ -18172,7 +18166,7 @@ async function renderPlanView(host,b,fixtures,bar,stale){
   const ctx={gws,xp,price,pos,team,used,sell};
   window._tpCtx=ctx;
   const ss=pp?sellSummary(pp):null;
-  /* Drafts: one on this device for everyone, several for Pro. */
+  /* Drafts: kept on this device, as many as you like. */
   let st=tpLoadStore();
   if(stale())return;
   if(!st.drafts.length){st.drafts=[tpNewDraft('My plan',{squad:start.squad,bank:start.bank,ft:ftStart,gws:{}})];st.active=st.drafts[0].id;tpSaveStore(st);}
@@ -21953,7 +21947,7 @@ function minutesProbs(el,gp){
 }
 function minutesModel(el,gp,congest){
   gp=Math.max(1,gp||1);
-  /* A manager's own team news (Pro, set in the player card) outranks the
+  /* A manager's own team news (set in the player card) outranks the
      feed: they have read the press conference and FPL has not caught up. */
   const ovr=el._ovr&&overrideLive(el._ovr)?el._ovr:null;
   const out=(ovr&&ovr.kind==='out')||el.status==='i'||el.status==='s'||el.status==='u'||el.status==='n';
@@ -22687,10 +22681,10 @@ function histMysterySave(st){
 
 /* ── Ten Seasons panel ──────────────────────────────────── */
 /* ── Ten Seasons hub: the archive as it was, and the season table ──
-   The archive view is the free reference: records, two careers, the
-   puzzle. The season table is the Pro layer over the same artefact: one
+   The archive view is the quick reference: records, two careers, the
+   puzzle. The season table is the deeper layer over the same artefact: one
    season at a time, every player who appeared in it, and the whole career
-   behind any row. Same lens-bar contract as the Live hub, lock included. */
+   behind any row. Same lens-bar contract as the Live hub. */
 const AR_VIEWS=[
   {id:'archive',label:'Archive',tier:'free',
    desc:'Ten seasons of Fantasy Premier League: the all-time records, any two careers side by side and a player to guess every day.'},
@@ -25011,7 +25005,7 @@ async function sendAsk(text){
   finally{ASK_PENDING=false;renderAskThread();}
 }
 
-/* The ask box used to be its own Pro panel sitting next to the Scout — same
+/* The ask box used to be its own panel sitting next to the Scout — same
    subject, same tier, adjacent in the nav, and nothing of its own but a chat
    shell. It is a section of the scout now. Split into markup and wiring so
    the scout panel can place it after its report. */
@@ -26527,7 +26521,7 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
           '<span class="dl-sub">'+p.own+' of '+eo.managers+' own'+(p.cap?' · '+p.cap+' captain'+(p.cap===1?'':'s'):'')+'</span>'+
           '</span></span><span class="dl-col mono">'+pct(p.eo)+'</span></div>').join('')+
         '</div></div>':'';
-    /* Captains across the league, this week's transfers, and for Pro the
+    /* Captains across the league, this week's transfers, and the
        rival tools. All from what is already loaded, bar one transfers call
        per manager. */
     const ptsById={};(live.elements||[]).forEach(e=>{ptsById[e.id]=(e.stats||{}).total_points||0;});
@@ -26640,8 +26634,8 @@ async function leagueDetailCard(res,leagueId,meId,whole,name){
    each allowed their own view of the same league.
 
    Free, deliberately. This is the card somebody pastes into a WhatsApp
-   group, and a paywall on the thing that travels is a paywall on the
-   only distribution the app has. The Pro tools stay where they are. */
+   group, and gating the thing that travels would gate the only
+   distribution the app has. The deeper tools stay where they are. */
 let LEAGUE_MONTH='all';
 let LEAGUE_NORM={hits:true,bb:false,tc:false};
 let LEAGUE_TIES=['none','none','none'];
@@ -28200,7 +28194,7 @@ function lgRunTag(b,teamId,ctx){
   return ' · run-in #'+x.rank+(x.rank<=6?' <span style="color:var(--green-bright)">✓</span>':x.rank>=15?' <span style="color:var(--red)">tough</span>':'');
 }
 
-/* ── Season Simulator (Pro) ─────────────────────────────────────── */
+/* ── Season Simulator ───────────────────────────────────────────── */
 function renderSeasonSim(host,bundle,posCounts,ptsSum,n){
   const names=Object.keys(bundle.teams);
   const pct=(t,a,b)=>lgPct(posCounts,n,t,a,b);
@@ -28322,7 +28316,7 @@ function lgRenderScList(host){const box=host.querySelector('#lsc-list');
 function lgScFill(host,m){const md=+host.querySelector('#lsc-md').value;const fx=m.fixtures[md-1]||[];
   const sel=host.querySelector('#lsc-fx');sel.innerHTML='';fx.forEach(([h,a])=>{const o=document.createElement('option');o.value=h+'|'+a;o.textContent=h+' v '+a;sel.appendChild(o);});}
 
-/* ── Match Forecasts (free 1X2 + xG; Pro adds goal markets) ──────── */
+/* ── Match Forecasts (1X2, xG and goal markets) ──────────────────── */
 /* ── MATCHDAY: the same fixtures, before and after ──────────
    Results, Match Forecasts and Projected XI were three destinations reading
    one fixture list at three points in time: what the model expects, who is
@@ -31915,7 +31909,7 @@ function init(){
 
   document.getElementById('export-btn').addEventListener('click',exportViewCSV);
 
-  /* Live gameweek strip + linked-team label + Pro tier. */
+  /* Live gameweek strip + linked-team label. */
   hydrateGwStrip();
   reflectTier();
   if(getMid()){refreshIdentity();loadEntry(getMid()).then(refreshIdentity).catch(()=>{});}
