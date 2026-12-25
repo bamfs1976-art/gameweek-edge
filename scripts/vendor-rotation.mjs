@@ -158,23 +158,33 @@ async function fetchSource(f, ref) {
   const url = RAW + ref + '/' + f.from;
   /* A daily job on a shared runner sees the odd dropped connection: on
      12 Sep 2026 the scheduled run died in 100 ms on a bare "fetch failed"
-     after twenty-three clean days. A network-level failure (no response at
-     all) is retried twice with a short pause; an HTTP status is not, because
-     a 404 at the pinned commit is a real finding and retrying it only delays
-     the message below. */
-  let r;
+     after twenty-three clean days. Two kinds of failure are transient and get
+     retried: a network-level failure (no response at all) and a 5xx/429 from
+     the raw host (on 25 Dec 2026 both the daily refresh and CI died on a lone
+     HTTP 503). A 4xx is NOT retried, because a 404 at the pinned commit is a
+     real finding and retrying it only delays the message below. */
+  const TRANSIENT = new Set([429, 500, 502, 503, 504]);
+  let r, networkErr;
   for (let attempt = 1; ; attempt++) {
-    try { r = await fetch(url, { headers: { 'user-agent': 'gameweek-edge/vendor-rotation' } }); break; }
-    catch (e) {
-      if (attempt >= 3) throw new Error('fetching ' + f.from + ' failed three times (' + (e && e.message) + ').\n  ' + url);
-      await new Promise((res) => setTimeout(res, 2000 * attempt));
+    networkErr = null;
+    try { r = await fetch(url, { headers: { 'user-agent': 'gameweek-edge/vendor-rotation' } }); }
+    catch (e) { networkErr = e; }
+    const retriable = networkErr || (r && !r.ok && TRANSIENT.has(r.status));
+    if (!retriable) break;
+    if (attempt >= 3) {
+      if (networkErr) throw new Error('fetching ' + f.from + ' failed three times (' + (networkErr && networkErr.message) + ').\n  ' + url);
+      break; // transient HTTP status that never cleared — fall through to the throw below
     }
+    await new Promise((res) => setTimeout(res, 2000 * attempt));
   }
   if (!r.ok) {
     throw new Error('fetching ' + f.from + ' at ' + ref.slice(0, 12) + ' returned HTTP ' + r.status +
-      '.\n  ' + url +
-      '\n  The commit is on an unmerged branch upstream; if that branch was deleted or ' +
-      'force-pushed, this vendoring has lost its source and the pin must be moved deliberately.');
+      ' after retries.\n  ' + url +
+      (TRANSIENT.has(r.status)
+        ? '\n  This is a transient upstream error from the raw host, not a lost source; ' +
+          'the daily job retries it on its next run.'
+        : '\n  The commit is on an unmerged branch upstream; if that branch was deleted or ' +
+          'force-pushed, this vendoring has lost its source and the pin must be moved deliberately.'));
   }
   return await r.text();
 }
