@@ -1,12 +1,12 @@
 {
- "built": "2026-12-26T01:12:11.283Z",
+ "built": "2026-12-26T10:02:46.527Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-26T01:12:11.283Z",
+  "generatedAt": "2026-12-26T10:02:46.527Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -3062,15 +3062,27 @@
      "summary": "Started 20 of 20 (100%), tough fixture (rated 4 of 5)."
     },
     {
-     "name": "J. Marriott",
+     "name": "J. Brown",
      "position": "FWD",
-     "rating": 72.8,
+     "rating": 70.9,
      "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (15 starts in 20), 11 goals and 2 assists."
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), away from home."
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Marriott",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knock"
+    },
+    {
+     "name": "H. Roberts",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knock"
+    },
     {
      "name": "B. Ward",
      "position": "DEF",
@@ -3377,7 +3389,7 @@
      "name": "J. Colwill",
      "position": "MID",
      "status": "doubtful",
-     "news": "Unknown injury, expected back 27 Dec"
+     "news": "Knock, expected back 27 Dec"
     },
     {
      "name": "W. Fish",
@@ -3389,7 +3401,7 @@
      "name": "P. Ng",
      "position": "DEF",
      "status": "injured",
-     "news": "Knee Injury, expected back 27 Dec"
+     "news": "Knee Injury, expected back 30 Dec"
     },
     {
      "name": "G. Osho",
@@ -5765,13 +5777,13 @@
      "name": "L. Kjerrumgaard",
      "position": "FWD",
      "status": "injured",
-     "news": "Ankle Injury"
+     "news": "Ankle Injury, expected back 27 Dec"
     },
     {
      "name": "O. Maamma",
      "position": "FWD",
      "status": "injured",
-     "news": "Back Injury, expected back 27 Dec"
+     "news": "Back Injury, expected back 30 Dec"
     },
     {
      "name": "M. Bola",
@@ -5931,7 +5943,7 @@
      "name": "C. McGrandles",
      "position": "MID",
      "status": "injured",
-     "news": "Knee Injury, expected back 27 Dec"
+     "news": "Knee Injury, expected back 30 Dec"
     },
     {
      "name": "T. Darikwa",
@@ -8630,6 +8642,12 @@
    ],
    "unavailable": [
     {
+     "name": "T. Watson",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Head Injury"
+    },
+    {
      "name": "A. Charles",
      "position": "MID",
      "status": "injured",
@@ -9505,7 +9523,7 @@
      "name": "K. Poku",
      "position": "MID",
      "status": "injured",
-     "news": "Unknown injury, expected back 7 Jan"
+     "news": "Muscle Injury, expected back 7 Jan"
     },
     {
      "name": "D. Cirkin",
@@ -10312,14 +10330,6 @@
    ],
    "players": [
     {
-     "name": "T. Vancooten",
-     "position": "DEF",
-     "rating": 75.5,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 18 of 19 (95%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "C. Piergianni",
      "position": "DEF",
      "rating": 73.8,
@@ -10358,14 +10368,28 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 18 of 19 (95%), playing at home."
+    },
+    {
+     "name": "S. Earley",
+     "position": "DEF",
+     "rating": 68,
+     "status": "available",
+     "minutesShare": 84,
+     "summary": "Started 16 of 19 (84%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
     {
-     "name": "J. Roberts",
-     "position": "FWD",
+     "name": "T. Vancooten",
+     "position": "DEF",
      "status": "injured",
-     "news": "Groin Injury"
+     "news": "Knock"
+    },
+    {
+     "name": "M. Smith",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "J. Houghton",
@@ -11263,6 +11287,22 @@
      "summary": "Started 22 of 22 (100%), even fixture (rated 3 of 5)."
     },
     {
+     "name": "A. Gudjohnsen",
+     "position": "FWD",
+     "rating": 75.5,
+     "status": "available",
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), playing at home."
+    },
+    {
+     "name": "K. Montgomery",
+     "position": "MID",
+     "rating": 72.4,
+     "status": "available",
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), even fixture (rated 3 of 5)."
+    },
+    {
      "name": "J. Fevrier",
      "position": "FWD",
      "rating": 71.4,
@@ -11277,48 +11317,20 @@
      "status": "available",
      "minutesShare": 86,
      "summary": "Started 19 of 22 (86%), playing at home."
-    },
-    {
-     "name": "H. Pickering",
-     "position": "DEF",
-     "rating": 64.5,
-     "status": "available",
-     "minutesShare": 73,
-     "summary": "In and out of the side (16 starts in 22), even fixture (rated 3 of 5)."
-    },
-    {
-     "name": "S. Morsy",
-     "position": "MID",
-     "rating": 61.1,
-     "status": "available",
-     "minutesShare": 73,
-     "summary": "In and out of the side (16 starts in 22), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
     {
-     "name": "K. Montgomery",
-     "position": "MID",
-     "status": "doubtful",
-     "news": "Unknown injury, expected back 27 Dec"
-    },
-    {
      "name": "M. Jørgensen",
      "position": "FWD",
      "status": "doubtful",
-     "news": "Thigh Injury, expected back 27 Dec"
+     "news": "Thigh Injury, expected back 17 Jan"
     },
     {
      "name": "S. Wharton",
      "position": "DEF",
      "status": "doubtful",
-     "news": "Knock, expected back 27 Dec"
-    },
-    {
-     "name": "A. Gudjohnsen",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Groin Injury, expected back 27 Dec"
+     "news": "Knock, expected back 30 Dec"
     },
     {
      "name": "R. Morishita",
