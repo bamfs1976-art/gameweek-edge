@@ -1,12 +1,12 @@
 {
- "built": "2026-12-25T18:43:55.314Z",
+ "built": "2026-12-26T01:12:11.283Z",
  "round": 20,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-25T18:43:55.314Z",
+  "generatedAt": "2026-12-26T01:12:11.283Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -1969,12 +1969,6 @@
      "position": "FWD",
      "status": "injured",
      "news": "Hamstring injury"
-    },
-    {
-     "name": "N. Ramming",
-     "position": "GK",
-     "status": "injured",
-     "news": "Thigh Injury, expected back 26 Dec"
     },
     {
      "name": "S. Sherring",
@@ -8012,12 +8006,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Unknown injury"
-    },
-    {
-     "name": "T. Adeyemo",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury, expected back 26 Dec"
     }
    ],
    "cardRisk": []
