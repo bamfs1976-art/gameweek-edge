@@ -70,6 +70,8 @@ function buildModel(html) {
     /* The shared "still to be played" rule both fixture builders filter
        through — a match at full time waiting on bonus is not upcoming. */
     grabFn(html, 'fixtureOver'), grabFn(html, 'fixtureToCome'), grabFn(html, 'gwAnchor'),
+    /* The next gameweek a manager can still change, for captain advice. */
+    grabFn(html, 'closedGws'), grabFn(html, 'openGw'),
     grabFn(html, 'buildNextFix'), grabFn(html, 'buildGwFixtures'),
     /* The learned minutes model's weights, measured override rates, feature
        builder, fallback and override expiry. The logger never sees a
@@ -96,7 +98,7 @@ function buildModel(html) {
     + [...['SCORING_FALLBACK'].map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
        'let SCORING = SCORING_FALLBACK;'].join('\n') + '\n'
     + pieces.join('\n')
-    + '\nreturn {buildNextFix,buildGwFixtures,gwAnchor,euroIndex,xP,fixtureXP,pointsDist,minutesModel,recentMinutes};')();
+    + '\nreturn {buildNextFix,buildGwFixtures,gwAnchor,openGw,euroIndex,xP,fixtureXP,pointsDist,minutesModel,recentMinutes};')();
 }
 
 /* Index the bootstrap the way boot() does, minimally. `elo` and `euroFeed`
@@ -138,8 +140,10 @@ function seasonLabel(boot) {
 /* Pure core: given the app source + live data, produce the prediction
    rows for the upcoming gameweek. No network, no database — unit-tested.
    `elo`, `euroFeed` and `odds` (the /api/match-odds rows) are optional and
-   mirror the client. */
-function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
+   mirror the client.
+   `openOnly` projects the next gameweek a manager can still change (openGw,
+   the rule the site's captain panel uses) instead of the one being played. */
+function computePredictions(html, boot, fixtures, elo, euroFeed, odds, { openOnly = false } = {}) {
   const M = buildModel(html);
   const euro = euroFeed && euroFeed.rows && euroFeed.rows.length ? M.euroIndex(euroFeed) : null;
   const b = indexBoot(boot, elo, euro, odds);
@@ -147,12 +151,17 @@ function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
      to come (gwAnchor). FPL's finished flag lags the football by a day or
      more, and reading it here left every tool projecting the week just
      played while the next deadline approached. */
-  b.upcoming = M.gwAnchor(b.events, fixtures);
+  if (openOnly) {
+    const open = M.openGw(b, fixtures);
+    b.upcoming = b.events.find((e) => e.id === open) || null;
+  } else b.upcoming = M.gwAnchor(b.events, fixtures);
   const gw = b.upcoming ? b.upcoming.id : null;
   const deadline = b.upcoming ? b.upcoming.deadline_time : null;
   const season = seasonLabel(boot);
   if (!gw) return { gw: null, deadline: null, season, rows: [] };
-  const nf = M.buildNextFix(b, fixtures);
+  /* A club still to play this week would otherwise be read as having no
+     match in the open one, so its players would drop out. */
+  const nf = M.buildNextFix(b, fixtures, openOnly ? (f) => f.event === gw : null);
   /* buildNextFix keeps only a team's NEXT fixture, but the actual we grade
      against is the whole gameweek. On a double that compares one match to
      two and books a large phantom under-forecast. Take the extra legs from

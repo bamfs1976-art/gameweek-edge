@@ -290,6 +290,47 @@ section('fpl_differentials, fpl_best_players and fpl_set_piece_takers');
   } finally { globalThis.fetch = realFetch; }
 }
 
+section('fpl_captain_options answers for the next open deadline');
+{
+  const fn = require(join(ROOT, 'netlify', 'functions', 'mcp.js'));
+  const { upcomingEvent } = require(join(ROOT, 'netlify', 'functions', 'log-predictions.js'));
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const load = (f) => JSON.parse(readFileSync(join(ROOT, 'dev', 'fixtures', f), 'utf8'));
+  const b = load('fpl-mock-bootstrap.json'), fx = load('fpl-mock-fixtures.json');
+  const playing = upcomingEvent(html, b, fx).id, next = playing + 1;
+  const DAY = 864e5, at = (ms) => new Date(Date.now() + ms).toISOString();
+  const setDeadlines = (first) => b.events.forEach((e) => { e.deadline_time = at((e.id - playing) * 7 * DAY + first); });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const body = u.endsWith('bootstrap-static/') ? b : u.endsWith('fixtures/') ? fx : null;
+    if (!body) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const callTool = async (name, args) => {
+    fn._clearCache();
+    const res = await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1,
+      method: 'tools/call', params: { name, arguments: args } }) });
+    return JSON.parse(res.body).result;
+  };
+  try {
+    setDeadlines(DAY);
+    const before = await callTool('fpl_captain_options', { limit: 3 });
+    ok(!before.isError && before.structuredContent.gameweek === playing, 'before the deadline: GW' + playing);
+
+    setDeadlines(-DAY);
+    const mid = await callTool('fpl_captain_options', { limit: 3 });
+    ok(!mid.isError && mid.structuredContent.gameweek === next,
+      'deadline gone, matches left: GW' + next + ' (got ' + (mid.isError ? mid.content[0].text : mid.structuredContent.gameweek) + ')');
+    ok(!mid.isError && Date.parse(mid.structuredContent.deadline) > Date.now(), 'and the deadline it gives is still ahead');
+    ok(!mid.isError && mid.structuredContent.captains.length === 3, 'with captains to choose from');
+
+    setDeadlines(-400 * DAY);
+    const over = await callTool('fpl_captain_options', {});
+    ok(over.isError && /no gameweek/i.test(over.content[0].text), 'no open gameweek left: it says so');
+  } finally { globalThis.fetch = realFetch; fn._clearCache(); }
+}
+
 /* ── 4. The production bundle ─────────────────────────
    Netlify builds these functions with esbuild, and this one now imports the
    Fantasy EFL model, which is an ES module while the function is CommonJS.

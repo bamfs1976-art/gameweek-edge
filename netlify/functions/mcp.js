@@ -86,9 +86,10 @@ async function snapshot() {
 /* The model's projections for the upcoming gameweek, keyed by player id.
    Best-effort on the two side inputs, exactly as the logger is: without
    them the model still runs, it just runs without the Elo prior for
-   promoted clubs and without the midweek-European rotation discount. */
-async function projections() {
-  return cached('projections', async () => {
+   promoted clubs and without the midweek-European rotation discount.
+   `openOnly` asks for the next gameweek whose deadline is still ahead. */
+async function projections({ openOnly = false } = {}) {
+  return cached(openOnly ? 'projections-open' : 'projections', async () => {
     const html = readIndexHtml();
     if (!html) {
       throw new Error('The model could not be loaded on the server (index.html is not bundled '
@@ -112,7 +113,7 @@ async function projections() {
     ]);
     const { computePredictions } = require('./log-predictions.js');
     const out = computePredictions(html, boot, fixtures, (eloRes && eloRes.elo) || null, euroRes,
-      (oddsRes && oddsRes.matches) || null);
+      (oddsRes && oddsRes.matches) || null, { openOnly });
     const byId = new Map();
     for (const r of out.rows) byId.set(r.element, r);
     return { gw: out.gw, deadline: out.deadline, season: out.season, byId };
@@ -393,7 +394,13 @@ const TOOLS = [
     annotations: READ_ONLY,
     async run(args) {
       const { boot, teams } = await snapshot();
-      const proj = await projections();
+      /* The armband locks at the deadline, so rank the next open gameweek,
+         as the site's captain panel does, not the one being played. */
+      const proj = await projections({ openOnly: true });
+      if (!proj.gw) {
+        return toolFailure('There is no gameweek with an open deadline and fixtures set, so there '
+          + 'is no captain to pick right now.');
+      }
       const limit = Math.min(Math.max(1, Number(args.limit) || 10), 50);
 
       let pool = boot.elements;
@@ -420,7 +427,7 @@ const TOOLS = [
       }
       return {
         gameweek: proj.gw, deadline: proj.deadline, captains: rows,
-        method: 'Ranked on projected points for the upcoming gameweek only. Only midfielders and forwards are ranked, as on the site. Haul probability is the '
+        method: 'Ranked on projected points for the next gameweek with an open deadline only. Only midfielders and forwards are ranked, as on the site. Haul probability is the '
           + 'chance of 10 or more points, blank probability the chance of 2 or fewer. On a double '
           + 'gameweek the projection covers both matches and the probabilities are omitted, because '
           + 'the model forecasts one match at a time.',

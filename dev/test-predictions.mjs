@@ -154,6 +154,31 @@ ok(upcomingEvent(html, { ...boot, events: eventsGap }, fixturesGap).id === 3, 'u
 /* While GW2 still has a match to come, it stays the anchor, as in the app. */
 ok(computePredictions(html, boot, fixtures).gw === 2, 'a gameweek with a match still to come keeps the anchor');
 
+/* Captain advice needs the next gameweek a manager can still change, not the
+   next match to be played. On 27 December 2026, GW17's deadline had gone with
+   three matches left, and the connector still offered captains for GW17. */
+const eventsMid = [
+  events[0],
+  { id: 2, deadline_time: '2026-08-22T10:00:00Z', finished: false, is_current: true, is_next: false, data_checked: false },
+  { id: 3, deadline_time: '2999-01-01T11:00:00Z', finished: false, is_current: false, is_next: true, data_checked: false },
+];
+const fixturesMid = fixtures.map((f) => (f.event === 2 && f.team_h === 1
+  ? { ...f, team_h_score: 1, team_a_score: 1, finished: true, finished_provisional: true, started: true } : f))
+  .concat([
+    { event: 3, team_h: 2, team_a: 3, finished: false, team_h_difficulty: 3, team_a_difficulty: 3 },
+    { event: 3, team_h: 4, team_a: 1, finished: false, team_h_difficulty: 3, team_a_difficulty: 3 },
+  ]);
+const bootMid = { ...boot, events: eventsMid };
+ok(computePredictions(html, bootMid, fixturesMid).gw === 2, 'mid-gameweek, the default is unchanged: the week with a match to come');
+const resOpen = computePredictions(html, bootMid, fixturesMid, null, null, null, { openOnly: true });
+ok(resOpen.gw === 3 && resOpen.deadline === '2999-01-01T11:00:00Z', 'openOnly: a passed deadline moves it to GW3');
+ok(resOpen.rows.length === elements.length, 'openOnly: clubs still to play in GW2 are projected for GW3 too');
+ok(JSON.stringify(computePredictions(html, boot, fixtures, null, null, null, { openOnly: true })) === JSON.stringify(res),
+  'openOnly: before the deadline the projections are identical');
+const lastWeek = { ...boot, events: [events[0], { ...eventsMid[1] }] };
+const resNone = computePredictions(html, lastWeek, fixtures, null, null, null, { openOnly: true });
+ok(resNone.gw === null && resNone.rows.length === 0, 'openOnly: no open gameweek left gives no rows');
+
 /* No upcoming gameweek → no rows, no throw. */
 const bootDone = { ...boot, events: [{ id: 38, deadline_time: '2026-05-20T14:00:00Z', finished: true, is_current: true }] };
 const res2 = computePredictions(html, bootDone, fixtures);
