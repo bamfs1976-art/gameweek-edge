@@ -1,12 +1,12 @@
 {
- "built": "2026-12-28T01:07:25.655Z",
+ "built": "2026-12-28T11:34:14.424Z",
  "round": 21,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-28T01:07:25.655Z",
+  "generatedAt": "2026-12-28T11:34:14.424Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -812,7 +812,7 @@
      "name": "F. Potter",
      "position": "DEF",
      "status": "injured",
-     "news": "Unknown injury"
+     "news": "Hamstring injury"
     },
     {
      "name": "H. Neal",
@@ -1087,23 +1087,29 @@
      "summary": "Started 20 of 20 (100%), playing at home."
     },
     {
-     "name": "M. Hancock",
-     "position": "DEF",
-     "rating": 72.9,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 20 of 20 (100%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "J. Connolly",
      "position": "DEF",
      "rating": 71.7,
      "status": "available",
      "minutesShare": 90,
      "summary": "Started 18 of 20 (90%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "T. Sodje",
+     "position": "FWD",
+     "rating": 71.4,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 19 of 20 (95%), playing at home."
     }
    ],
    "unavailable": [
+    {
+     "name": "M. Hancock",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "C. Clarke",
      "position": "MID",
@@ -3286,6 +3292,12 @@
    ],
    "unavailable": [
     {
+     "name": "O. Rathbone",
+     "position": "MID",
+     "status": "injured",
+     "news": "Leg Injury, expected back 30 Dec"
+    },
+    {
      "name": "S. Smith",
      "position": "FWD",
      "status": "injured",
@@ -3302,6 +3314,12 @@
      "position": "MID",
      "status": "injured",
      "news": "Hamstring injury, expected back 28 Jan"
+    },
+    {
+     "name": "Z. Vyner",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Groin Injury, expected back 30 Dec"
     },
     {
      "name": "J. Windass",
@@ -4241,6 +4259,12 @@
    ],
    "unavailable": [
     {
+     "name": "R. Hedges",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
      "name": "D. Ozoh",
      "position": "MID",
      "status": "injured",
@@ -4253,10 +4277,22 @@
      "news": "Groin Injury, expected back 17 Jan"
     },
     {
+     "name": "C. Taylor",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 30 Dec"
+    },
+    {
      "name": "M. Clarke",
      "position": "DEF",
      "status": "injured",
      "news": "Groin Injury, expected back 30 Dec"
+    },
+    {
+     "name": "L. Travis",
+     "position": "MID",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 30 Dec"
     },
     {
      "name": "P. Agyemang",
@@ -4269,6 +4305,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Knee Injury, expected back 2 Jan"
+    },
+    {
+     "name": "D. Murkin",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 30 Dec"
     }
    ],
    "cardRisk": []
@@ -4820,14 +4862,6 @@
      "summary": "Started 20 of 21 (95%), playing at home."
     },
     {
-     "name": "O. Lynch",
-     "position": "FWD",
-     "rating": 73.4,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), playing at home."
-    },
-    {
      "name": "J. Lawrence-Gabriel",
      "position": "DEF",
      "rating": 72.2,
@@ -4850,9 +4884,23 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "G. Hall",
+     "position": "MID",
+     "rating": 68.9,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "O. Lynch",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "B. Waine",
      "position": "FWD",
@@ -6170,6 +6218,12 @@
      "news": "Calf Injury, expected back 1 Jan"
     },
     {
+     "name": "J. Archer",
+     "position": "GK",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
      "name": "J. Price",
      "position": "MID",
      "status": "injured",
@@ -6292,14 +6346,6 @@
      "summary": "Started 21 of 21 (100%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "R. Fallowfield",
-     "position": "DEF",
-     "rating": 71,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "M. Kitching",
      "position": "DEF",
      "rating": 70.3,
@@ -6314,9 +6360,23 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 20 of 21 (95%), playing at home."
+    },
+    {
+     "name": "J. Felix",
+     "position": "DEF",
+     "rating": 68.1,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 21 of 21 (100%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "R. Fallowfield",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "M. Williams",
      "position": "DEF",
@@ -6958,7 +7018,13 @@
      "name": "J. Ngakia",
      "position": "DEF",
      "status": "doubtful",
-     "news": "Hamstring injury, expected back 2 Jan"
+     "news": "Hamstring injury, expected back 10 Jan"
+    },
+    {
+     "name": "L. Kjerrumgaard",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Ankle Injury, expected back 30 Dec"
     },
     {
      "name": "J. Zemura",
@@ -6983,6 +7049,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Hamstring injury, expected back 2 Jan"
+    },
+    {
+     "name": "K. Baah",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Thigh Injury, expected back 30 Dec"
     }
    ],
    "cardRisk": []
@@ -8008,6 +8080,12 @@
     }
    ],
    "unavailable": [
+    {
+     "name": "C. McJannet",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "J. Walker",
      "position": "FWD",
@@ -10821,14 +10899,6 @@
      "summary": "Started 18 of 22 (82%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "Z. Amdouni",
-     "position": "FWD",
-     "rating": 62.3,
-     "status": "available",
-     "minutesShare": 73,
-     "summary": "In and out of the side (16 starts in 22), playing at home."
-    },
-    {
      "name": "A. Hountondji",
      "position": "FWD",
      "rating": 60.1,
@@ -10843,6 +10913,14 @@
      "status": "available",
      "minutesShare": 77,
      "summary": "Started 17 of 22 (77%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "M. Weiss",
+     "position": "GK",
+     "rating": 57.4,
+     "status": "available",
+     "minutesShare": 68,
+     "summary": "In and out of the side (15 starts in 22), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -10857,6 +10935,18 @@
      "position": "DEF",
      "status": "injured",
      "news": "Hamstring injury, expected back 30 Dec"
+    },
+    {
+     "name": "Z. Amdouni",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Knock, expected back 30 Dec"
+    },
+    {
+     "name": "H. Ekdal",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Groin Injury, expected back 30 Dec"
     },
     {
      "name": "J. Bruun Larsen",
