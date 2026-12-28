@@ -2464,11 +2464,15 @@ section('My Week says each figure once, and the New badge renders');
   });
   await p.close();
 
-  ok(out.rows.length === 5, 'five decision rows, not six, got ' + out.rows.length);
+  /* 28 Dec 2026: Last XI spot and Squad xP joined the decisions, and an
+     Option 2 row shows when a second move exists. Still no Rank row. */
+  const wantRows = out.rows.indexOf('Option 2') >= 0
+    ? 'Captain,Transfer,Option 2,Last XI spot,Chip,Watchlist,Fixture,Squad xP'
+    : 'Captain,Transfer,Last XI spot,Chip,Watchlist,Fixture,Squad xP';
   ok(out.rows.indexOf('Rank') < 0,
-     'and none of them is the Rank row the board already covers, got ' + out.rows.join(','));
-  ok(out.rows.join(',') === 'Captain,Transfer,Chip,Watchlist,Fixture',
-     'the five that remain are the decisions, got ' + out.rows.join(','));
+     'none of the rows is the Rank row the board already covers, got ' + out.rows.join(','));
+  ok(out.rows.join(',') === wantRows,
+     'the rows are the decisions, in order, got ' + out.rows.join(','));
 
   /* The figure that moved up, and the one it replaced. */
   ok(out.stats.indexOf('rank movement') >= 0,
