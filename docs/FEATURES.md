@@ -429,6 +429,10 @@ captain highlight; plus a gameweek summary (points, rank, value, bank, chip).
   clubs, prices, captain/vice badges, bench strip, squad value) for socials.
   Both are drawn on a `<canvas>` with no external images (nothing taints the
   canvas under the CSP) and use the Web Share API, falling back to a download.
+- **Verdict line** (added 28 Dec 2026) — one line above the pitch: the transfer
+  call or "Roll your transfer", the model's captain and vice, and the XI's xP
+  with the captain counted twice. Same calls as My Week (`fillSquadVerdict`,
+  `weekVerdict`). Tapping it opens My Week.
 
 **Transfer Planner**
 - **Transfer Solver** — recommends the best **0–3 transfer** plan over the fixture
@@ -437,6 +441,9 @@ captain highlight; plus a gameweek summary (points, rank, value, bank, chip).
   position‑for‑position swaps. Weighs each −4 hit against the points it buys and
   highlights the net‑best number of moves; free‑transfers control (1–5). Exact
   for a single transfer, heuristic beyond.
+  Each option row (`solverOptions`) shows its moves, money sold and bought,
+  ITB after, the hit, the net for the coming gameweek alone and the horizon net.
+  The horizon net decides the recommendation.
 - **3-GW plan** — a multi-week solver: beam search (width 8) over transfer
   *sequences* for the next three gameweeks, scoring each state by per-GW
   squad value (doubles/blanks included) minus −4 hits, with free-transfer
@@ -558,6 +565,12 @@ on screen and every manager's running total is live, because an order built on a
 mixture of live and settled totals places people below rivals they are beating.
 When it refuses, the card keeps FPL's positions and prints which order they are
 and why. The compact table is untouched: it shows FPL's figures throughout.
+
+**My Week decision rows** (added 28 Dec 2026): Option 2 (the best move
+selling someone else), Last XI spot (`lastXiSpot`, an instruction only at a
+gap of one point or more, the Lineup checker's bar) and Squad xP (`squadXpByGw`:
+the best XI for each of the next six gameweeks, captain doubled, with dips
+below 85% of the average in amber). Tested in `dev/test-decisions.mjs`.
 
 **My Week says each figure once.** The panel used to open with a board
 carrying the overall rank, the gameweek rank and the points, and then a Rank
