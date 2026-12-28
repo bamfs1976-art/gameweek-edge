@@ -1849,6 +1849,11 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .mw-lab:hover{color:var(--green)}
 .mw-call{flex:1;min-width:0;font-size:.9rem;line-height:1.45}
 .mw-side{flex-shrink:0;margin-left:8px;align-self:center}
+.mw-bars{display:flex;gap:6px;align-items:flex-end;margin-top:10px;height:72px}
+.mw-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:var(--fs-min);color:var(--text-3)}
+.mw-bar b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.mw-bar i{display:block;width:100%;max-width:34px;background:var(--green);border-radius:4px 4px 0 0;margin:2px 0;opacity:.85}
+.mw-bar.lo i{background:var(--amber)}
 .mw-exp{margin:8px 0 0 86px}
 .mw-exp summary{cursor:pointer;font-family:var(--font-mono);font-size:10.5px;color:var(--green);
   list-style:none;display:inline-flex;align-items:center;gap:5px;letter-spacing:.03em}
@@ -8209,6 +8214,36 @@ async function hydrateMyWeek(host){
     ?'<b>'+esc(best.out.web_name)+' → '+esc(best.cand.web_name)+'</b> <span class="dl-sub">'+(fr.priceDelta>0?'+':'')+'£'+fr.priceDelta.toFixed(1)+'m · bank £'+fr.bankAfter.toFixed(1)+'m</span>'
     :'<b>Hold</b> <span class="dl-sub">no move clears the +1.5 xP bar over 5 GW</span>';
   const trSide=best?'<span class="pos" style="font-weight:700">+'+best.gain.toFixed(1)+'</span>':'';
+  /* The second option: the best move that sells someone else, so the call
+     is a choice between two rather than one take-it-or-leave-it line. */
+  let alt=null;
+  if(best){try{alt=await bestSaleTransfer(b,squad,xiEls,bank,hz,new Set([...protect,best.out.id]),mid,hist);}catch(_){}}
+  const altCall=alt?'<b>'+esc(alt.out.web_name)+' → '+esc(alt.cand.web_name)+'</b> <span class="dl-sub">the best move selling someone else</span>':'';
+  const altSide=alt?'<span class="pos" style="font-weight:700">+'+alt.gain.toFixed(1)+'</span>':'';
+
+  /* Closest call between your XI and bench for the coming gameweek. */
+  const benchEls=picks.picks.filter(p=>p.position>11).map(p=>b.els[p.element]).filter(Boolean);
+  const xpNext=e=>cnf[e.team]?xP(b,e,cnf[e.team]):0;
+  const spot=lastXiSpot(xiEls,benchEls,xpNext);
+  const spotCall=!spot?'<b>–</b> <span class="dl-sub">no outfield bench to weigh</span>'
+    :spot.margin<=-1?'<b>Start '+esc(spot.sub.web_name)+' for '+esc(spot.starter.web_name)+'</b> <span class="dl-sub">'+xpNext(spot.sub).toFixed(1)+' xP against '+xpNext(spot.starter).toFixed(1)+'</span>'
+    :'<b>'+esc(spot.starter.web_name)+' or '+esc(spot.sub.web_name)+'</b> <span class="dl-sub">'+xpNext(spot.starter).toFixed(1)+' xP against '+xpNext(spot.sub).toFixed(1)+', your closest call. Under a point apart, so a coin flip: keep your pick unless news changes it</span>';
+  const spotSide=spot?'<span style="font-weight:700;color:var(--'+(spot.margin<=-1?'red':'text-3')+')">'+(spot.margin<0?'':'+')+spot.margin.toFixed(1)+'</span>':'';
+
+  /* Squad xP for the next six gameweeks: the best XI each week from these
+     fifteen, captain doubled. A blank shows as a short bar, a double as a
+     tall one. */
+  const hz6=buildHorizon(b,fixtures,6);
+  const gwSet={};Object.keys(hz6).forEach(t=>(hz6[t]||[]).forEach(f=>{gwSet[f.event]=1;}));
+  const gwList=Object.keys(gwSet).map(Number).sort((a,c)=>a-c).slice(0,6);
+  const byGw=squadXpByGw(squad,gwList,(el,gw)=>(hz6[el.team]||[]).filter(f=>f.event===gw).reduce((t,f)=>t+xP(b,el,f),0));
+  const maxGw=byGw.reduce((m,r)=>Math.max(m,r.xp),0)||1;
+  const avgGw=byGw.length?byGw.reduce((t,r)=>t+r.xp,0)/byGw.length:0;
+  const xpBars=byGw.length?'<div class="mw-bars" role="img" aria-label="'+esc('Squad expected points by gameweek: '+byGw.map(r=>'GW'+r.gw+' '+r.xp.toFixed(0)).join(', '))+'">'+
+    byGw.map(r=>'<span class="mw-bar'+(r.xp<avgGw*0.85?' lo':'')+'"><b>'+r.xp.toFixed(0)+'</b><i style="height:'+Math.max(6,Math.round(40*r.xp/maxGw))+'px"></i>GW'+r.gw+'</span>').join('')+'</div>':'';
+  const lowGw=byGw.filter(r=>r.xp<avgGw*0.85);
+  const xpCall=byGw.length?'<b>'+byGw[0].xp.toFixed(1)+' xP</b> <span class="dl-sub">in GW'+byGw[0].gw+(lowGw.length?' · dip in GW'+lowGw.map(r=>r.gw).join(', GW'):' · no dip ahead')+'</span>'+xpBars
+    :'<b>–</b> <span class="dl-sub">fixtures not set yet</span>';
 
   /* Row 3 — Chip. */
   const {left:chipsLeft,none:chipsNone}=chipsInHand(hist,openGw(b,fixtures)||b.cur.id);
@@ -8260,9 +8295,13 @@ async function hydrateMyWeek(host){
         '<span class="qd-meta">'+esc(phaseNote)+' · '+stamp+'</span></div>'+
       mwRow('Captain','captain',capCall,capSide,cap?captainFeatures(b,cnf,cap):null)+
       mwRow('Transfer','transfers',trCall,trSide,transferFeatures(b,hz,best,fr))+
+      (alt?mwRow('Option 2','transfers',altCall,altSide,null):'')+
+      mwRow('Last XI spot','squad',spotCall,spotSide,null)+
       mwRow('Chip','chips',chipCall,chipSide,chipsLeft.length?chipFeatures(adv):null)+
       mwRow('Watchlist','watchlist',wCall,wSide,null)+
       mwRow('Fixture','fixtures',fCall,'',null)+
+      mwRow('Squad xP','squad',xpCall,'',null)+
+      '<div class="dl-sub" style="padding:10px 16px">xP figures are estimates from the Gameweek Edge model on the official FPL feed, worked out at '+stamp+'. Squad xP is your best eleven each week with the captain counted twice. A bar in amber is a week at least 15% below your six-week average.</div>'+
     '</div>'+
     communityStripHtml(b);
 }
