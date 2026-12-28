@@ -1,12 +1,12 @@
 {
- "built": "2026-12-28T11:34:14.424Z",
+ "built": "2026-12-28T22:29:57.493Z",
  "round": 21,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-28T11:34:14.424Z",
+  "generatedAt": "2026-12-28T22:29:57.493Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
