@@ -17236,32 +17236,41 @@ function renderSolver(){
      comparison is like for like with the multi-week plan. */
   const ftAfter=k=>Math.min(ftCap(),Math.max(0,freeT-k)+1);
   const ftBase=ftValue(ftAfter(0));
-  const roll=k=>ftValue(ftAfter(k))-ftBase;
-  const opts=[{k:0,gain:0,hit:0,roll:0,net:0}];let cum=0;
-  moves.forEach((m,i)=>{cum+=m.g;const k=i+1;const hit=Math.max(0,k-freeT)*4;
-    opts.push({k,gain:cum,hit,roll:roll(k),net:cum-hit+roll(k)});});
-  const bestK=opts.reduce((a,c)=>c.net>a.net+1e-9?c:a).k;
+  /* The coming gameweek on its own beside the horizon, as a manager reads
+     it: what the move pays this week after any hit, and what it pays over
+     the whole run after hits and the transfers it spends. */
+  const evs=[];Object.keys(S.hz).forEach(t=>(S.hz[t]||[]).forEach(f=>evs.push(f.event)));
+  const gw1=evs.length?Math.min.apply(null,evs):null;
+  const xp1=e=>(S.hz[e.team]||[]).filter(f=>f.event===gw1).reduce((t,f)=>t+fixtureXP(S.b,e,f),0);
+  moves.forEach(m=>{m.g1=xp1(m.c)-xp1(m.o);});
+  const so=solverOptions(moves,freeT,S.bank,k=>ftValue(ftAfter(k))-ftBase);
+  const opts=so.opts,bestK=so.bestK;
   /* Confidence: the chance the chosen option really beats the runner-up. */
   const hzN=Math.max(1,(S.hz[Object.keys(S.hz)[0]]||[]).length);
   const ranked=opts.slice().sort((a,c)=>c.net-a.net);
   const conf=moveConfidence(ranked.length>1?ranked[0].net-ranked[1].net:ranked[0].net,hzN);
-  const oht=opts.map(o=>'<div class="dl-row'+(o.k===bestK?' solver-best':'')+'">'+
-    '<span class="dl-grow"><span class="dl-nm">'+(o.k===0?'Roll: 0 transfers':o.k+' transfer'+(o.k>1?'s':''))+
-      (o.k===bestK?' <span class="badge badge-green">best</span>':'')+'</span>'+
-    '<span class="dl-sub">'+(o.hit?'−'+o.hit+' hit':'no hit')+
-      (o.roll?' · '+(o.roll<0?'−'+(-o.roll).toFixed(1)+' roll spent':'+'+o.roll.toFixed(1)+' rolled'):'')+'</span></span>'+
-    '<span class="dl-col mono">+'+o.gain.toFixed(1)+'</span>'+
-    '<span class="dl-col mono" style="color:'+(o.net>=0?'var(--green)':'var(--red)')+'">'+(o.net>=0?'+':'')+o.net.toFixed(1)+'</span></div>').join('');
+  const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+  const col=v=>v>=0?'var(--green)':'var(--red)';
+  const oht=opts.map(o=>'<div class="dl-row solver-opt'+(o.k===bestK?' solver-best':'')+'" style="align-items:flex-start">'+
+    '<span class="dl-grow" style="display:block;min-width:0">'+
+      '<span class="dl-nm" style="display:block;white-space:normal">'+(o.k===0?'Roll: 0 transfers':o.k+' transfer'+(o.k>1?'s':''))+
+        (o.k===bestK?' <span class="badge badge-green">recommended</span>':'')+'</span>'+
+      o.moves.map(m=>'<span style="display:block;font-weight:600;white-space:normal">'+esc(m.o.web_name)+' → '+esc(m.c.web_name)+'</span>').join('')+
+      '<span class="dl-sub" style="display:block;white-space:normal">'+
+        (o.k?'Sell '+money(o.sell)+' · buy '+money(o.buy)+' · ':'')+'ITB '+money(o.bankAfter)+' · '+(o.hit?'hit −'+o.hit:'hit 0')+
+        (o.roll?' · '+(o.roll<0?'−'+(-o.roll).toFixed(1)+' roll spent':'+'+o.roll.toFixed(1)+' rolled'):'')+'</span></span>'+
+    '<span class="dl-col mono" style="color:'+col(o.net1)+'">'+sgn(o.net1)+'</span>'+
+    '<span class="dl-col mono" style="color:'+col(o.net)+';font-weight:700">'+sgn(o.net)+'</span></div>').join('');
   const show=moves.slice(0,Math.max(bestK,1));
   const mht=show.map((m,i)=>'<div class="dl-row">'+
     '<span class="solver-idx">'+(i+1)+'</span>'+
     '<span class="dl-grow" style="display:block"><span class="dl-nm">'+esc(m.o.web_name)+'  →  '+esc(m.c.web_name)+'</span>'+
     '<span class="dl-sub">'+crest(S.b,m.o.team,12)+' '+teamShort(S.b,m.o.team)+' out · '+crest(S.b,m.c.team,12)+' '+teamShort(S.b,m.c.team)+' in · '+money(m.c.now_cost)+lgRunTag(S.b,m.c.team,S.ctx)+'</span></span>'+
     '<span class="dl-col mono" style="color:var(--green)">+'+m.g.toFixed(1)+'</span></div>').join('');
-  box.innerHTML='<div class="dl"><div class="dl-row head"><span class="dl-grow">Plan</span><span class="dl-col">xP+</span><span class="dl-col">net</span></div>'+oht+'</div>'+
+  box.innerHTML='<div class="dl"><div class="dl-row head"><span class="dl-grow">Compare options</span><span class="dl-col">'+(gw1?'GW'+gw1:'Next')+'</span><span class="dl-col">'+hzN+' GW</span></div>'+oht+'</div>'+
     '<div class="card-title" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">Recommended: '+(bestK===0?'roll your transfer':bestK+' move'+(bestK>1?'s':''))+' '+confChip(conf,'Conf')+'</div>'+
     (bestK>0?'<div class="dl">'+mht+'</div>':'<div class="dl-sub">No move clears the points its −4 would cost. Bank the transfer for next week.</div>')+
-    '<div class="dl-sub" style="margin-top:8px">xP+ = extra projected points over the horizon; net subtracts −4 hits <b>and the value of the transfers you spend</b>. '+
+    '<div class="dl-sub" style="margin-top:8px">Both columns are net projected points against rolling. <b>'+(gw1?'GW'+gw1:'Next')+'</b> is the coming gameweek alone after any −4 hit. <b>'+hzN+' GW</b> is the whole horizon after hits <b>and the value of the transfers you spend</b>, and it decides the recommendation. ITB is the money left in the bank after the moves. '+
     'A banked transfer is worth real points, two in a week is what fixes a squad without a hit, so an option that rolls is credited for it rather than scored as if doing nothing were free. '+
     saleNote(S.sale)+' A strong greedy heuristic on horizon xP. Exact for a single transfer. '+
     '<b>Confidence '+conf+'/100</b> is the chance the recommended option beats the next best one, assuming a typical projection error of ±'+MOVE_SD_PER_GW+' points a gameweek. It is an estimate, not a measured hit rate.</div>';
