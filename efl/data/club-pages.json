@@ -1,12 +1,12 @@
 {
- "built": "2026-12-27T19:49:13.304Z",
+ "built": "2026-12-28T01:07:25.655Z",
  "round": 21,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-27T19:49:13.304Z",
+  "generatedAt": "2026-12-28T01:07:25.655Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -8946,12 +8946,6 @@
      "position": "DEF",
      "status": "injured",
      "news": "Knee Injury"
-    },
-    {
-     "name": "A. Al-Hamadi",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Ankle Injury, expected back 28 Dec"
     },
     {
      "name": "M. Lowe",
