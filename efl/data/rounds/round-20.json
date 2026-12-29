@@ -32867,5 +32867,167 @@
       "3448": 105
     }
   },
-  "result": null
+  "result": {
+    "gradedAt": "2026-12-29T23:40:51.689Z",
+    "attribution": "clean",
+    "window": {
+      "lastKickoff": "2026-12-29T20:15:00.000Z",
+      "nextRoundKickoff": "2027-01-01T12:30:00.000Z"
+    },
+    "fixtures": {
+      "played": 72,
+      "total": 72
+    },
+    "pointsField": "totalPoints",
+    "clubBasis": "official-points",
+    "crowdClubs": {
+      "ids": [
+        "35",
+        "25"
+      ],
+      "value": 12
+    },
+    "squad": {
+      "players": [
+        {
+          "id": "222340",
+          "name": "V. Johansson",
+          "club": "Stoke City",
+          "position": "GK",
+          "points": 8
+        },
+        {
+          "id": "432418",
+          "name": "O. Pearce",
+          "club": "York City",
+          "position": "FWD",
+          "points": 12
+        },
+        {
+          "id": "229594",
+          "name": "P. Neumann",
+          "club": "Birmingham City",
+          "position": "DEF",
+          "points": 0
+        },
+        {
+          "id": "241289",
+          "name": "B. Wilmot",
+          "club": "Stoke City",
+          "position": "DEF",
+          "points": 9
+        },
+        {
+          "id": "432647",
+          "name": "L. Wing",
+          "club": "Reading",
+          "position": "MID",
+          "points": 26
+        },
+        {
+          "id": "523851",
+          "name": "J. Moylan",
+          "club": "Cardiff City",
+          "position": "MID",
+          "points": 36
+        },
+        {
+          "id": "220336",
+          "name": "C. Lakin",
+          "club": "Barnet",
+          "position": "MID",
+          "points": 21
+        }
+      ],
+      "total": 112,
+      "unresolved": 0,
+      "formation": "1-2-3-1"
+    },
+    "captain": {
+      "id": "432418",
+      "points": 12,
+      "rank": 4,
+      "ties": 1,
+      "wasBest": false,
+      "bestPoints": 36,
+      "bestId": "523851",
+      "foregonePerMultiple": 24,
+      "vsOwnMean": -4
+    },
+    "clubs": {
+      "basis": "official-points",
+      "total": 18,
+      "perClub": [
+        {
+          "id": "104",
+          "value": 12,
+          "outcome": {
+            "played": 2,
+            "wins": 1,
+            "draws": 1,
+            "losses": 0,
+            "goalsFor": 3,
+            "goalsAgainst": 1,
+            "cleanSheets": 1,
+            "leaguePoints": 4
+          }
+        },
+        {
+          "id": "38",
+          "value": 6,
+          "outcome": {
+            "played": 2,
+            "wins": 0,
+            "draws": 2,
+            "losses": 0,
+            "goalsFor": 2,
+            "goalsAgainst": 2,
+            "cleanSheets": 0,
+            "leaguePoints": 2
+          }
+        }
+      ],
+      "fieldMean": 8.805555555555555,
+      "fieldMeanTwo": 17.61111111111111,
+      "bestTwo": 38,
+      "percentile": 0.5208333333333333
+    },
+    "baselines": {
+      "randomMean": 14.48,
+      "randomMedian": 13,
+      "randomSamples": 2000,
+      "percentile": 1,
+      "naive": 82,
+      "ceiling": 211,
+      "ceilingFormation": "1-2-3-1",
+      "fieldMean": 2.085531180675376,
+      "fieldMeanSeven": 14.598718264727632
+    },
+    "model": {
+      "n": 4057,
+      "rho": 0.6936430035170097,
+      "topDecileLift": 4.107587813805795,
+      "byPosition": {
+        "GK": {
+          "n": 403,
+          "rho": 0.7380757406508665
+        },
+        "DEF": {
+          "n": 1255,
+          "rho": 0.7306657196527726
+        },
+        "MID": {
+          "n": 1400,
+          "rho": 0.7955154153043222
+        },
+        "FWD": {
+          "n": 999,
+          "rho": 0.7273931459120174
+        }
+      }
+    },
+    "universe": {
+      "players": 4057
+    }
+  }
 }
