@@ -21,8 +21,9 @@ import { extractFn } from './extract.mjs';
 import { loadRows, examples, score } from './minutes-data.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TRAIN = ['2022-23', '2023-24', '2024-25'];
-const TEST = '2025-26';
+/* Overridable so a study can hold out a different season (docs/MODELLING.md, P13). */
+const TRAIN = (process.env.TRAIN_SEASONS || '2022-23,2023-24,2024-25').split(',');
+const TEST = process.env.TEST_SEASON || '2025-26';
 const L2 = 1e-3;
 
 const htmlPath = join(ROOT, 'index.html');

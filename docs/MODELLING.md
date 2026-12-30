@@ -134,6 +134,27 @@ The defensible levers are the ones that change the distribution rather
 than the mean, `pointsDist` and `squadSim`, which already price hauls for
 captaincy and rank.
 
+### Recent minutes for the whole pool (P13, pass mark set before the run)
+
+The learned minutes model has two weight sets. The sharper one ('recent')
+needs a player's last five gameweeks. The live app loads those only for the
+linked squad and for players a manager opens, so most of the pool is
+projected from season totals ('base'). The question: does giving every
+player his recent minutes improve the points forecast?
+
+**Setup.** Walk-forward, deadline flags on, fixtures neutral, and club games
+as the denominator, as the app does. Same rows, same scoring, same weights;
+the only difference is whether `_recent` is set. History is one entry per
+gameweek, because that is the shape the FPL live endpoint gives for every
+player at once. Two held-out seasons: 2025-26 on the shipped weights, and
+2024-25 on weights refitted on 2022-23 and 2023-24 only.
+
+**Pass mark, written before the run.** On BOTH held-out seasons:
+1. MAE on all player-gameweeks: better, whole 95% interval below zero.
+2. MAE when he played: not "worse".
+3. Rank correlation per gameweek: not "worse".
+4. Mean points of the top ten by projection: not "worse".
+
 ### FPL flags, measured (P10, studied and not shipped)
 
 `dev/fetch-flags.mjs` rebuilds what a manager saw at every deadline since
