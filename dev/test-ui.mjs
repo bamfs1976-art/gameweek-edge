@@ -2663,13 +2663,18 @@ section('no accounts: a first visit stores no identifier, sends a bare count and
   await p.waitForTimeout(1200);
   ok(tracked.length === n, 'after an objection a new visit is not counted');
 
-  /* Every panel, looking for a door to something that no longer exists. */
+  /* Every panel, looking for a door to something that no longer exists.
+     The in-app Claude features were removed, so the name is still banned.
+     The one exception is the tile that copies the public connector's address
+     (alsoHereItems): its two exact phrases are taken out before the search,
+     so any other mention of Claude, on that screen or another, still fails. */
   const left = await p.evaluate(async () => {
     const bad = [];
     for (const id of Object.keys(PANELS)) {
       try { openPanel(id); } catch (e) { bad.push(id + ': ' + e.message); continue; }
       await new Promise((r) => setTimeout(r, 350));
-      const m = document.getElementById('main'), t = m ? m.innerText : '';
+      const m = document.getElementById('main'), t = (m ? m.innerText : '')
+        .replaceAll('Ask GWE in Claude', '').replaceAll('then add it in Claude as a custom connector', '');
       const hit = t.match(/sign in(?! page)|log in|free account|\bAI\b|claude|push alert|telegram|send feedback|unlock with pro/i);
       if (hit && !/open fantasy\.premierleague\.com/i.test(t)) bad.push(id + ': ' + hit[0]);
     }
