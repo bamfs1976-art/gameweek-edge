@@ -17,7 +17,7 @@ Vanilla JavaScript in one file, `index.html`. No framework.
 - Compare with the live model and with recent form, on seasons the change wasn't fitted on.
 - Use the paired gameweek interval in `scripts/confidence.mjs`. If it crosses zero, the result is "unclear", not "better".
 - Report results that failed as well. Record both kinds in `docs/MODELLING.md`.
-- Say which test setup a number came from. The public backtest table and `docs/MODELLING.md` treat injury flags differently, so their figures don't match.
+- Say which test setup a number came from. The public backtest table and `dev/backtest-vaastav.mjs` both use injury flags, but only the table includes defensive contributions, so recent seasons don't match exactly.
 - Changing any projection or probability needs the owner's yes, even when it passes.
 - Never write a graded pick after a deadline, and never edit one in `data/record/`.
 

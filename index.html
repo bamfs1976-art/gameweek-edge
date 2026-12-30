@@ -2912,7 +2912,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .dash-next{margin:18px 0 4px}
 .dash-next-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:640px){.dash-next-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.dash-next-b{display:block;width:100%;text-align:left;cursor:pointer;padding:10px 12px;
+.dash-next-b{display:block;width:100%;text-decoration:none;box-sizing:border-box;text-align:left;cursor:pointer;padding:10px 12px;
   border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--border-2);
   transition:border-color .14s var(--ease),background .14s var(--ease)}
 .dash-next-b:hover{border-color:var(--green);background:var(--green-soft)}
@@ -7836,7 +7836,8 @@ async function hydrateOnboard(host){
         '<li>Free, no account needed</li><li>Official FPL data</li><li>No ads</li>'+
         '<li><a href="/record/" target="_blank" rel="noopener">Every prediction graded in public</a></li>'+
         '<li><a href="/welcome">See what’s inside</a></li>'+
-      '</ul>';
+      '</ul>'+
+      alsoHere();
     return;
   }
   host.innerHTML='<div class="ltf-hero card ob">'+obSteps(step)+skel(4)+'</div>';
@@ -8303,7 +8304,7 @@ async function hydrateMyWeek(host){
       mwRow('Squad xP','squad',xpCall,'',null)+
       '<div class="dl-sub" style="padding:10px 16px">xP figures are estimates from the Gameweek Edge model on the official FPL feed, worked out at '+stamp+'. Squad xP is your best eleven each week with the captain counted twice. A bar in amber is a week at least 15% below your six-week average.</div>'+
     '</div>'+
-    communityStripHtml(b);
+    communityStripHtml(b)+alsoHere();
 }
 
 /* ── Model Accountability: the model graded in public ─────
@@ -8555,6 +8556,16 @@ function dashCz(k,act){
 function rerenderDashboard(){const h=window._dashHost;
   if(h&&h.isConnected){const y=window.scrollY;Promise.resolve(hydrateDashboard(h)).then(()=>{
     window.scrollTo(0,y);const c=document.getElementById('dash-cust');if(c)c.scrollIntoView({block:'nearest'});}).catch(()=>{});}}
+/* The two things here a manager would not guess exist. On the first-visit
+   screen and My Week as well as Overview, because those are where people
+   land: links only on Overview would be seen by almost nobody. */
+function alsoHereItems(){
+  return '<a class="dash-next-b" href="/fantasy-efl/"><span class="dash-next-t">Fantasy EFL →</span>'+
+      '<span class="dash-next-s">Free picks for the Championship, League One and League Two</span></a>'+
+    '<button type="button" class="dash-next-b" onclick="socCopyText(\'https://gameweekedge.co.uk/api/mcp\',\'Connector address\')"><span class="dash-next-t">Ask GWE in Claude</span>'+
+      '<span class="dash-next-s">Tap to copy the address, then add it in Claude as a custom connector</span></button>';
+}
+function alsoHere(){return '<div class="dash-next"><div class="dash-next-row">'+alsoHereItems()+'</div></div>';}
 function dashNextSteps(mid){
   /* Two contextual next-actions, not a link grid — the More index carries
      the full map. Linked managers plan; unlinked visitors explore. */
@@ -8565,6 +8576,7 @@ function dashNextSteps(mid){
       '<button type="button" class="dash-next-b" onclick="openPanel(\''+id+'\')">'+
         '<span class="dash-next-t">'+esc(PANELS[id].label)+' →</span>'+
         '<span class="dash-next-s">'+esc(NEXT_WHY[id])+'</span></button>').join('')+
+    alsoHereItems()+
     '</div></div>';
 }
 
@@ -9161,8 +9173,7 @@ async function hydrateDashboard(host){
    its pre-rendered copy (scripts/seo/prerender.mjs evaluates this same
    function, so a crawler and a reader see one table). Pure: data in, HTML
    out. It shows both cuts, "when the player played" and "every row", because
-   the model wins the first and loses the second in recent seasons, and a
-   table that showed only the flattering one would not be a backtest. */
+   a table that showed only the more flattering one would not be a backtest. */
 function backtestTable(bt){
   if(!bt||!Array.isArray(bt.seasons)||!bt.seasons.length)return '';
   const f3=v=>v==null||!isFinite(v)?'\u2013':Number(v).toFixed(3);
@@ -9200,6 +9211,7 @@ function backtestTable(bt){
     '<p class="dl-sub" style="margin:10px 0 0;font-size:12px;line-height:1.5">Mean absolute error in FPL points per player-gameweek: lower is better, and the better of model and form is in bold. '+
       'Walk-forward with no lookahead: each gameweek is forecast from the gameweeks before it only. Fixture difficulty is held neutral, so this grades the points core, not the fixture model. '+
       '<b>Proxy</b> seasons predate expected-goals data, so the same model was fed actual goals and assists instead. They show the shape and are never pooled into the headline. '+
+      'Seasons from 2022-23 include the injury flags FPL showed at each deadline, as the live app does. An earlier version of this table left them out, which made the model look worse on games a player missed. '+
       'Source: data/backtest-history.json, built '+esc(bt.built||'offline')+' by dev/backtest-history.mjs. Export it as CSV from the menu.</p>';
 }
 async function hydrateMethodology(host){

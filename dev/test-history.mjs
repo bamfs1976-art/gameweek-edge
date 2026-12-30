@@ -326,12 +326,18 @@ console.log('• the multi-season backtest separates what it can grade from what
        wrong about the model. */
     /* The figure moves whenever the model does: update it to what
        `node dev/backtest-vaastav.mjs 2023-24` prints for the
-       appearance-conditional row with no deadline flags (move
-       dev/fixtures/flags/2023-24.json aside), which is how this runner
-       grades. 2.157 before the learned minutes model (P9), 2.086 after. */
+       appearance-conditional row on the full season. Both runners now grade
+       with deadline flags. 2.157 before the learned minutes model (P9),
+       2.086 after it without flags, 2.075 with them. */
     const s2324 = B.seasons.find((s) => s.season === '2023-24');
-    ok(s2324 && Math.abs(s2324.appear.model - 2.086) < 0.01,
+    ok(s2324 && Math.abs(s2324.appear.model - 2.075) < 0.005,
       'the 2023-24 figure reproduces dev/backtest-vaastav.mjs');
+    ok(s2324 && Math.abs(s2324.all.model - 1.699) < 0.005,
+      'and so does the figure that counts games he missed');
+    /* The app sees FPL's injury flags, so a season graded as shipped must
+       see them too. A proxy season has none on record and must say so. */
+    ok(B.seasons.every((s) => s.flags === (s.mode === 'shipping')),
+      'every shipped season is graded with deadline flags, and proxies are not');
   }
 }
 

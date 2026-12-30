@@ -98,3 +98,9 @@ show('MAE when he did not play', ae('base'), ae('recent'), (r) => !r.played);
 show('MAE all, form -> live (base)', ae('form'), ae('base'));
 show('MAE all, form -> recent', ae('form'), ae('recent'));
 show('Brier, will he appear', (r) => (r.pb - r.played) ** 2, (r) => (r.pr - r.played) ** 2);
+/* The live app mixes the two: 'recent' for the linked squad, 'base' for the
+   pool he is compared with. How far apart are they on the same player? */
+const mean = (f, k) => { const g = scored.filter(f); return g.reduce((s, r) => s + k(r), 0) / g.length; };
+for (const [l, f] of [['projected 4+', (r) => r.base >= 4], ['projected 3 to 4', (r) => r.base >= 3 && r.base < 4], ['projected under 3', (r) => r.base < 3]]) {
+  console.log(`  mixing gap, ${l.padEnd(18)} n=${String(scored.filter(f).length).padStart(5)}  recent minus base ${mean(f, (r) => r.recent - r.base).toFixed(3)}, actual minus base ${mean(f, (r) => r.y - r.base).toFixed(3)}, actual minus recent ${mean(f, (r) => r.y - r.recent).toFixed(3)}, gap over 0.5 for ${(100 * mean(f, (r) => Math.abs(r.recent - r.base) > 0.5 ? 1 : 0)).toFixed(0)}%`);
+}

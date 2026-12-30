@@ -140,6 +140,8 @@ console.log('\n• fpl_backtest: the file, faithfully');
   const lost = BT.seasons.filter((s) => !s.all.beatsForm).length;
   ok(out.caveat.includes('in ' + (BT.seasons.length - lost) + ' of ' + BT.seasons.length), 'the all-rows losses are counted in the caveat');
   ok(out.seasons.every((s) => /as shipped|proxy/.test(s.data)), 'proxy seasons are labelled');
+  ok(/still expects some points/.test(out.caveat) === (lost > 0), 'the reason for a loss is given only when there is one');
+  ok(/injury flags/.test(out.caveat), 'the caveat says which seasons saw injury flags');
 }
 
 console.log('\n• Methodology table');

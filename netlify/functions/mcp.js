@@ -705,9 +705,11 @@ const TOOLS = [
         caveat: 'Error is mean absolute error in FPL points per player-gameweek. When the player '
           + 'plays, the model beat form in ' + seasons.filter((x) => x.beats_form_when_played).length
           + ' of ' + seasons.length + ' seasons. Counting the games a player missed too, it beat form in '
-          + seasons.filter((x) => x.beats_form_all_rows).length + ' of ' + seasons.length + ': the model '
-          + 'still expects some points from a player who then sits out. Seasons before 2022-23 are a '
-          + 'proxy and are never pooled into the headline.',
+          + seasons.filter((x) => x.beats_form_all_rows).length + ' of ' + seasons.length
+          + (seasons.every((x) => x.beats_form_all_rows) ? '. '
+            : ': the model still expects some points from a player who then sits out. ')
+          + 'Seasons from 2022-23 use the injury flags FPL showed at each deadline. Earlier seasons are a '
+          + 'proxy with no flags on record, and are never pooled into the headline.',
         method: bt.method + ' Full table: ' + SITE + '/methodology.',
       };
     },

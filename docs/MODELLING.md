@@ -155,6 +155,34 @@ player at once. Two held-out seasons: 2025-26 on the shipped weights, and
 3. Rank correlation per gameweek: not "worse".
 4. Mean points of the top ten by projection: not "worse".
 
+**Result: failed, not shipped** (`dev/backtest-recent-pool.mjs`).
+
+| Season total to recent | 2025-26 | 2024-25 |
+|---|---|---|
+| 1. MAE, all | 1.790 to 1.784, unclear | 1.707 to 1.721, **worse** |
+| 2. MAE when he played | 2.102 to 2.142, **worse** | 2.010 to 2.070, **worse** |
+| 3. Rank correlation per GW | 0.505 to 0.549, better | 0.524 to 0.554, better |
+| 4. Top-ten points per player | 4.594 to 4.473, unclear | 5.094 to 4.921, unclear |
+
+It is better at saying who will appear (Brier 0.117 to 0.099 and 0.115 to
+0.097) and at ordering the whole pool. It is worse on the points of those
+who play, and the top ten did not improve. This matches P10: better minutes
+do not become better points until the scoring layer is corrected.
+
+**A side effect to know about.** The live app already mixes the two: recent
+minutes for the linked squad, season totals for the players it is compared
+with. On the same player the two differ by more than 0.5 points for 38% to
+46% of those projected under 3 points, and for 8% to 9% of those projected
+4 or more. So a transfer comparison between fringe players can partly be a
+comparison between two versions of the model. Not fixed here, because it
+changes projections.
+
+**The public backtest was graded without injury flags.** Until December 2026
+`dev/backtest-history.mjs` treated every player as fit, so it reported the
+model losing to form on all rows in 2023-24, 2024-25 and 2025-26. It now
+reads the deadline flags, like `dev/backtest-vaastav.mjs`. No projection
+changed. Both runners still divide by appearances, not club games.
+
 ### FPL flags, measured (P10, studied and not shipped)
 
 `dev/fetch-flags.mjs` rebuilds what a manager saw at every deadline since

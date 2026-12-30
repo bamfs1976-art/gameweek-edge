@@ -97,6 +97,15 @@ function loadPositions(season) {
   return m;
 }
 
+/* The FPL flags a manager saw at each deadline (dev/fetch-flags.mjs). The live
+   app has them, so a season graded without them is graded blind: until
+   December 2026 this runner told the model every injured player was fit,
+   while dev/backtest-vaastav.mjs did not. They exist from 2022-23 only. */
+function loadFlags(season) {
+  const p = join(ROOT, 'dev', 'fixtures', 'flags', season + '.json');
+  return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')).gws : null;
+}
+
 function runSeason(season) {
   const gwPath = join(SRC, season, 'merged_gw.csv');
   if (!existsSync(gwPath)) return null;
@@ -105,6 +114,9 @@ function runSeason(season) {
 
   const { header, index, rows: raw } = parseCsv(readFileSync(gwPath, 'utf8'));
   const era = detectEra(header);
+  const flags = loadFlags(season);
+  if (era.xg && !flags) throw new Error(`${season}: no deadline flags, so it cannot be graded as shipped`);
+  const flagOf = (gw, id) => (flags && flags[gw] && flags[gw].flags[id]) || ['a', null];
   const gwCol = index.GW !== undefined ? index.GW : index.round;
 
   const rows = [];
@@ -166,8 +178,9 @@ function runSeason(season) {
       const xa90 = era.xg ? a.xa * per90 : a.as * per90;
       const xgc90 = era.xgc ? a.xgc * per90 : a.gc * per90;
 
+      const [status, chance] = flagOf(gw, r.element);
       const el = {
-        element_type: r.type, status: 'a', chance_of_playing_next_round: null,
+        element_type: r.type, status, chance_of_playing_next_round: chance,
         minutes: a.min, starts: a.st,
         expected_goals_per_90: String(xg90),
         expected_assists_per_90: String(xa90),
@@ -232,6 +245,7 @@ function runSeason(season) {
     season,
     mode: era.xg ? 'shipping' : 'proxy',
     era,
+    flags: !!flags,
     gws: gws.length,
     appear: mae(appear),
     all: mae(all),
@@ -279,7 +293,7 @@ const pooled = (key) => {
 const artefact = {
   v: 1,
   built: new Date().toISOString().slice(0, 10),
-  method: 'Walk-forward, no lookahead. Fixture conditioning neutralised, so this grades the per-90 scoring core rather than the fixture model. Appearance-conditional MAE is the headline; see dev/backtest-history.mjs.',
+  method: 'Walk-forward, no lookahead. Fixture conditioning neutralised, so this grades the per-90 scoring core rather than the fixture model. Appearance-conditional MAE is the headline; see dev/backtest-history.mjs. Seasons from 2022-23 include the injury flags FPL showed at each deadline, as the live app does.',
   modes: {
     shipping: 'The model as it ships, on the expected-goals inputs it actually reads. Available from 2022-23, when those columns enter the dataset.',
     proxy: 'The same model structure fed realised rates in place of the expected ones that did not exist yet. A different, noisier model — reported for shape, never pooled into a headline.',
