@@ -137,7 +137,7 @@ function bestCard(r, index) {
     <div class="pick-name">${clubLink(club)}</div>
     <div class="pick-meta">
       ${divisionBadge(club.division)}
-      <span>${esc(ordinal(club.position))} · ${club.points} pts from ${club.played}</span>
+      <span>${esc(ordinal(club.position))}${club.played ? ` · ${club.points} pts from ${club.played}` : ''}</span>
     </div>
     <div class="pick-fix">
       ${first ? fdrCell(first.rating) : fdrCell(null)}

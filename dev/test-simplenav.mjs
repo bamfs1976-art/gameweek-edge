@@ -397,6 +397,18 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   await ctx.close();
 }
 
+/* ── one armband, even when two players tie ── */
+{
+  const { ctx, page } = await open('beginner', '/scout');
+  const caps = await page.evaluate(async () => { const real = window.xP, sc = window.scoutScored;
+    window.scoutScored = (b, nf) => sc(b, nf).map(s => ({ ...s, p: 5 })); window.xP = () => 5;
+    const h = document.createElement('div'); document.body.appendChild(h);
+    try{ await hydrateScout(h); }finally{ window.xP = real; window.scoutScored = sc; }
+    const n = [h.querySelectorAll('.pp').length, h.querySelectorAll('.pp-badge').length].join(); h.remove(); return n; });
+  check('scout: eleven players on the same points still means one captain', caps, '11,1');
+  await ctx.close();
+}
+
 /* ── switching depth rebuilds the page in place ── */
 {
   const { ctx, page } = await open('beginner', '/overview');

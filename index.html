@@ -25227,8 +25227,10 @@ async function hydrateScout(host){
      from the model directly and does not need this week's XI. */
   if(!team){host.innerHTML=stateBox('spark','Predictions not ready','Expected points appear once the gameweek’s fixtures are set.')+askCardHtml();
     wireAsk(host);return;}
-  const capP=Math.max.apply(null,team.xi.map(s=>s.p));
-  const cell=(s)=>{const isCap=s.p===capP;const el=s.el;
+  /* One armband. Two players on the same points used to get one each; the
+     captain model Home uses breaks the tie. */
+  const capM=captainModel(b,nf,team.xi.map(s=>s.el),1).picks[0];
+  const cell=(s)=>{const isCap=!!capM&&s.el.id===capM.el.id;const el=s.el;
     return '<div class="pp'+(isCap?' is-cap':'')+'">'+(isCap?'<span class="pp-badge">C</span>':'')+
       ppFigure(b,el)+
       '<span class="pp-nm">'+esc(el.web_name)+'</span>'+

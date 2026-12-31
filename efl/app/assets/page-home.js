@@ -183,7 +183,7 @@ function clubCard(rec, ctx) {
     <div class="pick-name">${esc(c.name)}</div>
     <div class="pick-meta">
       ${divisionBadge(c.division)}
-      <span>${esc(ordinal(c.position))} · ${c.points} pts from ${c.played}</span>
+      <span>${esc(ordinal(c.position))}${c.played ? ` · ${c.points} pts from ${c.played}` : ''}</span>
     </div>
     ${fixtureLine(first, ctx)}
     <p class="pick-why">${esc(rec.summary)}</p>

@@ -40,7 +40,7 @@ season starts the weekend of 15–16 August.
 **3. Set up the X profile (10 min).** Create/claim **@gameweekedge**,
    paste the bio from `MARKETING.md` §5, upload the profile picture
    (`assets/social/gwe-profile-400.png`) and the header banner
-   (`assets/social/gwe-banner-1500x500.png`) — both already delivered
+   (`assets/social/x-header-1500x500.png`) — both already delivered
    in chat too.
 
 **3b. Delete the env-values file (1 min).** Once every value from the

@@ -670,9 +670,8 @@ export function mapOfficialSquads(squads, competitions, table = {}) {
       division: competitions[String(s.competitionId)] || 'championship',
       position: s.leaguePosition,
       /* The feed gives a league position and a recent-form string but no
-         played/won/drawn/lost and no goals. Those come from the match scores
-         in the rounds document (clubTable). Without them they stay zero,
-         which the model reads as "no separation" rather than as "nil". */
+         played/won/drawn/lost and no goals. Those stay zero unless a
+         caller passes a counted table (clubTable), which the model reads as "no separation" rather than as "nil". */
       ...(table[String(s.id)] || {}),
       form,
       last5: { played: form.length, points, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0 },
@@ -798,7 +797,10 @@ export function buildOfficialSnapshot({ squads, players, rounds }, opts = {}) {
      changed and here is how" and a page of plausible nonsense. */
   const warnings = assertOfficialShape({ squads, players, rounds });
   const competitions = mapCompetitions(squads, opts.competitions);
-  const table = opts.countResults === false ? {} : clubTable(rounds);
+  /* Off by default. Counted results failed their pass mark as a fixture
+     difficulty input (E1 in docs/MODELLING.md), so the ratings do not use
+     them. dev/backtest-efl-fixtures.mjs switches them on to re-test. */
+  const table = opts.countResults === true ? clubTable(rounds) : {};
   const counted = Object.keys(table).length > 0;
   const clubs = mapOfficialSquads(squads, competitions, table);
   const clubsById = Object.fromEntries(clubs.map((c) => [c.id, c]));

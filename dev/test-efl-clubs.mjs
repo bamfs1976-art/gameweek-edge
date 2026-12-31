@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { buildSampleSnapshot } from '../efl/app/assets/sample-data.js';
-import { normaliseSnapshot } from '../efl/app/assets/provider.js';
+import { normaliseSnapshot, clubTable } from '../efl/app/assets/provider.js';
 import { buildContext, roundPicks, buildSquad, playerScore } from '../efl/app/assets/model.js';
 import * as cl from '../efl/app/assets/clubs.js';
 import { checklist } from '../efl/app/assets/deadline.js';
@@ -185,6 +185,23 @@ ok('the page, the dashboard warning and the guide are wired in', () => {
   for (const f of ['club-uses/index.html', 'assets/clubs.js', 'assets/page-club-uses.js']) {
     const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
     assert.ok(!src.includes('—'), `${f} has an em dash`);
+  }
+});
+
+ok('club results are counted only from completed matches with a real score', () => {
+  const g = (homeId, awayId, homeScore, awayScore, status = 'completed') => ({ homeId, awayId, homeScore, awayScore, status });
+  const rounds = [{ roundNumber: 1, games: [g(1, 2, 2, 0), g(3, 4, 1, 1)] },
+    { roundNumber: 2, games: [g(2, 1, 0, 0), g(4, 3, null, null), g(3, 1, 5, 0, 'scheduled')] }];
+  const t = clubTable(rounds);
+  assert.deepEqual([t[1].played, t[1].won, t[1].drawn, t[1].points, t[1].goalsFor, t[1].goalsAgainst, t[1].cleanSheets], [2, 1, 1, 4, 2, 0, 2]);
+  assert.deepEqual([t[1].home.played, t[1].away.played, t[3].played], [1, 1, 1]);
+  assert.equal(clubTable(rounds, { before: 2 })[1].played, 1);
+});
+
+ok('a club with no played count never shows "0 pts from 0"', () => {
+  for (const f of ['page-home.js', 'page-clubs.js']) {
+    const src = readFileSync(join(APP, 'assets', f), 'utf8');
+    assert.match(src, /\.played \? ` · \$\{\w+\.points\} pts from/, f);
   }
 });
 

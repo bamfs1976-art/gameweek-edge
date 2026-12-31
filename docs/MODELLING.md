@@ -893,3 +893,27 @@ If the interval crosses zero the result is "unclear" and nothing ships as an
 improvement. Passing does not ship it either. It changes a rating, so the owner
 decides.
 
+**Result (31 December 2026): failed. Not shipped.** Run on GitHub Actions against
+the live feed with `dev/backtest-efl-fixtures.mjs`: rounds 5 to 20, 618 matches.
+
+| Measure | Live scale | Counted results | Recent form | Gain over live, 95% interval |
+|---|---|---|---|---|
+| Wins, AUC | 0.587 | 0.590 | 0.582 | +0.003 (-0.048 to +0.049), unclear |
+| Clean sheets, AUC | 0.556 | 0.569 | 0.554 | +0.013 (-0.033 to +0.048), unclear |
+
+- Pass mark 1 fails: the interval for wins crosses zero.
+- Pass mark 2 fails: the bottom of the clean sheet interval is below -0.01.
+- Counting was right. League One and League Two matched the feed's positions 24
+  out of 24. The Championship matched 19: Southampton come out 6th on results
+  and the feed has them 10th, which moves the four clubs between.
+- The counted scale does separate matches: rated 1, clubs won 44% and kept a
+  clean sheet 29% of the time. Rated 5, 24% and 18%. But it gives up some of
+  what home advantage already says, so overall it is no clearer than the live one.
+- Exploratory, not in the pass mark: swapping only the fixture part of the
+  recorded player scores made the picks no better and possibly worse. Top ten per
+  position: -0.31 points a player (-0.67 to +0.02), unclear. Rank agreement among
+  players scored 50 or more: -0.028 (-0.052 to -0.002), worse.
+
+So the ratings stay as they are. One lead for a new test, with its own pass mark
+on later rounds: a bigger home advantage beside the counted results. It must not
+be tuned on rounds 5 to 20.
