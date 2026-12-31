@@ -68,8 +68,8 @@ Contrast: body text ≥ 4.5:1, large text/UI ≥ 3:1 (WCAG 2.2 AA), measured by 
 
 ## 7. Typography
 - **Everything a person reads:** Inter (400–800).
-- **Every number:** IBM Plex Mono with tabular figures.
-- Share cards use the same two faces (`lib/gwe-share.js`).
+- **Every number:** Inter with tabular figures, so columns line up.
+- Share cards still set numbers in IBM Plex Mono (`lib/gwe-share.js`).
 
 ## 8. Layout
 - 8pt spacing grid. 4px radii; pills stay round. Depth from a 1px border, not a shadow.

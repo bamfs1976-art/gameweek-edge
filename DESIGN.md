@@ -1,10 +1,16 @@
 # Gameweek Edge — design system
 
-One product, one voice: a terminal. Dense, calm, exact. A near-black canvas,
-one green, numbers in a monospace face with tabular figures, 4px geometry,
-depth from a 1px line rather than a shadow. Reference feel: a trading
-terminal's discipline with the plain-English copy of a good match report.
-The marketing site (`landing.html`) keeps its own light, editorial look.
+One product, one voice: Home's. A picture first, a big clear number, plain
+sentence headings, and the detail one tap down. One green, 4px geometry, no
+boxes inside boxes. Since 31 December 2026 every page follows Home through the
+"HOUSE STYLE" block at the end of the main style sheet in `index.html`:
+
+- Headings and labels are sentences, never capitals. Club codes stay as codes.
+- Numbers are Inter with fixed-width figures, so columns still line up.
+- No text below 12px (`dev/test-tokens.mjs` enforces it).
+- One pitch: `#0b5a33` and `#0d633a` stripes in both themes, plain two-colour
+  shirts (`hmShirt`), no photos or club badges. Lists and profiles keep both.
+- A sentence is never cut off with an ellipsis. Use `.dl-sub.is-full`.
 
 Everything below ships as CSS custom properties in `index.html`'s token block.
 Components never hardcode colour — if a hue isn't a token, it doesn't exist.

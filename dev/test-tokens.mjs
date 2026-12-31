@@ -134,7 +134,7 @@ for (const [theme, tokens] of [['light', light], ['dark', dark]]) {
    59 distinct sizes down to 7.68px is not a scale. The floor is the part
    that can be enforced without rewriting 281 declarations at once: nothing
    new may go below it, so the file can only improve from here. */
-const FLOOR = 10;
+const FLOOR = 12;
 const sizes = [...html.matchAll(/font-size:\s*([0-9.]+)(px|rem)/g)]
   .map((m) => ({ px: m[2] === 'rem' ? +m[1] * 16 : +m[1], raw: m[0] }));
 const tooSmall = sizes.filter((s) => s.px < FLOOR);
