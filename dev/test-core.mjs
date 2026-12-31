@@ -124,7 +124,7 @@ const pieces = [
   extractFn(html, 'tipsApplyEdits'),
   extractLine(html, /const CACHE_SKEW_MS=[^;]+;/),
   extractFn(html, 'cacheOk'),
-  extractFn(html, 'cached'),
+  extractFn(html, 'cached'), extractFn(html, 'cachedLoad'),
   extractLine(html, /const CACHE_PRUNE_AGE=[^;]+;/),
   extractFn(html, 'pruneCache'),
   extractFn(html, 'memo'),

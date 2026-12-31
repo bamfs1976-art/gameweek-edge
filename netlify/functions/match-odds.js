@@ -105,6 +105,9 @@ exports.handler = async () => {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': rows.length ? 'public, max-age=3600, stale-while-revalidate=21600' : 'public, max-age=600',
+      /* `durable` shares one copy across all of Netlify's locations, so most
+         visitors skip the slow outside fetch. Same time limits as above. */
+      ...(rows.length ? { 'Netlify-CDN-Cache-Control': 'public, durable, max-age=3600, stale-while-revalidate=21600' } : {}),
     },
     body: JSON.stringify({ source: 'football-data.co.uk', fetchedAt: new Date().toISOString(), matches: rows }),
   };

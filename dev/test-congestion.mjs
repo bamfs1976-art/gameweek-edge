@@ -272,7 +272,7 @@ console.log('• cached: a failed fetch is never pinned for the full TTL');
     /* cached() asks cacheOk whether a hit is still good, including whether
        its stamp sits in the future; both come along from the source. */
     grabConst('CACHE_SKEW_MS') + '\n' + grabFn('cacheOk') + '\n' +
-    grabFn('cached') + '\nreturn cached;'
+    grabFn('cached') + '\n' + grabFn('cachedLoad') + '\nreturn cached;'
   )({}, {
     getItem: (k) => (k in store ? store[k] : null),
     setItem: (k, v) => { store[k] = v; },

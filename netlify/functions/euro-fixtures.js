@@ -141,6 +141,8 @@ exports.handler = async (event) => {
       /* Cup calendars move rarely, and a stale one is far cheaper than 50
          upstream requests per visitor. */
       'Cache-Control': 'public, max-age=21600, stale-while-revalidate=86400',
+      /* One copy shared across Netlify's locations; same time limits. */
+      'Netlify-CDN-Cache-Control': 'public, durable, max-age=21600, stale-while-revalidate=86400',
     },
     body: JSON.stringify({ season, from, n, rows: dedupe(rows) }),
   };

@@ -4321,6 +4321,17 @@ async function cached(key,ttl,loader,valid){
   if(ok(MEM[key])){noteData(MEM[key].t);return MEM[key].v;}
   try{const raw=localStorage.getItem('ge-c-'+key);if(raw){const o=JSON.parse(raw);
     if(ok(o)){MEM[key]={t:o.t,v:o.v};noteData(o.t);return o.v;}}}catch(_){}
+  /* Two callers after the same thing share one request, as memo() does. The
+     promise sits in MEM, so Refresh drops it and never joins an old one. */
+  const fk=key+'#inflight';
+  if(MEM[fk])return MEM[fk];
+  const p=cachedLoad(key,now,loader);
+  MEM[fk]=p;
+  const done=()=>{if(MEM[fk]===p)delete MEM[fk];};
+  p.then(done,done);
+  return p;
+}
+async function cachedLoad(key,now,loader){
   const v=await loader();
   /* Never cache a failure. The best-effort loaders (Core Insights, the cup
      calendar, club Elo) resolve to null when the endpoint is unreachable, and
@@ -4892,12 +4903,20 @@ async function bootIdx(){
   }
   return buildIdx();
 }
+const currentEvent=evs=>evs.find(e=>e.is_current)||evs.find(e=>e.is_next)||evs[evs.length-1];
 async function buildIdx(){
   /* Fixtures are fetched ALONGSIDE bootstrap, not after it. The planning
      anchor needs both (see gwAnchor), and boot() is awaited by every panel
      before it can render — so chaining the two would put the whole app
      behind the sum of two round trips instead of the slower one. A fixtures
      failure is not fatal here: the anchor falls back to the event flags. */
+  /* THE OPTIONAL FEEDS GO OUT NOW TOO. They used to be fetched one after
+     another once bootstrap was in, and no page could draw until the last came
+     back: three to five of the 4.5 to 6.8 seconds a first open took on a
+     phone (live site, 31 Dec 2026). The index still waits for all of them, so
+     no projection changes; it waits for the slowest rather than the sum. */
+  const quiet=p=>p.catch(()=>null);
+  const ciP=quiet(loadCoreInsights()),teP=quiet(loadTeamElo()),moP=quiet(loadMatchOdds());
   const busted0=FEED_BUSTED_AT;
   let [b,fixturesForGw]=await Promise.all([
     loadBootstrap(),
@@ -4915,13 +4934,15 @@ async function buildIdx(){
   b.teams.forEach(t=>teams[t.id]=t);
   b.elements.forEach(e=>els[e.id]=e);
   b.element_types.forEach(t=>types[t.id]=t);
-  const cur=b.events.find(e=>e.is_current)||b.events.find(e=>e.is_next)||b.events[b.events.length-1];
+  const cur=currentEvent(b.events);
   /* The planning horizon: the first gameweek with a game still to be
      played. Null between seasons (the new FPL game not yet live in the
      API). Fixtures are what make this answer track the football rather
      than FPL's settling schedule — see gwAnchor — and a fixtures failure
      falls back to the event flags rather than taking bootstrap down. */
   const upcoming=gwAnchor(b.events,fixturesForGw);
+  /* The cup calendar needs the gameweek, so it goes out here. */
+  const efP=quiet(loadEuroFix((upcoming&&upcoming.id)||(cur&&cur.id)||1,6));
   const liveSeason=b.events.some(e=>e.is_current||e.is_next);
   /* Pre-season: no player has logged a minute yet (the same signal the
      suspension watch uses). Before GW1 completes, form/minutes are 0 and
@@ -4953,27 +4974,26 @@ async function buildIdx(){
      effort — never blocks or breaks boot). Guarded everywhere downstream by
      the presence of `_ci`, so absence leaves every projection unchanged. */
   try{
-    const ci=await loadCoreInsights();
+    const ci=await ciP;
     if(ci&&ci.players){idx.coreInsights=ci.season||true;b.elements.forEach(e=>{const c=ci.players[e.id];if(c)e._ci=c;});}
   }catch(_){/* official data only */}
   /* Midweek European / cup calendar for the planning horizon, so the minutes
      model can see the congestion the FPL API cannot. Same contract as above:
      absent or empty simply means no club is congested. */
   try{
-    const startGw=(upcoming&&upcoming.id)||(cur&&cur.id)||1;
-    const ef=await loadEuroFix(startGw,6);
+    const ef=await efP;
     if(ef&&ef.rows&&ef.rows.length){idx.euro=euroIndex(ef);idx.euroSeason=ef.season;}
   }catch(_){/* no congestion signal */}
   /* Club Elo, used only as a prior for clubs we have no offline fit for.
      Absent means the match model behaves exactly as before. */
   try{
-    const te=await loadTeamElo();
+    const te=await teP;
     if(te&&te.elo&&Object.keys(te.elo).length){idx.elo=te.elo;idx.eloSeason=te.season;}
   }catch(_){/* offline-fitted priors only */}
   /* Market odds for the fixtures bookmakers have priced. Absent means the
      fitted model prices every fixture, as before. */
   try{
-    const mo=await loadMatchOdds();
+    const mo=await moP;
     if(mo&&mo.matches&&mo.matches.length){idx.odds=mo.matches;idx.oddsAt=mo.fetchedAt;}
   }catch(_){/* model only */}
   ovrApply(idx);
@@ -8355,8 +8375,21 @@ function hmUnder(el){
   const host=el.querySelector('.hm-under-b');host.innerHTML=skel(5);
   hydrateMyWeek(host).catch(()=>{delete el.dataset.on;host.innerHTML='<p class="sp-why">Couldn’t load the detail. Close this and open it again.</p>';});
 }
+/* The same requests Home makes for a linked team, sent as soon as the player
+   list says which gameweek it is instead of after every other feed is in.
+   Nothing here is used directly: Home asks again and shares the answers. */
+function warmHome(mid){
+  loadHistory(mid).catch(()=>{});
+  loadBootstrap().then(b=>{
+    const gw=currentEvent(b.events).id;
+    loadLive(gw).catch(()=>{});
+    return loadPicks(mid,gw);
+  }).then(p=>Promise.all(p.picks.map(x=>loadSummary(x.element)))).catch(()=>{});
+}
 async function homePage(host){
-  const mid=getMid(),b=await boot();
+  const mid=getMid();
+  if(mid&&!MEM._idx)warmHome(mid);
+  const b=await boot();
   const [fixtures,picks,hist]=await Promise.all([loadFixtures(),mid?loadPicks(mid,b.cur.id):null,mid?loadHistory(mid):null]);
   const nf=captainFix(b,fixtures),dl=spDeadline(b,fixtures),gw=openGw(b,fixtures);
   const xp=e=>nf[e.team]?xP(b,e,nf[e.team]):0,hz=buildHorizon(b,fixtures,5),moves=priceMoves(b);

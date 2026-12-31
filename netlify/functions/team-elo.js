@@ -100,6 +100,8 @@ exports.handler = async (event) => {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'public, max-age=21600, stale-while-revalidate=86400',
+          /* One copy shared across Netlify's locations; same time limits. */
+          'Netlify-CDN-Cache-Control': 'public, durable, max-age=21600, stale-while-revalidate=86400',
         },
         body: JSON.stringify({ season, elo }),
       };
