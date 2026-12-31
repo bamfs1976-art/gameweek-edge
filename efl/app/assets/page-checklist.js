@@ -31,7 +31,7 @@ async function start() {
   setupReminders();
   try {
     snapshot = await loadSnapshot();
-    mount('source-banner', sourceBanner(snapshot.source));
+    mount('source-banner', sourceBanner(snapshot.source, { ratings: true }));
     const ctx = buildContext(snapshot);
     const flags = buildFlags(ctx, { feedCheckedAt: snapshot.source && snapshot.source.generatedAt });
     const scored = ctx.players.map((p) => playerScore(ctx, p));

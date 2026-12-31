@@ -19,6 +19,7 @@ import { buildSampleSnapshot } from '../efl/app/assets/sample-data.js';
 import { normaliseSnapshot, clubTable } from '../efl/app/assets/provider.js';
 import { buildContext, roundPicks, buildSquad, playerScore } from '../efl/app/assets/model.js';
 import * as cl from '../efl/app/assets/clubs.js';
+import { sourceBanner, RATING_LIMIT } from '../efl/app/assets/ui.js';
 import { checklist } from '../efl/app/assets/deadline.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -203,6 +204,21 @@ ok('a club with no played count never shows "0 pts from 0"', () => {
     const src = readFileSync(join(APP, 'assets', f), 'utf8');
     assert.match(src, /\.played \? ` · \$\{\w+\.points\} pts from/, f);
   }
+});
+
+ok('every live page with a rating says what the rating cannot do, while that is true', () => {
+  const live = (clubGoals) => ({ live: true, label: 'L', description: 'D', coverage: { clubGoals, notes: [] } });
+  assert.ok(sourceBanner(live(false), { ratings: true }).includes(RATING_LIMIT));
+  assert.ok(!sourceBanner(live(true), { ratings: true }).includes(RATING_LIMIT));
+  assert.ok(!sourceBanner(live(false)).includes(RATING_LIMIT));
+  for (const n of ['home', 'clubs', 'captain', 'players', 'fixtures', 'checklist']) {
+    assert.match(readFileSync(join(APP, `assets/page-${n}.js`), 'utf8'), /sourceBanner\(snapshot\.source, \{ ratings: true \}\)/, n);
+  }
+});
+
+ok('the FPL app does not link to or name Bookings Desk', () => {
+  const shown = readFileSync(join(APP, '..', '..', 'index.html'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+  assert.ok(!/bookings ?desk/i.test(shown));
 });
 
 console.log(`✓ Fantasy EFL club uses: ${passed} checks passed`);

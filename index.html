@@ -3596,7 +3596,6 @@ th{letter-spacing:0}
         <span class="sb-sib-t"><b>Fantasy EFL</b>Picks, fixtures and form across the Championship, League One and League Two</span>
         <span class="sb-sib-go" aria-hidden="true">↗</span>
       </a>
-      <a class="sb-foot-v" href="https://bookingsdesk.netlify.app" rel="noopener" style="font-weight:600">Part of the Edge family · Bookings Desk ↗</a>
       <p class="sb-foot-legal">A free hobby project. Projections are estimates, can be wrong and are never a guarantee. Independent app: not affiliated with, endorsed by or associated with the Premier League or Fantasy Premier League. Those names are trademarks of their respective owners, used descriptively.</p>
       <!-- STATIC, and that is the whole point of it.
            The links below this one are written by renderSiteLinks at boot,
@@ -9477,7 +9476,7 @@ async function hydrateMethodology(host){
     sec('Price-change estimate',
       p('FPL moves prices when net transfers cross a hidden ownership-scaled threshold. We approximate it, roughly 30% of current owners, floor 20k, and map progress through a logistic curve, capped 5–95%. It is an <b>estimate</b> and is always labelled as one; the real algorithm is not public.'))+
     sec('Suspension & availability',
-      p('Card-ban proximity uses the real cutoffs: 5 yellows by GW19, 10 by GW32, 15 across the season. Fitness comes from the official status flags and news feed. Deeper card analytics live in our companion app, Bookings Desk.'))+
+      p('Card-ban proximity uses the real cutoffs: 5 yellows by GW19, 10 by GW32, 15 across the season. Fitness comes from the official status flags and news feed.'))+
     sec('Changelog: July 2026',
       p('Match Centre with model verdicts · per-gameweek GW Debrief · suspension watch · price-fall flags for your squad · set-piece and start-likelihood chips · sortable transfer targets · shareable gameweek card · terminal redesign.'))+
     sec('Questions, answered',FAQ.map(f=>'<details class="faq-d"><summary>'+esc(f.q)+'</summary>'+p(esc(f.a))+'</details>').join(''))+

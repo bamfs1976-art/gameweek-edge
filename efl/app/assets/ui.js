@@ -377,11 +377,18 @@ export function emptyState(title, detail) {
  * The data-source banner. Every page calls it, and it is not optional:
  * where `source.live` is false the page must say so above the fold.
  */
-export function sourceBanner(source) {
+/* The feed has no points or goals per club, so difficulty cannot tell one
+   opponent from another: home is a 3 and away a 4. Said in plain sight on
+   every page that prints a rating, for as long as that is true. */
+export const RATING_LIMIT = 'These ratings currently reflect home or away only, not the strength of the opponent.';
+
+export function sourceBanner(source, opts = {}) {
   if (!source) return '';
   if (source.live) {
     return `<p class="note" role="note"><b>${esc(source.label)}.</b> ${esc(source.description)} `
       + `Ratings and scores on this page are modelled, not official.</p>`
+      + (opts.ratings && source.coverage && source.coverage.clubGoals === false
+        ? `<p class="note" role="note"><b>Fixture difficulty.</b> ${RATING_LIMIT}</p>` : '')
       + coverageNote(source.coverage);
   }
   return '<div class="note note-sample" role="note">'

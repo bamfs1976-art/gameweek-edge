@@ -49,7 +49,7 @@ async function start() {
     + '<div class="grid g-2"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div>');
   try {
     const snapshot = await loadSnapshot();
-    mount('source-banner', sourceBanner(snapshot.source));
+    mount('source-banner', sourceBanner(snapshot.source, { ratings: true }));
     const note = document.getElementById('data-note');
     if (note) note.textContent = `${snapshot.source.label} · round ${snapshot.currentRound} · `
       + `${snapshot.clubs.length} clubs.`;

@@ -47,7 +47,7 @@ async function start() {
     + '</div></div>');
   try {
     const snapshot = await loadSnapshot();
-    mount('source-banner', sourceBanner(snapshot.source));
+    mount('source-banner', sourceBanner(snapshot.source, { ratings: true }));
     const note = document.getElementById('data-note');
     if (note) note.textContent = `${snapshot.source.label} · round ${snapshot.currentRound} · `
       + `${snapshot.players.length} players.`;

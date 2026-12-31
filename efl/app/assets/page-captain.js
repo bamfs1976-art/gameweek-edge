@@ -25,7 +25,7 @@ start();
 async function start() {
   try {
     const snapshot = await loadSnapshot();
-    mount('source-banner', sourceBanner(snapshot.source));
+    mount('source-banner', sourceBanner(snapshot.source, { ratings: true }));
     ctx = buildContext(snapshot);
     flags = buildFlags(ctx, { feedCheckedAt: snapshot.source && snapshot.source.generatedAt });
     pct = divisionPercentiles(ctx.players, (p) => playerRates(p).perApp);
