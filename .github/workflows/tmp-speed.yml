@@ -1,0 +1,12 @@
+name: tmp speed
+on: { push: { branches: [claude/faster-start-measure] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: mkdir /tmp/p && cd /tmp/p && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install chromium >/dev/null && cp $GITHUB_WORKSPACE/dev/tmp-speed.mjs . && node tmp-speed.mjs
