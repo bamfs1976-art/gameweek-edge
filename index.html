@@ -1508,25 +1508,6 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
    repeats Home, which the bottom bar already has; the deadline countdown and
    the freshness stamp are the two facts the bar is for. */
 @media(max-width:359px){.tb-logo{display:none}}
-/* THE NAME AT THE TOP OF HOME. Up to 900px there is no sidebar, and the bar
-   is full: beside the shirt the name cut the countdown short. So Home gets a
-   row of its own above the bar, and the shirt moves up into it. In the
-   native shell the bar carries the notch inset and must stay topmost. From
-   901px the name sits beside the shirt while the sidebar is a rail of icons;
-   once the sidebar shows its labels, it carries the name itself. */
-.masthead{display:none}
-.mast-mark{width:30px;height:30px;flex-shrink:0}
-.mast-name{font-family:var(--font-display);font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
-.mast-name .light{font-weight:500;color:var(--text-2)}
-.mast-name .bold{font-weight:800;color:var(--text)}
-@media(max-width:900px){
-  html:not(.native) .is-home .masthead{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
-  html:not(.native) .is-home .tb-logo{display:none}
-}
-@media(min-width:901px) and (max-width:1279px) and (hover:hover){
-  .tb-logo-text{display:flex}
-  .tb-logo-text .tb-tag{display:none}
-}
 /* ── PHONE CHROME (under 560px) ────────────────────────────
    The rail is the bottom tab bar (five simple-mode panels plus More —
    buildBottomNav reads phoneNav()); the sidebar stays reachable as the
@@ -1546,6 +1527,25 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
   #export-btn{display:none}
   #tbm-search kbd{display:none}
   .tb-crumb{display:none}
+}
+/* THE NAME AT THE TOP OF HOME. Up to 900px there is no sidebar, and the bar
+   is full: beside the shirt the name cut the countdown short. So Home gets a
+   row of its own above the bar, and the shirt moves up into it. In the
+   native shell the bar carries the notch inset and must stay topmost. From
+   901px the name sits beside the shirt while the sidebar is a rail of icons;
+   once the sidebar shows its labels, it carries the name itself. */
+.masthead{display:none}
+.mast-mark{width:30px;height:30px;flex-shrink:0}
+.mast-name{font-family:var(--font-display);font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.mast-name .light{font-weight:500;color:var(--text-2)}
+.mast-name .bold{font-weight:800;color:var(--text)}
+@media(max-width:900px){
+  html:not(.native) .is-home .masthead{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
+  html:not(.native) .is-home .tb-logo{display:none}
+}
+@media(min-width:901px) and (max-width:1279px) and (hover:hover){
+  .tb-logo-text{display:flex}
+  .tb-logo-text .tb-tag{display:none}
 }
 @media(max-width:560px){html:not(.native) .is-home .masthead{padding-left:14px;padding-right:14px}}
 
