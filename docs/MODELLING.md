@@ -857,3 +857,39 @@ These complement — do not replace — the double/blank calls in `chipAdvice`.
 > Harness note: the unit-test extractor matches functions by brace, and
 > does not skip comments — so **model function comments must avoid
 > apostrophes** (they read as string delimiters and break extraction).
+
+## Fantasy EFL
+
+### E1: fixture difficulty from real results (written 31 December 2026, before any result was seen)
+
+**The fault.** The official feed gives no points, goals or matches played per
+club, so all three opponent inputs to fixture difficulty are zero for every
+club. The scale then moves on home advantage alone: every home match is a 3 and
+every away match a 4, whoever the opponent is. The same feed does publish the
+score of every completed match, so the missing figures can be counted exactly.
+
+**The change under test.** Build each club's played, points, goals for and goals
+against from completed matches in the feed. No weight changes. `FIXTURE_WEIGHTS`
+and `HOME_ADVANTAGE` stay as they are, so nothing is fitted to these results.
+
+**Data.** 2026-27, all three divisions. Each match is rated using only rounds
+completed before its own round. Rounds where the clubs have played fewer than
+four matches on average are left out.
+
+**Compared with.** (a) the live scale, home advantage only. (b) recent form: the
+opponent's points from its last three matches, with the same home advantage.
+
+**Measure.** Each match counts twice, once from each club's side. How often does
+an easier rating go to the club that won over one that did not (AUC, 0.5 is
+chance)? The same for clean sheets. Intervals come from resampling whole rounds.
+
+**Pass mark.** Both of these, against the live scale:
+1. Wins: AUC higher, and the 95% interval of the gain stays above zero.
+2. Clean sheets: AUC no lower, and the interval's bottom end is above -0.01.
+
+And against recent form: wins AUC no lower.
+
+If the interval crosses zero the result is "unclear" and nothing ships as an
+improvement. Passing does not ship it either. It changes a rating, so the owner
+decides.
+
