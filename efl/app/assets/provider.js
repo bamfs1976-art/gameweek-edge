@@ -618,8 +618,47 @@ const DIVISION_LABEL = {
   championship: 'Championship', 'league-one': 'League One', 'league-two': 'League Two'
 };
 
-/** Official squad → our Club. */
-export function mapOfficialSquads(squads, competitions) {
+/**
+ * Each club's record, counted from the completed matches in the rounds feed.
+ *
+ * The squads document has a league position but no played, won, points or
+ * goals. The rounds document has the score of every completed match, so those
+ * figures are counted here, never estimated. A match without two real scores
+ * is left out. Points deductions are not in either document, so `points` is
+ * what a club has won on the pitch and can differ from the official table.
+ *
+ * @param {Object[]} rounds raw official rounds
+ * @param {{before?:number}} [opts] count only rounds earlier than this one
+ * @returns {Object} clubId → record
+ */
+export function clubTable(rounds, opts = {}) {
+  const blank = () => ({ played: 0, won: 0, drawn: 0, lost: 0, points: 0, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0 });
+  const out = {};
+  const add = (id, side, gf, ga) => {
+    const club = out[id] || (out[id] = { ...blank(), home: blank(), away: blank() });
+    for (const t of [club, club[side]]) {
+      t.played += 1; t.goalsFor += gf; t.goalsAgainst += ga;
+      t[gf > ga ? 'won' : gf === ga ? 'drawn' : 'lost'] += 1;
+      t.points += gf > ga ? 3 : gf === ga ? 1 : 0;
+      t.cleanSheets += ga === 0 ? 1 : 0;
+    }
+  };
+  const score = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+  for (const round of rounds || []) {
+    if (opts.before != null && num(round.roundNumber) >= opts.before) continue;
+    for (const game of round.games || []) {
+      if (game.status !== 'completed') continue;
+      const h = score(game.homeScore); const a = score(game.awayScore);
+      if (h == null || a == null) continue;
+      add(String(game.homeId), 'home', h, a);
+      add(String(game.awayId), 'away', a, h);
+    }
+  }
+  return out;
+}
+
+/** Official squad → our Club. `table` is clubTable()'s record per club. */
+export function mapOfficialSquads(squads, competitions, table = {}) {
   return (squads || []).map((s) => {
     const form = Array.isArray(s.last3Form)
       ? s.last3Form.filter((r) => r === 'W' || r === 'D' || r === 'L') : [];
@@ -631,8 +670,10 @@ export function mapOfficialSquads(squads, competitions) {
       division: competitions[String(s.competitionId)] || 'championship',
       position: s.leaguePosition,
       /* The feed gives a league position and a recent-form string but no
-         played/won/drawn/lost and no goals. Those stay zero, which the model
-         reads as "no separation" rather than as "nil". */
+         played/won/drawn/lost and no goals. Those come from the match scores
+         in the rounds document (clubTable). Without them they stay zero,
+         which the model reads as "no separation" rather than as "nil". */
+      ...(table[String(s.id)] || {}),
       form,
       last5: { played: form.length, points, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0 },
       ownership: s.percentSelected,
@@ -757,7 +798,9 @@ export function buildOfficialSnapshot({ squads, players, rounds }, opts = {}) {
      changed and here is how" and a page of plausible nonsense. */
   const warnings = assertOfficialShape({ squads, players, rounds });
   const competitions = mapCompetitions(squads, opts.competitions);
-  const clubs = mapOfficialSquads(squads, competitions);
+  const table = opts.countResults === false ? {} : clubTable(rounds);
+  const counted = Object.keys(table).length > 0;
+  const clubs = mapOfficialSquads(squads, competitions, table);
   const clubsById = Object.fromEntries(clubs.map((c) => [c.id, c]));
   const mappedPlayers = mapOfficialPlayers(players, clubsById);
   const { fixtures, currentRound, rounds: roundList } = mapOfficialRounds(rounds, clubsById, opts.now);
@@ -774,14 +817,17 @@ export function buildOfficialSnapshot({ squads, players, rounds }, opts = {}) {
     coverage: {
       playerMatchHistory: false,
       playerDetailedStats: true,
-      clubGoals: false,
+      clubGoals: counted,
       clubOwnership: clubs.some((c) => c.ownership != null),
       officialFdr: clubs.some((c) => c.fdrHome != null || c.fdrAway != null),
       notes: [
         'Per-match player history is behind a Fantasy EFL account, so form is '
         + 'measured from season points per appearance rather than a five-round window.',
-        'The public feed carries no goals scored or conceded per club, so those inputs '
-        + 'to the club rating are flat and the rating leans on form and fixtures.',
+        counted
+          ? 'Each club\'s matches, results and goals are counted from the scores in the official '
+            + 'feed. Points deductions are not in the feed, so they are not taken into account.'
+          : 'The public feed carries no goals scored or conceded per club, so those inputs '
+            + 'to the club rating are flat and the rating leans on form and fixtures.',
         /* Which competition id is which division is an assumption, and it
            has been wrong before — so it is stated on the page rather than
            left to be discovered by someone noticing Norwich in League Two. */
