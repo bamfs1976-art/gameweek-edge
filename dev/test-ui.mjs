@@ -348,6 +348,9 @@ section('Home says Gameweek Edge at the top, once, at every width');
 for (const width of [320, 360, 390, 768, 900, 1024, 1279, 1440]) {
   const mp = await browser.newPage({ viewport: { width, height: 800 } });
   await mp.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded' });
+  /* Off the icon rail: under the pointer it opens over the bar, and its own
+     copy of the name covers the bar's. */
+  await mp.mouse.move(width / 2, 600);
   await mp.waitForTimeout(700);
   const look = () => mp.evaluate(() => {
     const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.top < 60 && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden'; };
