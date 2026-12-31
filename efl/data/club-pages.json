@@ -1,12 +1,12 @@
 {
- "built": "2026-12-30T23:38:49.689Z",
+ "built": "2026-12-31T06:24:59.602Z",
  "round": 21,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2026-12-30T23:38:49.689Z",
+  "generatedAt": "2026-12-31T06:24:59.602Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -517,6 +517,12 @@
      "position": "FWD",
      "status": "injured",
      "news": "Hamstring injury"
+    },
+    {
+     "name": "N. Ramming",
+     "position": "GK",
+     "status": "injured",
+     "news": "Thigh Injury"
     },
     {
      "name": "D. Moss",
@@ -1123,22 +1129,6 @@
      "summary": "Started 21 of 22 (95%), 4 goals and 4 assists."
     },
     {
-     "name": "O. Hernández",
-     "position": "FWD",
-     "rating": 73,
-     "status": "available",
-     "minutesShare": 91,
-     "summary": "Started 20 of 22 (91%), playing at home."
-    },
-    {
-     "name": "J. Lawrence-Gabriel",
-     "position": "DEF",
-     "rating": 72.8,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 22 of 22 (100%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "G. Byers",
      "position": "MID",
      "rating": 71.5,
@@ -1161,9 +1151,37 @@
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 21 of 22 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "C. Humphreys",
+     "position": "DEF",
+     "rating": 67.4,
+     "status": "available",
+     "minutesShare": 91,
+     "summary": "Started 20 of 22 (91%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "C. Hall",
+     "position": "DEF",
+     "rating": 65.5,
+     "status": "available",
+     "minutesShare": 86,
+     "summary": "Started 19 of 22 (86%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "O. Hernández",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Lawrence-Gabriel",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
     {
      "name": "O. Lynch",
      "position": "FWD",
@@ -1451,14 +1469,6 @@
      "summary": "Started 21 of 21 (100%), 6 goals and 6 assists."
     },
     {
-     "name": "J. Ward",
-     "position": "GK",
-     "rating": 77,
-     "status": "available",
-     "minutesShare": 100,
-     "summary": "Started 21 of 21 (100%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "A. Dallas",
      "position": "FWD",
      "rating": 75.8,
@@ -1467,23 +1477,43 @@
      "summary": "Started 21 of 21 (100%), playing at home."
     },
     {
-     "name": "J. Connolly",
-     "position": "DEF",
-     "rating": 72.1,
-     "status": "available",
-     "minutesShare": 90,
-     "summary": "Started 19 of 21 (90%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "T. Sodje",
      "position": "FWD",
      "rating": 71.5,
      "status": "available",
      "minutesShare": 95,
      "summary": "Started 20 of 21 (95%), playing at home."
+    },
+    {
+     "name": "I. Moore",
+     "position": "MID",
+     "rating": 69.7,
+     "status": "available",
+     "minutesShare": 95,
+     "summary": "Started 20 of 21 (95%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "D. Skura",
+     "position": "DEF",
+     "rating": 69.2,
+     "status": "available",
+     "minutesShare": 86,
+     "summary": "Started 18 of 21 (86%), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Ward",
+     "position": "GK",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Connolly",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Chest Injury"
+    },
     {
      "name": "M. Hancock",
      "position": "DEF",
@@ -3286,14 +3316,6 @@
    ],
    "players": [
     {
-     "name": "J. Lynch",
-     "position": "GK",
-     "rating": 64.9,
-     "status": "available",
-     "minutesShare": 95,
-     "summary": "Started 21 of 22 (95%), 8 clean sheets."
-    },
-    {
      "name": "S. Rooney",
      "position": "DEF",
      "rating": 63.8,
@@ -3332,9 +3354,23 @@
      "status": "available",
      "minutesShare": 86,
      "summary": "Started 19 of 22 (86%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "C. Evans",
+     "position": "FWD",
+     "rating": 53.2,
+     "status": "available",
+     "minutesShare": 86,
+     "summary": "Started 19 of 22 (86%), tough fixture (rated 4 of 5)."
     }
    ],
    "unavailable": [
+    {
+     "name": "J. Lynch",
+     "position": "GK",
+     "status": "injured",
+     "news": "Thigh Injury"
+    },
     {
      "name": "F. Potter",
      "position": "DEF",
@@ -4421,6 +4457,12 @@
      "position": "MID",
      "status": "injured",
      "news": "Calf Injury"
+    },
+    {
+     "name": "C. Jennings",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Thigh Injury, expected back 7 Jan"
     }
    ],
    "cardRisk": []
@@ -4533,14 +4575,6 @@
      "summary": "Started 20 of 22 (91%), 1 goal and 2 assists."
     },
     {
-     "name": "M. Clark",
-     "position": "DEF",
-     "rating": 63.5,
-     "status": "available",
-     "minutesShare": 82,
-     "summary": "Started 18 of 22 (82%), even fixture (rated 3 of 5)."
-    },
-    {
      "name": "K. Majekodunmi",
      "position": "DEF",
      "rating": 60.7,
@@ -4555,6 +4589,14 @@
      "status": "available",
      "minutesShare": 68,
      "summary": "In and out of the side (15 starts in 22), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "D. Butler",
+     "position": "DEF",
+     "rating": 59.4,
+     "status": "available",
+     "minutesShare": 68,
+     "summary": "In and out of the side (15 starts in 22), even fixture (rated 3 of 5)."
     }
    ],
    "unavailable": [
@@ -4563,6 +4605,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Knock"
+    },
+    {
+     "name": "M. Clark",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Hamstring injury"
     },
     {
      "name": "A. Munda",
@@ -5537,6 +5585,12 @@
    ],
    "unavailable": [
     {
+     "name": "J. Wormleighton",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Ankle Injury"
+    },
+    {
      "name": "M. Warhurst",
      "position": "FWD",
      "status": "injured",
@@ -6011,6 +6065,12 @@
      "position": "DEF",
      "status": "injured",
      "news": "Calf Injury"
+    },
+    {
+     "name": "T. Pearce",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
     },
     {
      "name": "M. Owolabi-Belewu",
@@ -7115,10 +7175,22 @@
      "news": "Unknown injury"
     },
     {
+     "name": "V. Harper",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
      "name": "J. Doyle-Hayes",
      "position": "MID",
      "status": "injured",
      "news": "Ankle Injury"
+    },
+    {
+     "name": "S. Cox",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Groin Injury"
     },
     {
      "name": "G. Edwards",
@@ -10522,6 +10594,24 @@
    ],
    "unavailable": [
     {
+     "name": "B. Purrington",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "C. Kelly",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Knee Injury"
+    },
+    {
+     "name": "A. Kilgour",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Thigh Injury"
+    },
+    {
      "name": "R. Harbottle",
      "position": "DEF",
      "status": "injured",
@@ -10960,6 +11050,18 @@
    ],
    "unavailable": [
     {
+     "name": "T. Bradshaw",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "K. Spence",
+     "position": "MID",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
      "name": "J. Rafferty",
      "position": "DEF",
      "status": "injured",
@@ -11161,12 +11263,6 @@
      "position": "FWD",
      "status": "injured",
      "news": "Ankle Injury, expected back 2 Jan"
-    },
-    {
-     "name": "M. Kosznovszky",
-     "position": "MID",
-     "status": "injured",
-     "news": "ACL Knee Injury, expected back 31 Dec"
     }
    ],
    "cardRisk": []
