@@ -1,0 +1,17 @@
+name: tmp feeds
+on: { push: { branches: [claude/feed-check] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          B=https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main
+          for s in 2026-2027 2025-2026; do echo "## $s"; curl -s -o /tmp/t.csv -w '%{http_code} %{size_download}\n' "$B/data/$s/teams.csv"; head -25 /tmp/t.csv | cut -c1-160; done
+          for i in 1 2; do echo "## live elo"; curl -sD - "https://gameweekedge.co.uk/api/team-elo" | grep -iE "^(age|cache-status|date|HTTP)|season" | cut -c1-300; done
+          echo "## live elo, direct season"; curl -s "https://gameweekedge.co.uk/api/team-elo?season=2026-2027" | cut -c1-300
+          echo; echo "## fpl teams"; curl -s https://gameweekedge.co.uk/api/fpl/bootstrap-static | python3 -c "import json,sys;d=json.load(sys.stdin);print([(t['id'],t['short_name'],t.get('code')) for t in d['teams']])"
+          echo "## core"; curl -sD /tmp/h "https://gameweekedge.co.uk/api/core-insights" | cut -c1-200; grep -iE "^(age|cache-status)" /tmp/h
+          echo "## euro"; curl -s "https://gameweekedge.co.uk/api/euro-fixtures?from=19&n=6" | cut -c1-300
+          echo "## odds"; curl -sD - https://gameweekedge.co.uk/api/match-odds | grep -iE "^(age|cache-status)|fetchedAt" | cut -c1-160
