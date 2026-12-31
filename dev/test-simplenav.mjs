@@ -116,7 +116,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
 
 /* ── essentials ── */
 {
-  const { ctx, page, errors } = await open('beginner');
+  const { ctx, page, errors } = await open('beginner', '/overview');
   const s = await shell(page);
   check('one nav map: sidebar is Home·Squad·Players·Live·Leagues·More', s.sidebar.join('|'), NAV_LABELS.join('|'));
   check('one nav map: bottom tabs carry identical labels and order', s.bottom.join('|'), s.sidebar.join('|'));
@@ -188,13 +188,30 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   const text = (page, sel) => page.evaluate(q => (document.querySelector(q) || {}).textContent || '', sel);
   const show = async (page, id, sel) => { await page.evaluate(i => openPanel(i), id); await page.waitForSelector(sel, { timeout: 15000 }).catch(() => {}); };
   const { ctx, page, errors } = await seed({ mode: 'simple', mid: '101' });
-  await page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
-  const rows = await page.evaluate(() => [...document.querySelectorAll('.sp-row')].map(r => ({ call: r.querySelector('.sp-call').textContent, num: (r.querySelector('.sp-num b') || {}).textContent || '' })));
-  check('simple home: captain, transfer, lineup and chip come first', await page.evaluate(() => [...document.querySelectorAll('.sp-row .sp-grow > .sp-lab')].slice(0, 4).map(e => e.textContent).join('|')), 'Captain|Transfer|Lineup|Chip');
-  check('simple home: the lineup row is the Squad page checker', await page.evaluate(async () => {
+  await page.waitForSelector('.hm-pl', { timeout: 15000 }).catch(() => {});
+  const home = await page.evaluate(() => ({ captain: document.querySelector('[data-call=captain] .hm-bars b').textContent, swap: [...document.querySelectorAll('[data-call=transfers] .hm-swap .is-out b,[data-call=transfers] .hm-swap .is-in b')].map(e => e.textContent), gain: (document.querySelector('[data-call=transfers] .hm-swap .pos') || {}).textContent }));
+  check('home: captain, transfer, lineup and chip come first', await page.evaluate(() => [...document.querySelectorAll('[data-call]')].slice(0, 4).map(e => e.dataset.call).join('|')), 'captain|transfers|lineup|chips');
+  check('home: eleven players on the pitch, one captain, no photos or badges', await page.evaluate(() => [document.querySelectorAll('.hm-pl').length, document.querySelectorAll('.hm-c').length, document.querySelectorAll('.hm img,.hm .crest').length].join()), '11,1,0');
+  check('home: the total is the eleven plus the captain again', await page.evaluate(() => { const H = window._hm, s = H.tips && H.better || H.side; return document.querySelector('.hm-total b').textContent === (s.xi.reduce((t, e) => t + H.xp(e), 0) + H.xp(s.cap)).toFixed(1); }), true);
+  check('home: the points name their gameweek, the same one as the deadline', await page.evaluate(() => { const g = t => (t.match(/Gameweek (\d+)/) || [])[1], a = g(document.querySelector('.hm-pitch h2').textContent); return !!a && a === String(window._hm.gw) && a === g(window._hm.deadline); }), true);
+  check('home: the tips change only what the page says they change', await page.evaluate(() => { const H = window._hm; if(!H.better) return true;
+    const ids = x => x.xi.map(e => e.id), out = ids(H.side).filter(i => !ids(H.better).includes(i)), call = document.querySelector('[data-call=lineup] h3').textContent;
+    return out.length <= 1 && out.every(i => call.includes(H.b.els[i].web_name)); }), true);
+  check('home: the tips button shows the team as picked, and keeps focus', await page.evaluate(() => { const b = document.querySelector('.hm-tips'); if(!b) return true; const t = () => document.querySelector('.hm-total b').textContent, was = t(); b.click(); const now = t(), H = window._hm;
+    const ok = now === hmTotal(H.side, H.xp).toFixed(1) && document.activeElement.className === 'hm-tips'; document.querySelector('.hm-tips').click(); return ok && t() === was; }), true);
+  check('home: tapping a player shows his chances', await page.evaluate(() => { document.querySelector('.hm-pl').click(); const ok = document.querySelectorAll('.hm-sel .hm-bar').length === 2 && document.querySelector('.hm-pl').getAttribute('aria-pressed') === 'true'; document.querySelector('.hm-pl').click(); return ok && !document.querySelector('.hm-sel'); }), true);
+  check('home: a swap or captain who is not in the eleven never breaks the side', await page.evaluate(() => { const a = { id: 1 }, c = { id: 2 }, d = { id: 3 }, r = hmWithTips({ xi: [a, c], cap: a }, { out: a, in: d }, a); return r.xi.map(e => e.id).join() + '|' + r.cap; }), '3,2|null');
+  check('home: a blank shows as a gap and a double as two opponents', await page.evaluate(async () => { const b = MEM._idx, fx = await loadFixtures(), gw = openGw(b, fx), f = fx.find(x => x.event === gw), e = b.elements.find(x => x.team === f.team_h);
+    const cell = l => { const d = document.createElement('div'); d.innerHTML = hmFixtures(b, l, [e], gw, true); return d.querySelector('tbody td').innerHTML; };
+    return /no match/.test(cell(fx.filter(x => x !== f))) + '|' + /<br>/.test(cell(fx.concat({ ...f, id: 99999 }))); }), 'true|true');
+  check('home: no jargon and nothing wider than the phone', await page.evaluate(() => /\b(xP|EV|EO|P10|haul)\b/.test(document.querySelector('.hm').textContent) + '|' + (document.documentElement.scrollWidth <= innerWidth)), 'false|true');
+  await page.click('.hm-under > summary');
+  await page.waitForSelector('.hm-under .mw-row', { timeout: 15000 }).catch(() => {});
+  check('home: the old My Week page opens underneath', await page.evaluate(() => [...document.querySelectorAll('.hm-under .mw-lab')].slice(0, 2).map(e => e.textContent).join()), 'Captain,Transfer');
+  check('home: the lineup call is the Squad page checker', await page.evaluate(async () => {
     const b = MEM._idx, nf = buildNextFix(b, await loadFixtures()), pk = await loadPicks('101', b.cur.id);
-    const w = lineupCheck(b, pk, nf), first = w.find(i => i.level === 'warn') || w[0], call = [...document.querySelectorAll('.sp-row')][2].querySelector('.sp-call').textContent;
-    return first.swap ? call.includes(first.swap.in.web_name) && call.includes(first.swap.out.web_name) : first.level === 'ok' ? call === 'Looks good' : call === 'Check your team'; }), true);
+    const w = lineupCheck(b, pk, nf), first = w.find(i => i.level === 'warn') || w[0], call = document.querySelector('[data-call=lineup] h3').textContent;
+    return first.swap ? call.includes(first.swap.in.web_name) && call.includes(first.swap.out.web_name) : first.level === 'ok' ? call === 'Your lineup looks good' : call === 'Check your team'; }), true);
   check('simple home: the hobby notice is on the page', await text(page, '.sp-legal'), t => /free hobby project/.test(t) && /never a guarantee/.test(t));
   check('simple home: no chip advice for a gameweek already gone', await page.evaluate(() => {
     const b = MEM._idx, done = spChip(b, [{ event: 5, team_h: 1, team_a: 2 }], { chips: [] }, [], { picks: [] }, {}, 6); return done.call; }), 'Save them');
@@ -225,11 +242,11 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     spChip(MEM._idx, [], { chips: ['wildcard', '3xc', 'bboost', 'freehit'].map(name => ({ name, event: 9 })) }, [], { picks: [] }, {}, 21).call), 'Save them');
   await show(page, 'transfers', '.sp-seg');
   const move = await text(page, '.sp-lead');
-  check('simple transfers: the same move as Home', rows[1] && rows[1].call.split(' → ').every(n => move.includes(n)) && move.includes(rows[1].num), true);
+  check('simple transfers: the same move as Home', home.swap.length === 2 && home.swap.every(n => move.includes(n)) && move.includes(home.gain), true);
   await page.click('.sp-seg button:first-child');
   check('simple transfers: the position filter works', await page.evaluate(() => document.querySelector('.sp-seg button').getAttribute('aria-pressed') + document.querySelectorAll('#sp-targets .sp-item').length), 'true5');
   await show(page, 'captain', '.sp-top');
-  check('simple captain: the same pick as Home', await text(page, '.sp-name'), rows[0] && rows[0].call);
+  check('simple captain: the same pick as Home', await text(page, '.sp-name'), home.captain);
   check('simple pages: no jargon', await page.evaluate(() => /\b(xP|EV|EO|P10|haul)\b/.test(document.querySelector('.sp').textContent)), false);
   check('simple pages: nothing wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.evaluate(() => { setDisplayMode('terminal'); });
@@ -242,13 +259,13 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   await n.page.waitForTimeout(1500);
   await n.page.evaluate(() => setMid('101'));
   await n.page.reload({ waitUntil: 'load' });
-  await n.page.waitForSelector('.sp-row', { timeout: 15000 }).catch(() => {});
-  check('linking a team keeps a newcomer in simple mode', await n.page.evaluate(() => localStorage.getItem('ge-mode') + !!document.querySelector('.sp-row')), 'simpletrue');
+  await n.page.waitForSelector('[data-call=lineup]', { timeout: 15000 }).catch(() => {});
+  check('linking a team keeps a newcomer in simple mode', await n.page.evaluate(() => localStorage.getItem('ge-mode') + !!document.querySelector('[data-call=lineup]')), 'simpletrue');
   await n.ctx.close();
 
   const o = await seed({ mode: 'terminal', mid: '101' });
-  await o.page.waitForSelector('#sp-offer', { timeout: 15000 }).catch(() => {});
-  check('terminal home offers the simpler view once', await o.page.evaluate(() => { const had = !!document.getElementById('sp-offer'); spOfferDone(); return had && !document.getElementById('sp-offer') && spOfferHtml() === ''; }), true);
+  await o.page.waitForSelector('.hm-pl', { timeout: 15000 }).catch(() => {});
+  check('terminal mode gets the same Home, and a way back to Simple', await o.page.evaluate(() => document.querySelectorAll('.hm-pl').length + '|' + document.querySelector('.sp-mode').textContent), '11|You are in Terminal modeKeep it simple');
   await o.ctx.close();
 }
 
@@ -271,7 +288,8 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
     input: !!document.getElementById('ltf-input'),
     signin: !!document.getElementById('ob-signin'),
   }));
-  check('onboarding: a signed-out newcomer lands on step 1, the Manager ID', s1.step, 'Your Manager ID');
+  await page.waitForSelector('.hm-pl', { timeout: 8000 }).catch(() => {});
+  check('onboarding: a newcomer sees the real Home on the model’s eleven, with somewhere to add a team', await page.evaluate(() => document.querySelectorAll('.hm-pl').length + '|' + !!document.querySelector('[data-call=link] #ltf-input') + '|' + /^Gameweek \d+: the model’s team is on for$/.test(document.querySelector('.hm-pitch h2').textContent)), '11|true|true');
   check('onboarding: no sign-in prompt before the rating', s1.signin, false);
   await page.fill('#ltf-input', '101');
   await page.click('#ltf-save');
@@ -307,7 +325,7 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
 
 /* ── everything ── */
 {
-  const { ctx, page, errors } = await open('expert');
+  const { ctx, page, errors } = await open('expert', '/overview');
   const s = await shell(page);
   check('everything: same destinations', s.sidebar.join('|'), NAV_LABELS.join('|'));
   check('everything: named sections join the page flow', s.sectionsShown, true);
@@ -371,17 +389,17 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   const { ctx, page } = await open('beginner', '/week');
   const got = await page.evaluate(() => ({
     input: !!document.getElementById('ltf-input'),
-    browse: !!document.querySelector('.ltf-browse'),
+    card: !!document.querySelector('[data-call=link]'),
     tour: !!document.querySelector('.tour'),
   }));
-  check('unlinked My Week is the link-team screen', got.input && got.browse, true);
+  check('unlinked: This Gameweek carries the box to add a team', got.input && got.card, true);
   check('and no coach mark renders over it', got.tour, false);
   await ctx.close();
 }
 
 /* ── switching depth rebuilds the page in place ── */
 {
-  const { ctx, page } = await open('beginner');
+  const { ctx, page } = await open('beginner', '/overview');
   await page.evaluate(() => setDensity('expert'));
   await page.waitForTimeout(2500);
   const s = await shell(page);
@@ -390,9 +408,9 @@ const NAV_LABELS = ['Home', 'Squad', 'Players', 'Live', 'Leagues', 'More'];
   await ctx.close();
 }
 
-/* ── the status board opens Home, for both audiences ──
-   Home is not one panel: homePanel() sends a linked manager to My Week and
-   an unlinked visitor to the dashboard. The board shipped on one of them
+/* ── the status board is one tap under Home, for both audiences ──
+   Home is one page (homePage). A linked manager opens the board inside it and
+   an unlinked visitor reaches it on Overview. The board shipped on one of them
    first and the other rendered nothing, so both are checked here. */
 /* WIDTH MATTERS, and one width was not enough. The board was only ever
    driven at 1280. The right rail appears at 1024px and takes 296px out of
@@ -416,6 +434,8 @@ for(const [who, mid] of [['linked', '123456'], ['unlinked', null]]){
   const errors = [];
   page.on('pageerror', e => errors.push(String(e).split('\n')[0]));
   await page.goto(BASE + '/', { waitUntil: 'load' });
+  await page.waitForSelector('.hm-pl', { timeout: 15000 }).catch(() => {});
+  await page.evaluate(() => { const u = document.querySelector('.hm-under > summary'); if(u) u.click(); else openPanel('dashboard'); });
   await page.waitForTimeout(4500);
   const got = await page.evaluate(() => ({
     board: !!document.querySelector('.sb'),
@@ -455,7 +475,7 @@ for(const [who, mid] of [['linked', '123456'], ['unlinked', null]]){
     namedCells: document.querySelectorAll('.sb-n.is-name').length,
     hScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   }));
-  check(`${who} @${vw}: the status board opens Home`, got.board, true);
+  check(`${who} @${vw}: the status board is one tap from Home`, got.board, true);
   check(`${who} @${vw}: it carries the full set of cards`, got.cards, n => n >= 6);
   check(`${who} @${vw}: the gameweek is broken down by day`, got.days, n => n >= 1);
   check(`${who} @${vw}: every day states where it is`, got.chips.length, got.days);
@@ -488,7 +508,7 @@ for(const [who, mid] of [['linked', '123456'], ['unlinked', null]]){
     }catch(_){}
   });
   const page = await ctx.newPage();
-  await page.goto(BASE + '/', { waitUntil: 'load' });
+  await page.goto(BASE + '/overview', { waitUntil: 'load' });
   await page.waitForTimeout(4000);
   const got = await page.evaluate(() => ({
     name: document.querySelector('.sb-team .sb-t-name')?.textContent.trim() || '',

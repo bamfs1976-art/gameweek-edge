@@ -1864,6 +1864,76 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .mw-exp li{font-size:.76rem;color:var(--text-2);line-height:1.5;margin-bottom:4px}
 /* ── Simple pages (Home, Transfers, Captain in Simple mode) ── */
 .sp,.sp-head{max-width:640px}
+/* ── Home: one page, a picture first and the figures underneath ── */
+.hm{container-type:inline-size;gap:20px}
+.sp.hm{max-width:none}
+.sp.hm h2{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.sp.hm h3{font-size:18px;font-weight:700;margin:0;color:var(--text);line-height:1.25}
+.hm-grid{display:grid;gap:20px;align-items:start}
+.hm-stack{display:grid;gap:14px;min-width:0}
+.hm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hm-card{display:flex;flex-direction:column;gap:12px;min-width:0}
+@container (min-width:820px){
+  .hm-top{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .hm-low{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+/* The turf is the same green in both themes, so its ink is fixed too. */
+.hm-pitch{background:#0b5a33;color:#fff;border-radius:var(--r-lg);padding:16px 12px;display:flex;flex-direction:column;gap:12px}
+.hm-head h2{flex:1 0 100%}
+.hm-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;padding:0 4px}
+.sp.hm .hm-pitch h2{font-size:15px;font-weight:600;letter-spacing:0;color:#fff}
+.sp.hm .hm-two h3{font-size:16px}
+.hm-total{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:600}
+.hm-total b{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hm-tips{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#0b5a33;font:inherit;font-weight:700;cursor:pointer}
+.hm-turf{border:2px solid rgba(255,255,255,.28);border-radius:var(--r-md);padding:14px 0;display:grid;gap:12px;background:repeating-linear-gradient(180deg,#0b5a33 0 56px,#0d633a 56px 112px)}
+.hm-row{display:flex;justify-content:center;gap:2px}
+.hm-pl{flex:0 1 92px;min-width:0;min-height:44px;padding:4px 0;border:0;border-radius:var(--r-md);background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.hm-pl[aria-pressed="true"]{background:rgba(255,255,255,.24)}
+.hm-pitch button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hm-kit{position:relative;display:block;line-height:0}
+.hm-c,.hm-flag{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:12px;font-weight:800;line-height:16px;text-align:center}
+.hm-c{right:-8px;background:#0b1f33}
+.hm-flag{left:-8px;background:#a3201c}
+.hm-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+.hm-xp{min-width:34px;padding:1px 7px;border-radius:11px;background:#fff;color:#10171e;font-size:14px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.hm-note{margin:0;font-size:14px;text-align:center;color:#fff}
+.hm-sel{background:var(--surface);color:var(--text);border-radius:var(--r-md);padding:14px;display:grid;gap:10px}
+.hm-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--text-2)}
+.hm-line b{font-size:18px;color:var(--text)}
+.hm-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px}
+.hm-bars>b,.hm-bars>span:nth-child(3n){font-variant-numeric:tabular-nums;text-align:right}
+.hm-bars>b:nth-child(3n+1){text-align:left}
+.hm-bar{height:16px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.hm-bar i{display:block;height:100%;background:var(--green);border-radius:4px}
+.hm-bar.is-alt i{opacity:.45}
+.hm-bar.is-bad i{background:var(--amber)}
+.hm-big{font-size:32px;font-weight:800;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+.hm-urgent{border-color:var(--amber);background:var(--amber-soft)}
+.hm-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.hm-swap>span{display:grid;gap:4px;justify-items:center;font-size:14px;color:var(--text-2)}
+.hm-swap b{font-size:16px;color:var(--text)}
+.hm-swap .is-out svg{opacity:.45}
+.hm-det>summary{min-height:44px;display:flex;align-items:center;color:var(--green);font-weight:700;cursor:pointer}
+.hm-det table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hm-det th{font-weight:600;color:var(--text-2)}
+.hm-det th,.hm-det td{padding:8px 0;text-align:right}
+.hm-det tr>:first-child{text-align:left}
+.hm-det tbody tr{border-top:1px solid var(--border)}
+.hm-price{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1.2fr) 74px;gap:10px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.hm-price .hm-bar{height:12px}
+.hm-price>span:last-child{font-size:14px;color:var(--text-2)}
+.hm-fx{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:13px}
+.hm-fx th{font-weight:600;text-align:center;color:var(--text-2)}
+.hm-fx tr>th:first-child{width:27%;text-align:left;color:var(--text);font-size:14px;overflow-wrap:anywhere}
+.hm-fx td{padding:9px 2px;border-radius:var(--r-sm);text-align:center;font-weight:600}
+.hm-now{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;color:var(--text);text-decoration:none;font-weight:600}
+.hm-now span{color:var(--text-2);font-weight:400}
+.hm-now .sp-go{margin-left:auto}
+.hm-under{padding:0 16px}
+.hm-under>summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;cursor:pointer}
+.hm-under-b{padding:0 0 16px}
+.hm-under .crest{display:none}
 .sp{display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.45}
 .sp-head{margin-bottom:18px}
 .sp-head h1{font-size:var(--fs-xl);line-height:1.15;letter-spacing:-.02em;margin:0}
@@ -6042,7 +6112,8 @@ async function ltfSave(){
     track('team_linked',{via,where:'flow'});
     toast('Linked to '+(nm||'your team'));
     window.GENative&&GENative.hapticSuccess();
-    setTimeout(()=>{try{renderPage(currentPanel);}catch(_){}},450);
+    /* A newcomer who links on Home goes on to the short rating walk-through. */
+    setTimeout(()=>{try{if(currentPanel==='myweek'&&onboardActive())openPanel('onboard');else renderPage(currentPanel);}catch(_){}},450);
   }catch(e){
     linkFailed(e&&e.status===404?'not_found':'network',via,'flow');
     msg.className='ltf-msg err';
@@ -6237,7 +6308,7 @@ const PANEL_CONTENT = {
   },
   /* studio:end */
   myweek:{
-    desc:'Your whole gameweek in five decisions. Captain, transfer, chip, watchlist and a fixture to note, under the figures for how the week is actually going. Tap “Explain this” to see the model’s reasons.',
+    desc:'Your gameweek on one page. Your team on the pitch, then the captain, transfer, lineup and chip calls, price changes and the next four gameweeks of fixtures. Open “More detail for your week” for the reasons.',
     layout:'standard'
   },
   accountability:{
@@ -7077,7 +7148,7 @@ const WIDE_PANELS=new Set(['draft']);
    three cards answer the page's own question. On every other page it took
    280px from tables that need the width more, so those pages run full
    width and the rail stays where it earns its place. */
-const RAIL_PANELS=new Set(['myweek','dashboard','captain']);
+const RAIL_PANELS=new Set(['dashboard','captain']);
 
 /* ── AREA TABS ─────────────────────────────────────────────
    The sidebar used to be the only way sideways: open an area, read a list of
@@ -7212,7 +7283,7 @@ function renderPage(panelId){
 
   pages.innerHTML=
     '<main class="page active" id="main" tabindex="-1">'+
-      (simplePage(panelId)?spHeadHtml(panelId):
+      (panelId==='myweek'?'<h1 class="sr-only">This gameweek</h1>':simplePage(panelId)?spHeadHtml(panelId):
       '<div class="page-head">'+
         '<div class="page-head-row">'+
           '<div class="ph-text">'+
@@ -7806,7 +7877,7 @@ function obSteps(n){
     '<span class="ob-step-n" aria-hidden="true">'+i+'</span><span class="ob-step-t">'+
     ['Your Manager ID','Your squad, rated','One thing to do'][i-1]+'</span></li>').join('')+'</ol>';
 }
-function obSkip(){onboardFinish('skip');openPanel('dashboard');}
+function obSkip(){onboardFinish('skip');openPanel(homePanel());}
 async function hydrateOnboard(host){
   const mid=getMid();
   const step=!mid?1:(ONBOARD_STEP===3?3:2);
@@ -7931,10 +8002,9 @@ async function hydrateOnboard(host){
    mode keeps the full pages untouched. The numbers come from the same
    functions as the full pages, so the two never give different advice.
    simplePage() is the only switch. */
-const SP_TITLE={myweek:'Your week',transfers:'Transfers',captain:'Captain'};
+const SP_TITLE={transfers:'Transfers',captain:'Captain'};
 function simplePage(id){
   if(!SP_TITLE[id]||!simpleNav())return false;
-  if(id==='myweek')return !!getMid();
   return !(id==='transfers'&&TP_VIEW==='plan');
 }
 function spHeadHtml(id){
@@ -7985,7 +8055,7 @@ function spChip(b,fixtures,hist,xiEls,capM,nf,gw){
     :a.chip==='wildcard'?'Several of your starting eleven are doubtful or out'
     :a.chip==='freehit'?'Some clubs have no match that week'
     :/double/.test(a.reason)?'Some clubs play twice that week':'Your captain has a standout match';
-  return at===g?{call:(adv.expires?'Play ':'Consider ')+a.label,why}:{call:'Save '+a.label+' for Gameweek '+at,why};
+  return at===g?{call:(adv.expires?'Play ':'Consider ')+a.label,why,urgent:!!adv.expires}:{call:'Save '+a.label+' for Gameweek '+at,why};
 }
 /* The lineup checker as one line: the most pressing item first, the rest on
    the Squad page. A swap that benches the player being sold says so. */
@@ -7994,8 +8064,8 @@ function spLineup(b,picks,nf,best){
   if(!todo.length)return {call:'Looks good',why:'All 11 starters are fit, with a match to play'};
   const i=todo.find(x=>x.level==='warn')||todo[0],w=i.swap;
   const more=todo.length>1?'. '+(todo.length-1)+' more to check':'';
-  if(!w)return {call:'Check your team',why:i.msg.replace(/your XI/gi,'your eleven').replace(/\.$/,'')+more};
-  return {call:'Start '+w.in.web_name+' ahead of '+w.out.web_name,
+  if(!w)return {call:'Check your team',warn:true,why:i.msg.replace(/your XI/gi,'your eleven').replace(/\.$/,'')+more};
+  return {call:'Start '+w.in.web_name+' ahead of '+w.out.web_name,swap:w,
     why:(best&&best.out.id===w.out.id?'If you keep '+w.out.web_name+': ':'')+w.inXp.toFixed(1)+' points against '+w.outXp.toFixed(1)+more};
 }
 function spRow(to,label,call,why,num,unit,cls){
@@ -8008,43 +8078,12 @@ function spRow(to,label,call,why,num,unit,cls){
    repeats it from there word for word. */
 function spFoot(full){
   const n=document.querySelector('.sb-foot-legal');
-  return '<div class="sp-mode"><span>You are in Simple mode</span><button type="button" class="sp-link" onclick="setDisplayMode(\'terminal\')">Show everything</button></div>'+
+  const t=!simpleNav();
+  return '<div class="sp-mode"><span>You are in '+displayModeLabel(displayMode())+' mode</span><button type="button" class="sp-link" onclick="setDisplayMode(\''+(t?'simple':'terminal')+'\')">'+(t?'Keep it simple':'Show everything')+'</button></div>'+
     '<p class="sp-legal">'+esc(full&&n?n.textContent.trim():'Projections are estimates, can be wrong and are never a guarantee.')+'</p>';
 }
 function spLinkCard(why){
   return '<section class="card sp-card"><h2>Add your team</h2><p class="sp-why">'+why+'</p>'+linkTeamFlowHtml({browse:false})+'</section>';
-}
-async function simpleWeek(host,mid){
-  const b=await boot();
-  const [fixtures,picks,hist]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),loadHistory(mid)]);
-  const nf=captainFix(b,fixtures),M=await spMove(b,fixtures,nf,picks,mid,hist);
-  let pts=null;
-  try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
-  catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
-  if(!host.isConnected)return;
-  const dl=spDeadline(b,fixtures),cap=M.capM.picks[0],best=M.best,chip=spChip(b,fixtures,hist,M.xiEls,M.capM,nf,dl.gw),line=spLineup(b,picks,nf,best);
-  spSub(host,dl.text);
-  const out=M.squad.filter(e=>e.status&&e.status!=='a'||e.chance_of_playing_next_round!=null&&e.chance_of_playing_next_round<100);
-  const news=out.map(e=>{const c=e.chance_of_playing_next_round,no=c===0||c==null&&e.status!=='d';
-    return '<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b>'+
-      '<span class="sp-why">'+esc(e.news||STATUS_LABEL[e.status]||'Doubtful')+'</span></span>'+
-      '<span class="sp-tag '+(no?'neg':'warn')+'">'+(no?'Out':c==null?'Doubtful':c+'% to play')+'</span></button>';}).join('');
-  const fit=M.squad.length-out.length,done=!!b.cur.finished;
-  host.innerHTML='<div class="sp">'+
-    '<section class="card sp-card sp-flush" aria-label="Your decisions">'+
-      (cap?spRow('captain','Captain',esc(cap.el.web_name),esc(spMatch(b,nf[cap.el.team],dl.gw)),cap.xp.toFixed(1),'points')
-        :spRow('captain','Captain','No pick yet','No attacker in your eleven is fit to captain'))+
-      (best?spRow('transfers','Transfer',esc(best.out.web_name)+' → '+esc(best.cand.web_name),'Over five fixtures, '+spMoney(M.fr.bankAfter*10)+' left',spPts(best.gain),'points','pos')
-        :spRow('transfers','Transfer','Save it','No move gains enough over five fixtures'))+
-      spRow('squad','Lineup',esc(line.call),esc(line.why))+
-      spRow('chips','Chip',esc(chip.call),esc(chip.why))+
-    '</section>'+
-    '<section class="card sp-card"><h2>Team news</h2>'+news+
-      '<p class="sp-why">'+(out.length?(fit?'Your other '+fit+' player'+(fit===1?' is':'s are')+' fit.':''):'All '+fit+' of your players are fit.')+'</p></section>'+
-    (pts==null?'':'<section class="card sp-card sp-flush" aria-label="Your points">'+
-      spRow(done?'gwreport':'liverank','Gameweek '+b.cur.id+(done?'':' so far'),pts+' points',
-        done&&b.cur.average_entry_score?'The FPL average was '+b.cur.average_entry_score:'See your live points')+'</section>')+
-    spFoot(true)+'</div>';
 }
 let SP_POS=3;
 function spTargetsHtml(){
@@ -8062,13 +8101,16 @@ function spPick(pos,btn){
 }
 /* FPL's own price figure when it publishes one, our estimate when it does
    not: the rule the Price Predictor uses. */
-function spPrices(b,squad){
+function priceMoves(b){
   const now=Date.now(),src=priceSource(b.elements,now),total=(b.raw&&b.raw.total_players)||10e6;
   const read=e=>{
     if(src.official){const m=fplPriceMove(e);if(!m||priceLocked(m,now))return null;
       const p=m.proj.length?m.proj[0].pct:m.pct;return {e,st:priceStatus(p,'official'),w:Math.abs(p)};}
     const p=priceChangeProb(e,total);return p.dir==='flat'?null:{e,st:priceStatus(p.prob,'estimate',p.dir),w:p.prob};};
-  const own=new Set(squad.map(e=>e.id)),all=b.elements.map(read).filter(x=>x&&x.st.tone!=='flat').sort((a,c)=>c.w-a.w);
+  return b.elements.map(read).filter(x=>x&&x.st.tone!=='flat').sort((a,c)=>c.w-a.w);
+}
+function spPrices(b,squad){
+  const own=new Set(squad.map(e=>e.id)),all=priceMoves(b);
   const row=x=>'<button type="button" class="sp-item" onclick="openPlayer('+x.e.id+')"><span class="sp-grow"><b>'+esc(x.e.web_name)+'</b>'+
     '<span class="sp-why">'+esc(spClub(b,x.e.team))+', '+spMoney(x.e.now_cost)+'</span></span><span class="sp-tag '+(x.st.tone==='rise'?'pos':'neg')+'">'+esc(x.st.label)+'</span></button>';
   const mine=all.filter(x=>own.has(x.e.id)),others=all.filter(x=>!own.has(x.e.id)&&x.st.tone==='rise').slice(0,2);
@@ -8132,35 +8174,191 @@ function simpleCaptain(host,b,fixtures,nf,model,mine){
 }
 /* People who linked a team before Simple mode existed were put in Terminal
    and have never been shown the choice. Asked once, on Home. */
-function spOfferHtml(){
-  try{if(displayMode()!=='terminal'||localStorage.getItem('ge-simple-offer'))return '';}catch(_){return '';}
-  return '<div class="card sp-offer" id="sp-offer"><span class="sp-grow"><b>Try a simpler view</b><span class="sp-why">Your captain, transfer and chip first. Switch back at any time.</span></span>'+
-    '<button type="button" class="btn btn-primary btn-sm" onclick="spOfferDone();setDisplayMode(\'simple\')">Try it</button>'+
-    '<button type="button" class="btn btn-ghost btn-sm" onclick="spOfferDone()">No thanks</button></div>';
+/* ── Home ──────────────────────────────────────────────────────
+   One page for everyone, in both display modes: the team on a pitch, the
+   calls to make, tonight's prices and the next four gameweeks. A picture or
+   one number first, and the figures behind it one tap away. The older
+   My Week page opens underneath, so nothing it showed has gone.
+
+   Plain two-colour shirts here on purpose: no photos and no club badges. */
+function hmShirt(b,el,px){
+  const k=el.element_type===1?['#f2c230','#f2c230']:(KIT[teamShort(b,el.team)]||['#8a8a8a','#ffffff']);
+  return '<svg width="'+px+'" height="'+Math.round(px*46/48)+'" viewBox="0 0 48 46" aria-hidden="true">'+
+    '<path d="M14 3 3 10l5 11 5-3v26h22V18l5 3 5-11-11-7c-3 5-17 5-20 0Z" fill="'+k[1]+'" stroke="#0a2a1a" stroke-width="1.5"/>'+
+    '<path d="M14 3l-1 15v26h22V18L34 3c-3 5-17 5-20 0Z" fill="'+k[0]+'"/></svg>';
 }
-function spOfferDone(){
-  try{localStorage.setItem('ge-simple-offer','done');}catch(_){}
-  const el=document.getElementById('sp-offer');if(el)el.remove();
+function hmBar(share,cls){return '<span class="hm-bar'+(cls?' '+cls:'')+'" aria-hidden="true"><i style="width:'+Math.max(2,Math.min(100,Math.round(share*100)))+'%"></i></span>';}
+function hmPct(v){return Math.round((v||0)*100)+'%';}
+/* A side is eleven players and a captain, whose points count twice. */
+function hmTotal(side,xp){return side?side.xi.reduce((t,e)=>t+xp(e),0)+(side.cap?xp(side.cap):0):0;}
+/* The same side with the page's own lineup and captain calls applied, and
+   nothing else, so the total never moves for a reason the page doesn't show. */
+function hmWithTips(side,swap,capEl){
+  const xi=side.xi.map(e=>swap&&e.id===swap.out.id?swap.in:e);
+  const cap=capEl&&xi.some(e=>e.id===capEl.id)?capEl:side.cap&&xi.some(e=>e.id===side.cap.id)?side.cap:null;
+  return {xi,cap};
+}
+function hmPitchHtml(){
+  const H=window._hm,b=H.b,side=H.tips&&H.better?H.better:H.side,sel=side.xi.find(e=>e.id===H.sel);
+  const rows=[1,2,3,4].map(t=>side.xi.filter(e=>e.element_type===t)).filter(r=>r.length);
+  const pl=e=>{const v=H.xp(e).toFixed(1),cap=side.cap&&side.cap.id===e.id,flag=e.status&&e.status!=='a';
+    return '<button type="button" class="hm-pl" data-id="'+e.id+'" aria-pressed="'+(H.sel===e.id)+'" onclick="hmPick('+e.id+')" aria-label="'+
+      esc(e.web_name+(cap?', captain':'')+', '+v+' points'+(flag?', '+(STATUS_LABEL[e.status]||'doubtful'):''))+'">'+
+      '<span class="hm-kit">'+hmShirt(b,e,44)+(cap?'<span class="hm-c">C</span>':'')+(flag?'<span class="hm-flag">!</span>':'')+'</span>'+
+      '<span class="hm-nm">'+esc(e.web_name)+'</span><span class="hm-xp">'+v+'</span></button>';};
+  let info='<p class="hm-note">Tap a player for his numbers</p>';
+  if(sel){const n=H.nf[sel.team],d=pointsDist(sel,n);
+    info='<div class="hm-sel"><div class="hm-line"><b>'+esc(sel.web_name)+'</b><span>'+esc(spMatch(b,n,H.gw))+'</span></div>'+
+      (sel.news?'<p class="sp-why">'+esc(sel.news)+'</p>':'')+
+      (n?'<div class="hm-bars"><span>10 points or more</span>'+hmBar(d.haul)+'<b>'+hmPct(d.haul)+'</b><span>2 points or fewer</span>'+hmBar(d.blank,'is-bad')+'<b>'+hmPct(d.blank)+'</b></div>':'')+
+      '<div class="hm-line"><span>'+spMoney(sel.now_cost)+'</span><span>Owned by '+esc(sel.selected_by_percent)+'%</span></div>'+
+      '<button type="button" class="btn btn-ghost" onclick="openPlayer('+sel.id+')">All his figures</button></div>';}
+  return '<div class="hm-head"><h2>'+'Gameweek '+H.gw+(H.mid?': your team is on for':': the model’s team is on for')+'</h2><div>'+
+      '<div class="hm-total"><b>'+hmTotal(side,H.xp).toFixed(1)+'</b> points</div></div>'+
+      (H.better?'<button type="button" class="hm-tips" aria-pressed="'+H.tips+'" onclick="hmTips()">'+(H.tips?'See without tips':'Add the tips')+'</button>':'')+'</div>'+
+    '<div class="hm-turf">'+rows.map(r=>'<div class="hm-row">'+r.map(pl).join('')+'</div>').join('')+'</div>'+
+    '<div aria-live="polite">'+info+'</div>'+
+    '<p class="hm-note">'+esc(H.deadline)+(H.better?H.tips?'. Lineup and captain tips are in':'. This is your team as picked':'')+'.'+
+      (H.mid?' Transfers since the last deadline don’t show yet.':'')+(H.double?' Clubs playing twice count one match.':'')+'</p>';
+}
+function hmPaint(focus){
+  const el=document.getElementById('hm-pitch');if(!el||!window._hm)return;
+  el.innerHTML=hmPitchHtml();
+  const f=focus&&el.querySelector(focus);if(f)f.focus({preventScroll:true});
+}
+function hmPick(id){const H=window._hm;H.sel=H.sel===id?null:id;hmPaint('[data-id="'+id+'"]');}
+function hmTips(){const H=window._hm;H.tips=!H.tips;hmPaint('.hm-tips');}
+function hmDetails(head,rows,to,link){
+  return '<details class="hm-det"><summary>See the numbers</summary><table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map((c,i)=>i?'<td>'+c+'</td>':'<th scope="row">'+c+'</th>').join('')+'</tr>').join('')+'</tbody></table>'+
+    '<a class="sp-link" href="'+(PANEL_PATH[to]||'/'+to)+'" onclick="openPanel(\''+to+'\');return false">'+link+'</a></details>';
+}
+function hmCaptain(b,capM,current){
+  const p=capM.picks,c=p[0],n=p[1];
+  if(!c)return '<section class="card sp-card hm-card" data-call="captain"><h3>No captain yet</h3><p class="sp-why">No attacker in this eleven is fit to captain.</p></section>';
+  const gap=n?c.xp-n.xp:0;
+  const why=!n?'':gap>=0.3?gap.toFixed(1)+' points ahead of '+n.el.web_name+'.'
+    :n.blank-c.blank>=0.02?'Close with '+n.el.web_name+', but he is less likely to score 2 or fewer.'
+    :'Close with '+n.el.web_name+', so either is a fair pick.';
+  return '<section class="card sp-card hm-card" data-call="captain"><h3>'+(current&&current.id===c.el.id?'Keep '+esc(c.el.web_name)+' as captain':'Captain '+esc(c.el.web_name))+'</h3>'+
+    '<div class="hm-bars">'+p.map((x,i)=>(i?'<span>'+esc(x.el.web_name)+'</span>':'<b>'+esc(x.el.web_name)+'</b>')+hmBar(x.xp/c.xp,i?'is-alt':'')+'<b>'+x.xp.toFixed(1)+'</b>').join('')+'</div>'+
+    (why?'<p class="sp-why">'+esc(why)+'</p>':'')+
+    hmDetails(['Player','10 or more','2 or fewer','Owned'],p.map(x=>[esc(x.el.web_name),hmPct(x.haul),hmPct(x.blank),esc(x.el.selected_by_percent)+'%']),'captain','All captain picks')+'</section>';
+}
+function hmTransfer(b,M,hz,moves){
+  const t=M.best;
+  if(!t)return '<section class="card sp-card hm-card" data-call="transfers"><h3>Save your transfer</h3><p class="sp-why">No move gains enough over your next five matches.</p></section>';
+  const o=t.out,i=t.cand,up=moves.find(x=>x.e.id===i.id&&x.st.tone==='rise');
+  const side=(e,cls)=>'<span class="'+cls+'">'+hmShirt(b,e,52)+'<b>'+esc(e.web_name)+'</b>'+spMoney(e.now_cost)+'</span>';
+  return '<section class="card sp-card hm-card" data-call="transfers"><h3>Swap '+esc(o.web_name)+' for '+esc(i.web_name)+'</h3>'+
+    '<div class="hm-swap">'+side(o,'is-out')+'<span><svg width="56" height="26" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 14h52M44 4l12 10-12 10" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="pos">'+spPts(t.gain)+'</b></span>'+side(i,'is-in')+'</div>'+
+    '<p class="sp-why">'+spPts(t.gain)+' points over the next five matches, with '+spMoney(M.fr.bankAfter*10)+' left.'+(up?' His price is '+up.st.label.toLowerCase()+'.':'')+'</p>'+
+    hmDetails(['Player','Next match','Next five','Owned'],[i,o].map(e=>[esc(e.web_name),window._hm.xp(e).toFixed(1),horizonXP(b,e,hz).toFixed(1),esc(e.selected_by_percent)+'%']),'transfers','More transfers')+'</section>';
+}
+function hmTile(key,to,call,big,why,urgent){
+  return '<section class="card sp-card hm-card'+(urgent?' hm-urgent':'')+'" data-call="'+key+'"><h3>'+esc(call)+'</h3>'+(big?'<span class="hm-big">'+big+'</span>':'')+
+    '<p class="sp-why">'+esc(why)+'.</p><a class="sp-link" href="'+(PANEL_PATH[to]||'/'+to)+'" onclick="openPanel(\''+to+'\');return false">Open '+(to==='chips'?'chips':'my squad')+'</a></section>';
+}
+function hmBuys(b,hz){
+  const top=b.elements.filter(e=>e.status==='a'&&hz[e.team]).map(e=>({e,v:horizonXP(b,e,hz)})).sort((a,c)=>c.v-a.v).slice(0,3);
+  if(!top.length)return '';
+  return '<section class="card sp-card hm-card" data-call="buys"><h3>Players to buy</h3><div class="hm-bars">'+
+    top.map((x,i)=>'<span>'+esc(x.e.web_name)+'</span>'+hmBar(x.v/top[0].v,i?'is-alt':'')+'<b>'+x.v.toFixed(1)+'</b>').join('')+'</div>'+
+    '<p class="sp-why">Points over the next five matches.</p>'+
+    hmDetails(['Player','Price','Next match','Owned'],top.map(x=>[esc(x.e.web_name),spMoney(x.e.now_cost),window._hm.xp(x.e).toFixed(1),esc(x.e.selected_by_percent)+'%']),'allplayers','All players')+'</section>';
+}
+function hmPrices(b,squad,moves){
+  const own=new Set(squad.map(e=>e.id)),mine=moves.filter(x=>own.has(x.e.id)).slice(0,3);
+  const list=mine.concat(moves.filter(x=>!own.has(x.e.id)&&x.st.tone==='rise').slice(0,5-mine.length));
+  const row=x=>{const up=x.st.tone==='rise';
+    return '<button type="button" class="hm-price" onclick="openPlayer('+x.e.id+')"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="'+(up?'M9 2l7 10H2Z':'M9 16l7-10H2Z')+'" fill="var(--'+(up?'green':'amber')+')"/></svg>'+
+      '<b>'+esc(x.e.web_name)+'</b>'+hmBar(x.w/100,up?'':'is-bad')+'<span><span class="sr-only">'+(up?'Rise ':'Fall ')+(own.has(x.e.id)?'for a player in your team, ':'')+'</span>'+(x.st.strong?'Very likely':'Likely')+'</span></button>';};
+  return '<section class="card sp-card hm-card" data-call="prices"><h2>Next price changes</h2><div>'+(list.length?list.map(row).join(''):'<p class="sp-why">Nobody is likely to change.</p>')+'</div>'+
+    '<a class="sp-link" href="/prices" onclick="openPanel(\'price\');return false">All price changes</a></section>';
+}
+/* Columns are gameweeks, not a club's next four matches, so a blank shows as
+   a gap and a double as two opponents in one cell. */
+function hmFixtures(b,fixtures,xi,gw,mid){
+  const n={};xi.forEach(e=>{n[e.team]=(n[e.team]||0)+1;});
+  const clubs=Object.keys(n).map(Number).sort((a,c)=>n[c]-n[a]||a-c).slice(0,6),hz=buildHorizon(b,fixtures,10);
+  const gws=[0,1,2,3].map(i=>gw+i).filter(g=>g<=38);
+  const cell=(t,g)=>{const f=(hz[t]||[]).filter(x=>x.event===g);
+    if(!f.length)return '<td>–<span class="sr-only"> no match</span></td>';
+    const d=Math.round(f.reduce((s,x)=>s+x.diff,0)/f.length);
+    return '<td class="fdr-'+d+'">'+f.map(x=>esc(x.opp)+' '+(x.home?'H':'A')).join('<br>')+'<span class="sr-only">, difficulty '+d+' of 5</span></td>';};
+  return '<section class="card sp-card hm-card" data-call="fixtures"><h2>'+(mid?'Your next four gameweeks':'The next four gameweeks')+'</h2><table class="hm-fx"><thead><tr><th scope="col"><span class="sr-only">Club</span></th>'+
+    gws.map(g=>'<th scope="col">GW'+g+'</th>').join('')+'</tr></thead><tbody>'+
+    clubs.map(t=>'<tr><th scope="row">'+esc(spClub(b,t))+'</th>'+gws.map(g=>cell(t,g)).join('')+'</tr>').join('')+'</tbody></table>'+
+    '<p class="sp-why">Greener is easier and redder is harder. H is home, A is away.</p>'+
+    '<a class="sp-link" href="/fixtures" onclick="openPanel(\'fixtures\');return false">All fixtures</a></section>';
+}
+function hmNews(squad){
+  const out=squad.filter(e=>e.status&&e.status!=='a'||e.chance_of_playing_next_round!=null&&e.chance_of_playing_next_round<100);
+  const row=e=>{const c=e.chance_of_playing_next_round,no=c===0||c==null&&e.status!=='d';
+    return '<button type="button" class="sp-item" onclick="openPlayer('+e.id+')"><span class="sp-grow"><b>'+esc(e.web_name)+'</b><span class="sp-why">'+esc(e.news||STATUS_LABEL[e.status]||'Doubtful')+'</span></span>'+
+      '<span class="sp-tag '+(no?'neg':'warn')+'">'+(no?'Out':c==null?'Doubtful':c+'% to play')+'</span></button>';};
+  const fit=squad.length-out.length;
+  return '<section class="card sp-card hm-card" data-call="news"><h2>Team news</h2>'+out.map(row).join('')+
+    '<p class="sp-why">'+(out.length?(fit?'Your other '+fit+' player'+(fit===1?' is':'s are')+' fit.':''):'All '+fit+' of your players are fit.')+'</p></section>';
+}
+/* The older My Week page, built only when somebody opens it. */
+function hmUnder(el){
+  if(!el.open||el.dataset.on)return;el.dataset.on='1';
+  const host=el.querySelector('.hm-under-b');host.innerHTML=skel(5);
+  hydrateMyWeek(host).catch(()=>{delete el.dataset.on;host.innerHTML='<p class="sp-why">Couldn’t load the detail. Close this and open it again.</p>';});
+}
+async function homePage(host){
+  const mid=getMid(),b=await boot();
+  const [fixtures,picks,hist]=await Promise.all([loadFixtures(),mid?loadPicks(mid,b.cur.id):null,mid?loadHistory(mid):null]);
+  const nf=captainFix(b,fixtures),dl=spDeadline(b,fixtures),gw=openGw(b,fixtures);
+  const xp=e=>nf[e.team]?xP(b,e,nf[e.team]):0,hz=buildHorizon(b,fixtures,5),moves=priceMoves(b);
+  const H={b,nf,mid,gw,xp,deadline:dl.text,tips:true,sel:null,side:null,better:null,double:false};
+  let M=null,squad=[],pts=null,calls='',capM;
+  if(mid){
+    M=await spMove(b,fixtures,nf,picks,mid,hist);squad=M.squad;capM=M.capM;
+    try{pts=rivalGwTotal(picks.entry_history,rivalSquadRows(picks,await loadLive(b.cur.id),null,null),!!b.cur.finished).value;}
+    catch(_){pts=picks.entry_history?picks.entry_history.points:null;}
+    const c=picks.picks.find(p=>p.is_captain);
+    H.side={xi:M.xiEls,cap:c&&b.els[c.element]||null};
+  }else{
+    const best=bestXI(scoutScored(b,nf).filter(s=>nf[s.el.team]));
+    if(best){const xi=best.xi.map(s=>s.el);capM=captainModel(b,nf,xi,3);H.side={xi,cap:capM.picks[0]?capM.picks[0].el:null};}
+  }
+  if(!host.isConnected)return;
+  window._hm=H;
+  const open=gw!=null&&H.side&&H.side.xi.length;
+  if(open){
+    const twice={};fixtures.forEach(f=>{if(f.event===gw)[f.team_h,f.team_a].forEach(t=>{twice[t]=(twice[t]||0)+1;});});
+    H.double=H.side.xi.some(e=>twice[e.team]>1);
+    if(mid){
+      const line=spLineup(b,picks,nf,M.best),chip=spChip(b,fixtures,hist,M.xiEls,capM,nf,gw),cap=capM.picks[0];
+      const t=hmWithTips(H.side,line.swap,cap&&cap.el);
+      if(line.swap||(t.cap&&(!H.side.cap||t.cap.id!==H.side.cap.id)))H.better=t;
+      calls='<h2>This week’s calls</h2>'+hmCaptain(b,capM,H.side.cap)+hmTransfer(b,M,hz,moves)+
+        '<div class="hm-two">'+hmTile('lineup','squad',line.call==='Looks good'?'Your lineup looks good':line.call,line.swap?spPts(line.swap.inXp-line.swap.outXp):'',line.why,line.warn)+hmTile('chips','chips',{'Save them':'Save your chips','All played':'All chips played'}[chip.call]||chip.call,'',chip.why,chip.urgent)+'</div>';
+    }else calls='<h2>This week’s calls</h2><section class="card sp-card hm-card" data-call="link"><h3>See this for your own team</h3><p class="sp-why">Add your team for your own captain, transfer, lineup and chip calls. No account needed.</p>'+linkTeamFlowHtml({browse:false})+'</section>'+
+      hmCaptain(b,capM,null)+hmBuys(b,hz);
+  }
+  const done=!!b.cur.finished;
+  host.innerHTML='<div class="sp hm">'+
+    (pts==null?'':'<a class="card hm-now" href="'+PANEL_PATH[done?'gwreport':'liverank']+'" onclick="openPanel(\''+(done?'gwreport':'liverank')+'\');return false">Gameweek '+b.cur.id+(done?'':' so far')+': '+pts+' points<span>'+
+      (done&&b.cur.average_entry_score?'Average '+b.cur.average_entry_score:'')+'</span><span class="sp-go" aria-hidden="true">›</span></a>')+
+    (open?'<div class="hm-grid hm-top"><section class="hm-pitch" id="hm-pitch" aria-label="Team on the pitch"></section><div class="hm-stack">'+calls+'</div></div>'+
+      '<div class="hm-grid hm-low"><div class="hm-stack">'+(mid?hmNews(squad):'')+hmPrices(b,squad,moves)+'</div>'+hmFixtures(b,fixtures,H.side.xi,gw,mid)+'</div>'
+      :'<section class="card sp-card"><h2>Nothing to pick right now</h2><p class="sp-why">'+esc(dl.text)+'.</p>'+(mid?'':linkTeamFlowHtml({browse:false}))+'</section>')+
+    (mid?'<details class="card hm-under" ontoggle="hmUnder(this)"><summary>More detail for your week <span class="sp-go" aria-hidden="true">›</span></summary><div class="hm-under-b"></div></details>'
+      :'<a class="card hm-now" href="/overview" onclick="openPanel(\'dashboard\');return false">More detail for the week<span class="sp-go" aria-hidden="true">›</span></a>')+
+    alsoHere()+spFoot(true)+'</div>';
+  if(open)hmPaint();
 }
 
 /* ── My Week: the six-line personalised briefing ──────────
    Rank · Captain · Transfer · Chip · Watchlist · Fixture. The
    Captain / Transfer / Chip rows carry an "Explain this" drawer with the
-   model's top-3 drivers. Default home for linked managers. */
+   model's top-3 drivers. Since 31 December 2026 this is the layer under
+   Home: homePage() draws the page and opens this inside it on request. */
 async function hydrateMyWeek(host){
   const mid=getMid();
-  if(!mid){
-    /* First run: one focused screen. The Manager ID field, the where-do-I
-       -find-this hint, and a browse-the-model-squad secondary path. No
-       coach marks, no banner. */
-    host.innerHTML='<div class="ltf-hero card">'+
-      '<h2 class="ltf-hero-t">Link your team</h2>'+
-      '<p class="ltf-hero-s">One number personalises everything: your rank, captain call, best transfer, '+
-        'chip timing and watchlist, live from the official FPL API.</p>'+
-      linkTeamFlowHtml()+
-      '</div>';
-    return;}
-  if(simplePage('myweek'))return simpleWeek(host,mid);
   const b=await boot();
   const [fixtures,picks,hist,entry]=await Promise.all([loadFixtures(),loadPicks(mid,b.cur.id),
     loadHistory(mid),loadEntry(mid).catch(()=>null)]);
@@ -8290,7 +8488,7 @@ async function hydrateMyWeek(host){
      has to open both or half the audience never sees it — which is
      exactly the half that has a team. Same builder, same cards. */
   host.innerHTML=
-    spOfferHtml()+dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
+    dashBoard(b,fixtures,mid,entry,hist,liveGwPts)+
     '<div class="card mw-card">'+
       '<div class="qd-head"><span class="qd-label"><span class="tk-dot" aria-hidden="true"></span>Your week</span>'+
         '<span class="qd-meta">'+esc(phaseNote)+' · '+stamp+'</span></div>'+
@@ -8304,7 +8502,7 @@ async function hydrateMyWeek(host){
       mwRow('Squad xP','squad',xpCall,'',null)+
       '<div class="dl-sub" style="padding:10px 16px">xP figures are estimates from the Gameweek Edge model on the official FPL feed, worked out at '+stamp+'. Squad xP is your best eleven each week with the captain counted twice. A bar in amber is a week at least 15% below your six-week average.</div>'+
     '</div>'+
-    communityStripHtml(b)+alsoHere();
+    communityStripHtml(b);
 }
 
 /* ── Model Accountability: the model graded in public ─────
@@ -31127,7 +31325,7 @@ async function hydrateDraft(host){
 /* Panels wired to live FPL data. */
 const WIRED={
   more:hydrateMore,
-  myweek:hydrateMyWeek,
+  myweek:homePage,
   onboard:hydrateOnboard,
   accountability:hydrateModelHub,
   dashboard:hydrateDashboard,
@@ -31983,8 +32181,10 @@ function migrateOnboard(){
   try{if(getMid()&&!localStorage.getItem('ge-onboard'))localStorage.setItem('ge-onboard','done');}catch(_){}
 }
 function homePanel(){
-  if(onboardActive())return 'onboard';
-  return getMid()?'myweek':'dashboard';
+  /* One Home for everyone. A newcomer sees it straight away, on the model's
+     own eleven; the short rating walk-through starts once a team is linked. */
+  if(getMid()&&onboardActive())return 'onboard';
+  return 'myweek';
 }
 function init(){
   migrateOnboard();

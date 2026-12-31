@@ -558,16 +558,13 @@ console.log('• panel wiring: every panel is registered everywhere it needs to 
     'the panel-level simple filter still defers to canSeePanel');
   ok(/area\.panels\.filter\(canSeePanel\)/.test(html), 'the area tabs are filtered by the gate');
   ok(/if\(!canSeePanel\(p\)\)return;/.test(html), 'command palette is filtered by the gate');
-  /* The fallback target is homePanel(), not a literal: home is My Week for a
-     linked manager and Overview for everyone else, and a hard-coded
-     'dashboard' here would send half the users somewhere that is no longer
-     their home. */
+  /* The fallback target is homePanel(), not a literal, so a deep link that
+     cannot be shown lands wherever Home is. */
   ok(/if\(!PANELS\[panelId\]\|\|!canSeePanel\(PANELS\[panelId\]\)\)panelId=homePanel\(\);/.test(html),
     'openPanel guards deep links');
-  /* Home is the first-run flow until it is finished, then My Week for a
-     linked manager and Overview for everyone else. */
-  ok(/function homePanel\(\)\{\s*if\(onboardActive\(\)\)return 'onboard';\s*return getMid\(\)\?'myweek':'dashboard';\s*\}/.test(html),
-    'home is the first-run flow until done, then My Week when a team is linked, Overview when it is not');
+  /* One Home for everyone (homePage), linked or not. */
+  ok(/function homePanel\(\)\{[^}]*if\(getMid\(\)&&onboardActive\(\)\)return 'onboard';\s*return 'myweek';\s*\}/.test(html),
+    'Home is one page for everyone, with the rating walk-through once for a newly linked team');
 
   /* ── The nav shape ───────────────────────────────────────
      The sidebar is a flat list of areas and the lateral move happens on the

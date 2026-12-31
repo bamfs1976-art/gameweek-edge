@@ -2445,7 +2445,10 @@ section('My Week says each figure once, and the New badge renders');
   await p.goto(`http://localhost:${API_PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(1200);
   const out = await p.evaluate(async () => {
+    localStorage.setItem('ge-onboard', 'done');
     openPanel('myweek');
+    await new Promise((r) => setTimeout(r, 2500));
+    const under = document.querySelector('.hm-under > summary'); if (under) under.click();
     await new Promise((r) => setTimeout(r, 3500));
     const host = document.getElementById('ge-data');
     const labels = [...document.querySelectorAll('.mw-lab')].map((x) => x.textContent.trim());
@@ -2669,7 +2672,11 @@ section('no accounts: a first visit stores no identifier, sends a bare count and
     for (const id of Object.keys(PANELS)) {
       try { openPanel(id); } catch (e) { bad.push(id + ': ' + e.message); continue; }
       await new Promise((r) => setTimeout(r, 350));
-      const m = document.getElementById('main'), t = m ? m.innerText : '';
+      const m = document.getElementById('main'), t0 = m ? m.innerText : '';
+      /* The one allowed mention: the link that copies GWE's own connector
+         address. The site still runs no AI. Only this exact wording is let
+         through, so any other mention on the same page still fails. */
+      const t = t0.replace('Ask GWE in Claude', '').replace('Tap to copy the address, then add it in Claude as a custom connector', '');
       const hit = t.match(/sign in(?! page)|log in|free account|\bAI\b|claude|push alert|telegram|send feedback|unlock with pro/i);
       if (hit && !/open fantasy\.premierleague\.com/i.test(t)) bad.push(id + ': ' + hit[0]);
     }

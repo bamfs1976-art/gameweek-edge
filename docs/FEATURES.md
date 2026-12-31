@@ -52,7 +52,7 @@ in **Terminal** mode. The app has two **display modes**, persisted per user
 
 - **Simple** — the default for signed-out visitors and new sign-ups. The left
   rail and the bottom tab bar show five panels plus More: **This Gameweek**
-  (lands on My Week once a team is linked, Overview before then), **My Squad**,
+  (Home, the same page with or without a linked team), **My Squad**,
   **Transfer Planner**, **Captaincy Lab**, **Price Predictor**. Area tab
   strips shrink to the same shortlist (`SIMPLE_PANELS`).
 - **Terminal** — every panel, exactly as before the setting existed. A device
@@ -132,8 +132,8 @@ football and **Rivals** for the people you are playing against.
 
 ```
 Home
-├── My Week              (free)  Your personalised gameweek brief — home once a team is linked
-├── Overview             (free)  Season snapshot, this week's calls, live state — home until then
+├── My Week              (free)  Home for everyone: pitch, calls, prices and fixtures, with the full brief underneath
+├── Overview             (free)  Season snapshot, this week's calls, live state
 ├── Gameweek recap       (free)  What just happened, and what it cost you
 ├── Gameweek Debrief     (free)  The whole gameweek, scored against the model
 ├── The Wire             (free)  Auto-written data briefings + Team of the Week
@@ -216,11 +216,21 @@ player‑detail modal.
 
 ### Home
 
+**This Gameweek** (panel id `myweek`, `homePage()`, added 31 Dec 2026): Home for
+everyone, in both display modes. In order: points for the current gameweek, the
+team on a pitch in plain shirts with each player's projected points, then the
+captain, transfer, lineup and chip calls, team news, price changes and the next
+four gameweeks of fixtures. Tapping a player shows his chances. "See without
+tips" switches between the team as picked and the team with the lineup and
+captain tips in. With no team linked it shows the model's eleven, players to buy
+and a box to add a team. The calls come from the same functions as the full
+pages, so they cannot disagree. My Week (`hydrateMyWeek`) opens inside it under
+"More detail for your week". Tested in `dev/test-simplenav.mjs`.
+
 **Overview** (panel id `dashboard`, renamed from "Dashboard") — season snapshot
-tiles, this gameweek's headline actions, and a live alerts strip. The landing
-page for anyone who has not linked a team, with a "load demo team" path; linked
-managers land on **My Week** instead, because it has something to say and this
-has only the league-wide view.
+tiles, this gameweek's headline actions, and a live alerts strip. The
+league-wide view, one tap from Home. It was the landing page for anyone without
+a linked team until 31 December 2026.
 Topped by a **terminal ticker strip** (model confidence, captain, your rank +
 last‑GW movement or Model XI ΣxP, top differential, flag/price counts, data
 time) — the first slice of the "GWE terminal" dashboard direction; all values
