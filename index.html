@@ -1508,6 +1508,26 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
    repeats Home, which the bottom bar already has; the deadline countdown and
    the freshness stamp are the two facts the bar is for. */
 @media(max-width:359px){.tb-logo{display:none}}
+/* THE NAME AT THE TOP OF HOME. Up to 900px there is no sidebar, and the bar
+   is full: beside the shirt the name cut the countdown short. So Home gets a
+   row of its own above the bar, and the shirt moves up into it. In the
+   native shell the bar carries the notch inset and must stay topmost. From
+   901px the name sits beside the shirt while the sidebar is a rail of icons;
+   once the sidebar shows its labels, it carries the name itself. */
+.masthead{display:none}
+.mast-mark{width:30px;height:30px;flex-shrink:0}
+.mast-name{font-family:var(--font-display);font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.mast-name .light{font-weight:500;color:var(--text-2)}
+.mast-name .bold{font-weight:800;color:var(--text)}
+@media(max-width:900px){
+  html:not(.native) .is-home .masthead{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
+  html:not(.native) .is-home .tb-logo{display:none}
+}
+@media(max-width:560px){html:not(.native) .is-home .masthead{padding-left:14px;padding-right:14px}}
+@media(min-width:901px) and (max-width:1279px) and (hover:hover){
+  .tb-logo-text{display:flex}
+  .tb-logo-text .tb-tag{display:none}
+}
 /* ── PHONE CHROME (under 560px) ────────────────────────────
    The rail is the bottom tab bar (five simple-mode panels plus More —
    buildBottomNav reads phoneNav()); the sidebar stays reachable as the
@@ -3620,6 +3640,18 @@ th{letter-spacing:0}
 
   <!-- ═══ MAIN ═══ -->
   <div class="main" id="main-wrap">
+
+    <!-- The app's name, across the top of Home on phones and tablets, where
+         no sidebar carries it. It scrolls away; the bar below it stays. The
+         script stops Home shifting down once the app has loaded. -->
+    <div class="masthead">
+      <svg class="mast-mark" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="1" y="1" width="36" height="36" rx="10" fill="#0b5a33"/>
+            <g transform="translate(4.5 4.5) scale(.1133)"><path d="M90 30 40 54Q34 57 31 63L13 104Q9 113 18 117L44 129Q50 132 54 126L62 114V216Q62 228 74 228H182Q194 228 194 216V114L202 126Q206 132 212 129L238 117Q247 113 243 104L225 63Q222 57 216 54L166 30Q160 27 156 33C146 51 110 51 100 33Q96 27 90 30Z" fill="#fff"/><path d="M88 178 114 146 140 170 170 116" fill="none" stroke="#0b5a33" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+      <span class="mast-name"><span class="light">Gameweek</span> <span class="bold">Edge</span></span>
+    </div>
+    <script>if(/^\/(index\.html)?$/.test(location.pathname))document.body.classList.add('is-home');</script>
 
     <!-- ═══ GAMEWEEK BAR — the single sticky bar ═══
          Brand mark · "GW2 · deadline in 5h 12m" (live-ticking, amber
@@ -7334,6 +7366,7 @@ function renderPage(panelId){
   const panel=PANELS[panelId];
   const content=PANEL_CONTENT[panelId];
   track('panel_view',{panel:panelId});
+  document.body.classList.toggle('is-home',panelId==='myweek');
   document.body.classList.toggle('wide-workspace',WIDE_PANELS.has(panelId)||!RAIL_PANELS.has(panelId));
 
   document.getElementById('tb-area').textContent=panel.areaLabel;

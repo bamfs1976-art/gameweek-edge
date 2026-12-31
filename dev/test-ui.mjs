@@ -344,6 +344,25 @@ section('the bundle loads and the shell renders');
    check stayed green because there is nothing left for the z-index to
    decide. A check that cannot fail is not worth adding to make the count
    look better. */
+section('Home says Gameweek Edge at the top, once, at every width');
+for (const width of [320, 360, 390, 768, 900, 1024, 1279, 1440]) {
+  const mp = await browser.newPage({ viewport: { width, height: 800 } });
+  await mp.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded' });
+  await mp.waitForTimeout(700);
+  const look = () => mp.evaluate(() => {
+    const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.top < 60 && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden'; };
+    const names = [...document.querySelectorAll('.mast-name,.tb-name,.brand-name')].filter(seen).map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+    const chip = document.querySelector('.gwchip-dl');
+    return { names, over: document.documentElement.scrollWidth > innerWidth, cut: chip.scrollWidth > chip.clientWidth + 1 };
+  });
+  const h = await look();
+  ok(h.names.length === 1 && h.names[0] === 'Gameweek Edge', width + 'px: the name shows once (' + JSON.stringify(h.names) + ')');
+  ok(!h.over, width + 'px: nothing overflows');
+  /* 320px cut the countdown before the name was added, and still does. */
+  if (width >= 360) ok(!h.cut, width + 'px: the countdown is whole');
+  await mp.close();
+}
+
 section('the topbar survives scrolling, and stays clickable');
 {
   /* A phone viewport, because that is where it was reported and because the
