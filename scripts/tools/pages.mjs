@@ -57,7 +57,7 @@ th{background:var(--surface-3);font-size:.66rem;text-transform:uppercase;letter-
 footer{border-top:1px solid var(--border);padding:18px 0 40px;color:var(--text-3);font-size:.78rem}footer a{color:var(--text-2)}.flinks a{margin-right:12px}
 `;
 
-export const LOGO = '<svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="8" fill="#00d26a"/><path d="M9 25.5 L16 17 L22 22 L30 11" stroke="#0a0c0f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="11" r="3.4" fill="#0a0c0f"/></svg>';
+export const LOGO = '<svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="8" fill="#0b5a33"/><g transform="translate(4.5 4.5) scale(.1133)"><path d="M90 30 40 54Q34 57 31 63L13 104Q9 113 18 117L44 129Q50 132 54 126L62 114V216Q62 228 74 228H182Q194 228 194 216V114L202 126Q206 132 212 129L238 117Q247 113 243 104L225 63Q222 57 216 54L166 30Q160 27 156 33C146 51 110 51 100 33Q96 27 90 30Z" fill="#fff"/><path d="M88 178 114 146 140 170 170 116" fill="none" stroke="#0b5a33" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 
 export const TOOLS = [
   { path: '/tools/fixture-difficulty/', label: 'Fixture difficulty', app: '/fixtures' },

@@ -40,11 +40,14 @@ The brand rules it demonstrated still stand, because they are the rules for **an
 - **No competition imagery.** A sibling ships none at all and has no third-party `img-src` in its CSP, so there is no switch to get wrong.
 
 ## 5. Logo
-- The mark is a rounded square in pitch green with a white upward "form" line and a node — momentum and an edge.
+- The mark is a plain white shirt, the one on Home's pitch, carrying the rising line from the first logo, on a deep green tile (`#0b5a33`). It replaced the chart mark on 31 December 2026.
+- One drawing, in `scripts/brand-mark.mjs`. Pages carry the same paths inline and `dev/test-brand-mark.mjs` fails if a copy drifts.
+- The line is always the colour of the tile, so it reads as cut out of the shirt.
+- Fantasy EFL uses the same mark on its own indigo tile.
 - Clear space: keep at least half the mark's height clear on all sides.
-- Minimum size: 24px (app), 32px (print/web header).
-- **Don't:** recolour the mark, stretch it, add effects, or place it on a busy background without the green tile.
-- Source artwork: `assets/icon-only.png` (icon — the mark above bold **GWE** lettering), `assets/icon-mark.png` (chart-only variant for tiny sizes like the favicon), `icons/` (web/PWA), `icons/og.png` (social). Regenerate with `node scripts/gen-art.mjs && node scripts/gen-pwa-icons.mjs`.
+- Minimum size: 24px (app), 32px (print/web header). The favicon uses a bigger shirt.
+- **Don't:** put club colours, a badge or a number on the shirt, recolour the mark, stretch it or add effects.
+- Regenerate every file with `node scripts/gen-art.mjs && node scripts/gen-pwa-icons.mjs && node scripts/gen-og.mjs`.
 
 ## 6. Colour
 The app is a dark terminal by default; light is a variant. Every value is a

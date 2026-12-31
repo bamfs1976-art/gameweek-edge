@@ -1,6 +1,6 @@
 import sharp from 'sharp';
-const src='assets/icon-only.png';           // 1024 brand tile with GWE lettering
-const mark='assets/icon-mark.png';          // chart-only mark for tiny sizes
+const src='assets/icon-only.png';           // 1024 green tile with the shirt
+const mark='assets/icon-mark.png';          // bigger shirt for tiny sizes
 const out=[[192,'icons/icon-192.png',src],[512,'icons/icon-512.png',src],
   [180,'icons/apple-touch-icon.png',src],[32,'icons/favicon-32.png',mark]];
 for(const [size,file,from] of out){
@@ -18,4 +18,4 @@ for (const size of [192, 512]) {
   await sharp('assets/icon-background.png').resize(size, size)
     .composite([{ input: fg }]).png().toFile('icons/icon-maskable-' + size + '.png');
 }
-console.log('✓ PWA icons generated (favicon keeps the plain mark; maskable from the adaptive layers)');
+console.log('✓ PWA icons generated (favicon uses the bigger shirt; maskable from the adaptive layers)');

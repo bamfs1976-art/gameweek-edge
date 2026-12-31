@@ -1,27 +1,29 @@
-import sharp from 'sharp';
-const og=`
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1f9d5c"/><stop offset="0.55" stop-color="#15824a"/><stop offset="1" stop-color="#0f5f37"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <!-- subtle rising chart motif -->
-  <path d="M0 470 L240 430 L420 470 L640 360 L860 400 L1060 250 L1200 300" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="10" stroke-linecap="round"/>
-  <!-- logo tile -->
-  <g transform="translate(96,150)">
-    <rect x="0" y="0" width="120" height="120" rx="30" fill="#0f5f37"/>
-    <g transform="translate(60,60) scale(2.0) translate(-19,-19)">
-      <path d="M9 25.5 L16 17 L22 22 L30 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="30" cy="11" r="3.4" fill="#fff"/>
-    </g>
-  </g>
-  <text x="248" y="208" font-family="Georgia, 'Times New Roman', serif" font-size="74" font-weight="800" fill="#ffffff" letter-spacing="-2">Gameweek Edge</text>
-  <text x="250" y="258" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#bff0d4" letter-spacing="3">FPL, WITH AN EDGE</text>
-  <text x="98" y="350" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#ffffff">The calm, clear edge for Fantasy</text>
-  <text x="98" y="404" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#ffffff">Premier League managers.</text>
-  <text x="98" y="476" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="500" fill="#d9f3e4">AI scout · predicted points · live rank · mini-leagues · alerts</text>
-</svg>`;
-await sharp(Buffer.from(og)).png().toFile('icons/og.png');
-console.log('✓ og.png generated (1200x630)');
+/* The link preview (icons/og.png), profile banners and the logo lockup, drawn
+   in Chromium so the type is the app's own Inter.
+   Run: node scripts/gen-og.mjs   (CHROMIUM_PATH points at a browser if needed) */
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { TILE, art } from './brand-mark.mjs';
+const fonts = [...readFileSync('fonts/fonts.css', 'utf8').matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]).filter((f) => /['"]Inter/.test(f))
+  .map((f) => f.replace(/url\(["']?([^"')]+)["']?\)/g, (_, u) => 'url(data:font/woff2;base64,' + readFileSync('fonts/' + u.split('/').pop()).toString('base64') + ')')).join('\n');
+if (!fonts) throw new Error('no Inter @font-face found in fonts/fonts.css');
+const mark = (px, line) => `<svg width="${px}" height="${px}" viewBox="0 0 256 256">${art(line)}</svg>`;
+const tile = (px) => `<span style="display:grid;place-items:center;flex:none;width:${px}px;height:${px}px;border-radius:${px * 0.27}px;background:${TILE}">${mark(px * 0.76)}</span>`;
+const name = (px) => `<span style="font-size:${px}px;font-weight:400;letter-spacing:-.03em;white-space:nowrap">Gameweek <b style="font-weight:800">Edge</b></span>`;
+const TURF = 'background:repeating-linear-gradient(180deg,#0b5a33 0 70px,#0d633a 70px 140px);color:#fff';
+const banner = `<div style="${TURF};width:1500px;height:500px;display:flex;align-items:center;justify-content:space-between;padding:0 130px 0 150px"><div>${name(92)}<p style="font-size:34px;margin:16px 0 0">Fantasy football picks, graded in public</p><p style="font-size:30px;font-weight:700;margin:26px 0 0">gameweekedge.co.uk</p></div>${mark(300, TILE)}</div>`;
+const jobs = [
+  ['icons/og.png', 1200, 630, `<div style="${TURF};width:1200px;height:630px;display:flex;align-items:center;justify-content:space-between;padding:0 80px"><div style="width:660px">${name(76)}<p style="font-size:42px;font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:34px 0 0">The calm, clear edge for Fantasy Premier League managers</p><p style="font-size:27px;margin:26px 0 0">Predicted points, captain picks and transfers.<br>Free, with no account.</p></div>${mark(330, TILE)}</div>`],
+  ['assets/social/gwe-banner-1500x500.png', 1500, 500, banner],
+  ['assets/social/gwe-banner-terminal-1500x500.png', 1500, 500, banner],
+  ['assets/social/gwe-logo-lockup-terminal-1600x420.png', 1600, 420, `<div style="width:1600px;height:420px;display:flex;align-items:center;gap:56px;padding:0 100px;background:#0a0c0f;color:#fff">${tile(230)}${name(140)}</div>`],
+];
+const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+for (const [file, width, height, html] of jobs) {
+  const p = await b.newPage({ viewport: { width, height } });
+  await p.setContent(`<style>${fonts}*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif}</style>${html}`);
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: file }); await p.close();
+}
+await b.close();
+console.log('✓ link preview, banners and lockup written');
