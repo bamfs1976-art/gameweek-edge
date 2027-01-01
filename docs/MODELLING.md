@@ -732,6 +732,37 @@ connector's captain list. If none of a manager's players can be rated, they all
 stay in, so the card still answers. Expected points themselves did not change.
 In `dev/backtest-captain-live.mjs`, "as shipped" now includes the rule.
 
+**Counting both matches in a double gameweek (January 2027).** Written before
+any score was looked at (`dev/backtest-doubles.mjs`).
+
+FPL's `ep_next` already covers both matches: it is about twice `form` for clubs
+with two, and equal to `form` for clubs with one. The app handles that in two
+opposite ways.
+
+- **Screens** (`xP`): FPL's doubled number, blended with our rating for the
+  first match only. Expected to run low.
+- **Logged forecasts and the connector** (`log-predictions.js`): the line above,
+  plus our full rating for the second match. Expected to run high, because
+  the second match is then in both halves.
+- **The fix:** the same blend and the same weight, with FPL's number scaled by
+  the average of the two fixtures, and our rating added up over both. It has no
+  number to tune, and a club with one match gets exactly what it gets now.
+
+**Test:** every available player whose club plays twice, gameweek 4 onwards,
+2022-23 to 2025-26, on the feed before each deadline. Blocks are gameweeks.
+
+**Pass marks.** The fix is adopted for the screens only if both hold:
+
+1. Mean squared error is lower than the screens' method, with the whole 95%
+   interval below zero. Squared error, because average miss rewards low
+   forecasts (see "Widely owned players") and this fix raises them.
+2. The captain in those gameweeks is not worse: the interval is not wholly
+   below zero. It is called better only if the interval is wholly above.
+
+It replaces the logged method only if it also passes mark 1 against that.
+These gameweeks are the ones that raised the question, so mark 2 is not fresh
+evidence. Mark 1 asks something not looked at before.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded
