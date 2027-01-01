@@ -18816,7 +18816,7 @@ async function hydrateCaptain(host){
   const epn=e=>xP(b,e,nf[e.team]);
   /* Eligible captains only: MID/FWD, ≥60% to play, not out/suspended. */
   let pool=b.elements.filter(captainEligible);
-  let scopeNote='Eligible captains across the league. Attackers only (MID/FWD), 60%+ to play.';
+  let scopeNote='Eligible captains across the league. Attackers only (MID/FWD), 60%+ to play, with enough minutes for our model to rate.';
   const mid=getMid();
   let own=false;
   if(mid){
@@ -29562,6 +29562,21 @@ function captainEligible(el){
   return true;
 }
 
+/* Can our own model rate him for this fixture? nativeXP needs 20 minutes a
+   game. Below that xP falls back to FPL's number times the fixture, which put
+   the armband on players with two matches behind them. Leaving them out scored
+   0.39 more points a gameweek over four past seasons (docs/MODELLING.md).
+   Before a club has played five games nobody is rated, so the rule waits. */
+function captainRated(el,fx){
+  return !fx||!((fx.gp||0)>=5)||nativeXP(el,fx)!=null;
+}
+/* The rated players, or everyone when none of them is: a squad with no rated
+   attacker still gets an answer. */
+function captainField(rows,fxOf){
+  const r=rows.filter(x=>captainRated(x.e,fxOf(x)));
+  return r.length?r:rows;
+}
+
 /* ── Captain planner: the best armband for each of the next N gameweeks ──
    Creators publish a "best captains GW1-7" list every pre-season; this is the
    modelled version. For each upcoming gameweek we rank every eligible captain
@@ -29581,10 +29596,10 @@ function captainPlan(b,fixtures,N){
       const legs=(hz[e.team]||[]).filter(fx=>fx.event===gw);
       if(!legs.length)return;            /* this club blanks in that gameweek */
       let xp=0;legs.forEach(fx=>{xp+=fixtureXP(b,e,fx);});
-      if(xp>0)ranked.push({el:e,xp,legs:legs.length});
+      if(xp>0)ranked.push({e,el:e,xp,legs:legs.length,fx:legs[0]});
     });
-    ranked.sort((a,c)=>c.xp-a.xp);
-    return {gw,picks:ranked.slice(0,3)};
+    const field=captainField(ranked,x=>x.fx).sort((a,c)=>c.xp-a.xp);
+    return {gw,picks:field.slice(0,3).map(x=>({el:x.el,xp:x.xp,legs:x.legs}))};
   }).filter(r=>r.picks.length);
 }
 function captainPlanCard(b,fixtures,N){
@@ -29844,9 +29859,9 @@ function calibration(rows){
 function captainModel(b,nf,pool,topN){
   topN=topN||3;
   const known=nf&&Object.keys(nf).length>0;
-  const cands=(pool||[]).filter(e=>captainEligible(e)&&(!known||nf[e.team]))
+  const cands=captainField((pool||[]).filter(e=>captainEligible(e)&&(!known||nf[e.team]))
     .map(e=>({e,xp:xP(b,e,nf[e.team])}))
-    .filter(x=>x.xp>0).sort((a,c)=>c.xp-a.xp);
+    .filter(x=>x.xp>0),x=>nf&&nf[x.e.team]).sort((a,c)=>c.xp-a.xp);
   if(!cands.length)return {picks:[],fieldEV:0,univ:[]};
   const univ=cands.slice(0,8);
   const w=univ.map(x=>Math.max(0,parseFloat(x.e.selected_by_percent)||0)*x.xp);

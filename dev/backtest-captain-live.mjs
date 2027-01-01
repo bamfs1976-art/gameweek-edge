@@ -75,12 +75,12 @@ export function season(name, extra = {}) {
         fpl: parseFloat(e.ep_next) || 0, form: parseFloat(e.form) || 0, own: parseFloat(e.selected_by_percent) || 0, gp: nf[e.team].gp, mins: e.minutes, games: games[e.team] };
     });
     const shipped = M.captainModel(idx, nf, elements, 1).picks[0];
-    const best = Math.max(...pool.map((r) => r.live));
-    if (Math.abs(shipped.xp - best) > 1e-9) throw new Error(`${name} GW${gw}: the pool does not match captainModel`);
-    /* One captain, as shipped: captainModel takes the first of a tie. */
-    const top = pool.find((r) => r.id === shipped.el.id);
     const ok = pool.filter((r) => r.rated || r.gp < 5);
-    const rt = ok.reduce((a, r) => (r.live > a.live ? r : a));
+    const first = (rs) => rs.reduce((a, r) => (r.live > a.live ? r : a));
+    const top = first(pool), rt = first(ok);
+    if (shipped.el.id !== rt.id) throw new Error(`${name} GW${gw}: captainModel chose someone else`);
+    /* `live` is the method before the rule was adopted in January 2027, and
+       `rule` is captainModel as it ships now, checked above. */
     const one = (r) => ({ pts: r.y, blank: +(r.y <= 2), haul: +(r.y >= 10), who: r.name, r });
     out.push({ season: name, gw, live: one(top), rule: one(rt), /* After a long break FPL's form is 0 for all, so there is no form pick. */
       form: pool.some((r) => r.form > 0) ? pick(pool, 'form') : null, owned: pick(pool, 'own'), fpl: pick(pool, 'fpl'),
@@ -91,9 +91,9 @@ export function season(name, extra = {}) {
 
 function report(title, ws) {
   console.log(`\n${title} (${ws.length} gameweeks)`);
-  const L = { live: 'live method', rule: 'new rule', form: 'best form', owned: 'most owned', fpl: "FPL's number", rate: 'our rating' };
+  const L = { live: 'before the rule', rule: 'as shipped', form: 'best form', owned: 'most owned', fpl: "FPL's number", rate: 'our rating' };
   for (const k of Object.keys(L)) { const r = ws.filter((w) => w[k]).map((w) => w[k]);
-    console.log(`  ${L[k].padEnd(13)} ${mean(r.map((x) => x.pts)).toFixed(2)} points · blank ${(100 * mean(r.map((x) => x.blank))).toFixed(0)}% · 10 or more ${(100 * mean(r.map((x) => x.haul))).toFixed(0)}% · ${r.length}`); }
+    console.log(`  ${L[k].padEnd(16)} ${mean(r.map((x) => x.pts)).toFixed(2)} points · blank ${(100 * mean(r.map((x) => x.blank))).toFixed(0)}% · 10 or more ${(100 * mean(r.map((x) => x.haul))).toFixed(0)}% · ${r.length}`); }
   const d = (a, b) => describe(meanOfBlocks(ws.filter((w) => w[a] && w[b]).map((w) => w[a].pts - w[b].pts)), { digits: 2, lowerIsBetter: false });
   for (const [a, b] of [['live', 'form'], ['live', 'owned'], ['rule', 'live'], ['live', 'fpl'], ['live', 'rate']]) console.log(`  ${(L[a] + ' minus ' + L[b]).padEnd(34)} ${d(a, b)}`);
   const ch = ws.filter((w) => w.rule.who !== w.live.who);

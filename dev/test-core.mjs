@@ -367,6 +367,7 @@ const pieces = [
   extractFn(html, 'rankEV'),
   extractFn(html, 'rankOptimiser'),
   extractFn(html, 'calibration'),
+  extractFn(html, 'captainRated'), extractFn(html, 'captainField'),
   extractFn(html, 'captainModel'),
   extractFn(html, 'captainConfidence'),
   extractFn(html, 'transferFrame'),
@@ -4025,6 +4026,18 @@ ok(Math.abs(cModel.picks.reduce((s, p) => s, 0)) >= 0, 'picks computed');
 ok(cModel.picks[0].ev > 0, 'the best captain beats the field EV');
 ok(cModel.picks[2].ev < cModel.picks[0].ev, 'the differential has lower EV-vs-field than the premium');
 ok(core.captainModel({}, cnf, [mkC(9, 1, 9, 30)], 3).picks.length === 0, 'a pool of only keepers yields no captain');
+
+section('captain: never a player our own model cannot rate');
+{
+  const fx = { gp: 12, lam: 2.6, lamAvg: 1.5, cs: 0.3, diff: 1 };
+  const P = (id, minutes, ep) => ({ ...mkC(id, 4, ep, 20), team: 1, minutes, starts: Math.round(minutes / 90), goals_scored: 4, bonus: 4, saves: 0,
+    expected_goals_per_90: '0.5', expected_assists_per_90: '0.2', expected_goals_conceded_per_90: '1.2', defensive_contribution_per_90: '3' });
+  const cameo = P(1, 111, 9), regular = P(2, 1000, 5);
+  ok(core.captainModel({}, { 1: fx }, [cameo, regular], 3).picks.map((p) => p.el.id).join() === '2', 'a player with 111 minutes in 12 games is left out, however high FPL rates him');
+  ok(core.captainModel({}, { 1: { ...fx, gp: 4 } }, [cameo, regular], 3).picks[0].el.id === 1, 'before five games nobody is rated, so the rule waits');
+  ok(core.captainModel({}, { 1: fx }, [cameo], 3).picks[0].el.id === 1, 'a squad with no rated attacker still gets an answer');
+  ok(core.captainModel({}, { 1: { ...fx, lamAvg: null } }, [cameo, regular], 3).picks.length === 2, 'with no club ratings the rule removes nobody');
+}
 
 section('the next gameweek you can change: never one already locked');
 {

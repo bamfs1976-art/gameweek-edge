@@ -726,7 +726,11 @@ with a double the live pick trailed `ep_next` by 2.65 (−5.22 to −0.30). In 7
 of them the captain's club played once. This was found by looking, so it needs
 its own test with its own pass mark.
 
-Nothing in the model changed.
+**Adopted on 1 January 2027.** `captainRated` in `index.html` applies the rule to
+the captain card, the captain planner, the recorded pick and the assistant
+connector's captain list. If none of a manager's players can be rated, they all
+stay in, so the card still answers. Expected points themselves did not change.
+In `dev/backtest-captain-live.mjs`, "as shipped" now includes the rule.
 
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,

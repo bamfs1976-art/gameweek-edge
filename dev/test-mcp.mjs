@@ -378,5 +378,17 @@ section('the function survives the bundler, and the EFL model comes with it');
   }
 }
 
+section('captain list: the same rule as the site');
+{
+  const { captainField } = require(join(ROOT, 'netlify', 'functions', 'mcp.js'));
+  const cameo = { id: 1, team: 1, minutes: 111 }, regular = { id: 2, team: 1, minutes: 900 };
+  ok(captainField([cameo, regular], { 1: 12 }).map((e) => e.id).join() === '2', 'a player with 111 minutes in 12 games is left out');
+  ok(captainField([cameo, regular], { 1: 4 }).length === 2, 'the rule waits for five games');
+  ok(captainField([cameo], { 1: 12 }).length === 1, 'asked only about players it cannot rate, it still answers');
+  /* The thresholds live in nativeXP. If they move there, this copy must too. */
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  ok(html.includes('if(gp<5||nf.lamAvg==null)return null;') && html.includes('if((el.minutes||0)/gp<20)return null;'), 'and the limits match the model');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
