@@ -678,6 +678,25 @@ from 7.79 to 7.71 and no verdict changed.
 backfill, which has them for 12 of 15 gameweeks. The 4.63 here adds the other
 three from FPL Core Insights. Nothing in the model changed.
 
+**The live captain method on past seasons (January 2027).** Written before the
+test was run (`dev/backtest-captain-live.mjs`). The test above graded our own
+rating alone. This one runs the app's `captainModel` on the FPL feed as it
+stood before each deadline.
+
+- **Data:** the last fplcache snapshot before each deadline (FPL's `ep_next`,
+  flags, ownership and season totals), past fixtures with results hidden until
+  played, and club ratings fitted only on earlier seasons. Gameweek 4 onwards,
+  as in the ledger. 2022-23 starts when FPL first published expected goals.
+  Seasons 2022-23 to 2025-26 are the main test. This season is shown apart.
+- **Main question:** does the live pick beat best form (FPL's `form`) and the
+  most owned? Same pool, tie rule and pass mark as above.
+- **The new rule:** once a club has played five games, never captain a player
+  `nativeXP` can't rate. It passes only if it beats the live pick with the whole
+  interval above zero on the past seasons. If it is unclear, this test gives no
+  reason to change.
+- **Shown to explain the result, not to choose a winner:** FPL's `ep_next`
+  alone, and our rating with fixtures alone.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded
