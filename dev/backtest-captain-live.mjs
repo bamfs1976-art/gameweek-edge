@@ -35,7 +35,7 @@ const key = (n) => n.toLowerCase().replace(/[^a-z]/g, '');
 const mean = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
 
 /* The shipped page with one table swapped: the club ratings of that August. */
-function modelFor(season, teams) {
+export function modelFor(season, teams) {
   const table = {};
   for (const [club, r] of Object.entries(PRIORS[season])) { const n = club.replace(/^AFC | AFC$| FC$/g, ''); table[key(n)] = r; if (FPL_NAME[n]) table[key(FPL_NAME[n])] = r; }
   const lost = teams.filter((t) => !table[key(t.name)]).map((t) => t.name);
@@ -45,12 +45,19 @@ function modelFor(season, teams) {
 }
 
 /** Points by gameweek and player, doubles added together. */
-function pointsOf(season, extra) {
+export function pointsOf(season, extra) {
   const out = {};
   const f = join(ROOT, 'dev/fixtures/vaastav', season, 'merged_gw.csv');
   if (!existsSync(f)) return null;
   for (const r of csv(readFileSync(f, 'utf8'))) { const g = (out[parseInt(r.GW, 10)] ||= {}); g[r.element] = (g[r.element] || 0) + Number(r.total_points); }
   return Object.assign(out, extra);
+}
+
+/** The fixture list as it stood: scores hidden until a match has finished. */
+export function fixturesAt(S, at) {
+  const now = Date.parse(at);
+  return S.fixtures.map((x) => { const fin = Date.parse(x.kickoff_time) + 72e5 < now;
+    return { ...x, finished: fin, finished_provisional: fin, started: fin, team_h_score: fin ? x.team_h_score : null, team_a_score: fin ? x.team_a_score : null }; });
 }
 
 export function season(name, extra = {}) {
@@ -62,9 +69,7 @@ export function season(name, extra = {}) {
   for (const gw of Object.keys(S.gws).map(Number).sort((a, b) => a - b)) {
     const { at, teams, elements } = S.gws[gw];
     if (gw < 4 || !points[gw] || !elements.some((e) => parseFloat(e.expected_goals_per_90) > 0)) continue;
-    const now = Date.parse(at);
-    const fixtures = S.fixtures.map((x) => { const fin = Date.parse(x.kickoff_time) + 72e5 < now;
-      return { ...x, finished: fin, finished_provisional: fin, started: fin, team_h_score: fin ? x.team_h_score : null, team_a_score: fin ? x.team_a_score : null }; });
+    const fixtures = fixturesAt(S, at);
     const idx = buildIndex({ teams, elements, element_types: [], events: [] }, fixtures);
     const nf = M.buildNextFix(idx, fixtures, (x) => x.event === gw);
     const games = {};

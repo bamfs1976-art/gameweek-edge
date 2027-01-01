@@ -45,7 +45,7 @@ export function loadModel(html = readFileSync(join(ROOT, 'index.html'), 'utf8'))
   new vm.Script(buildEngine(html)).runInContext(ctx);
   Object.assign(ctx, ctx.window.GEEngine);
   const extras = ['esc', 'teamShort', 'posShort', 'fixtureOver', 'fixtureToCome', 'plsimDiff',
-    'buildNextFix', 'xP', 'scoutScored', 'captainEligible', 'captainRated', 'captainField', 'captainBand', 'captainModel',
+    'epCover', 'fixLegs', 'buildNextFix', 'xP', 'scoutScored', 'captainEligible', 'captainRated', 'captainField', 'captainBand', 'captainModel',
     'priceChangeProb'];
   new vm.Script(extras.map((n) => extractFn(html, n)).join('\n')
     + '\nwindow.__model = {' + extras.join(',') + '};').runInContext(ctx);

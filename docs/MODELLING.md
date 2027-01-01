@@ -732,6 +732,73 @@ connector's captain list. If none of a manager's players can be rated, they all
 stay in, so the card still answers. Expected points themselves did not change.
 In `dev/backtest-captain-live.mjs`, "as shipped" now includes the rule.
 
+**Counting both matches in a double gameweek (January 2027).** Written before
+any score was looked at (`dev/backtest-doubles.mjs`).
+
+FPL's `ep_next` already covers both matches: it is about twice `form` for clubs
+with two, and equal to `form` for clubs with one. The app handles that in two
+opposite ways.
+
+- **Screens** (`xP`): FPL's doubled number, blended with our rating for the
+  first match only. Expected to run low.
+- **Logged forecasts and the connector** (`log-predictions.js`): the line above,
+  plus our full rating for the second match. Expected to run high, because
+  the second match is then in both halves.
+- **The fix:** the same blend and the same weight, with FPL's number scaled by
+  the average of the two fixtures, and our rating added up over both. It has no
+  number to tune, and a club with one match gets exactly what it gets now.
+
+**Test:** every available player whose club plays twice, gameweek 4 onwards,
+2022-23 to 2025-26, on the feed before each deadline. Blocks are gameweeks.
+
+**Pass marks.** The fix is adopted for the screens only if both hold:
+
+1. Mean squared error is lower than the screens' method, with the whole 95%
+   interval below zero. Squared error, because average miss rewards low
+   forecasts (see "Widely owned players") and this fix raises them.
+2. The captain in those gameweeks is not worse: the interval is not wholly
+   below zero. It is called better only if the interval is wholly above.
+
+It replaces the logged method only if it also passes mark 1 against that.
+These gameweeks are the ones that raised the question, so mark 2 is not fresh
+evidence. Mark 1 asks something not looked at before.
+
+| 1,566 two-match forecasts, 23 gameweeks | Squared error | Average miss | Forecast | Scored |
+|---|---|---|---|---|
+| Screens now | 18.32 | 2.93 | 3.15 | 4.29 |
+| Logged forecasts and connector now | 22.41 | 3.43 | 5.42 | 4.29 |
+| **The fix** | **15.90** | **2.84** | **4.23** | 4.29 |
+
+- **Mark 1: passed against both.** Minus the screens −2.41 (−3.28 to −1.49).
+  Minus the logged method −6.51 (−10.37 to −3.90). It had the lowest squared
+  error and average miss in each of the four seasons.
+- **Mark 2: passed, and not shown to be better.** Captain 8.57 to 11.04 points,
+  +2.48 (0.00 to +5.43), unclear. It changed 8 of 23 captains: 6 scored more
+  and 2 less. Two of the gains are 23 and 17 points, so most of it is two weeks.
+- **The captain plays twice** in 22 of the 23 gameweeks, against 15 now.
+- 6,672 forecasts for players with one match in those gameweeks came out
+  identical.
+
+**Adopted on 1 January 2027.** `xP` counts every match in the gameweek, so the
+screens, the captain pick, the saved forecasts and the connector now agree. It
+matches the tested formula exactly on all 8,238 forecasts. Single gameweeks are
+unchanged: 2,032 forecasts and 406 ranges from this season are identical to the
+version before. The saved accuracy series has a break at the next double.
+
+Three things went in with it that were not part of the test above:
+
+- **The squad page's six-week chart** joined `xP` match by match, which
+  counted a double more than twice over. It now uses the same sum.
+- **`fixtureXP`'s fallback** for players we can't rate gave FPL's doubled figure
+  to each match, and to single matches in later weeks. It is now per match.
+- **Range and chances** (`pointsDist`, `squadSim`) play both matches. On 1,070
+  past two-match forecasts the 80% range held 79% of results, against 61%
+  before. "2 or fewer" says 36% and happened 30%, against 68% before. "10 or
+  more" says 12% and happened 19%, against 4% before. That last one is still
+  too low. It skips the haul correction, which was fitted on single matches.
+
+**Still not tested:** blanks, and chip and transfer plans over several weeks.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded

@@ -49,7 +49,7 @@ for (const season of seasons) {
     if (!next || next.id !== ev.id) { console.log(`  ${season} GW${ev.id}: the snapshot is for gameweek ${next && next.id}, skipped`); continue; }
     gws[ev.id] = { at: new Date(s.t).toISOString(), deadline: ev.deadline_time,
       teams: b.teams.map((t) => ({ id: t.id, name: t.name, short_name: t.short_name })),
-      elements: b.elements.filter((e) => e.element_type >= 3 && e.element_type <= 4).map((e) => Object.fromEntries(KEEP.filter((k) => e[k] != null).map((k) => [k, e[k]]))) };
+      elements: b.elements.filter((e) => e.element_type <= 4).map((e) => Object.fromEntries(KEEP.filter((k) => e[k] != null).map((k) => [k, e[k]]))) };
   }
   mkdirSync(join(ROOT, 'dev/fixtures/captain'), { recursive: true });
   writeFileSync(join(ROOT, 'dev/fixtures/captain', season + '.json'), JSON.stringify({ source: 'fplcache and vaastav', fixtures, gws }));

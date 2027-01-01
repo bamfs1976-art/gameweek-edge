@@ -8124,7 +8124,7 @@ function spClub(b,id){return (b.teams[id]||{}).name||teamShort(b,id);}
 function spMatch(b,n,gw){
   if(!n)return 'No match scheduled';
   const t=Object.values(b.teams).find(x=>x&&x.short_name===n.opp);
-  return (n.home?'At home to ':'Away to ')+(t?t.name:n.opp)+(gw&&n.event&&n.event!==gw?' in Gameweek '+n.event:'');
+  return (n.home?'At home to ':'Away to ')+(t?t.name:n.opp)+(n.also||[]).map(x=>{const u=Object.values(b.teams).find(y=>y&&y.short_name===x.opp);return (x.home?', then at home to ':', then away to ')+(u?u.name:x.opp);}).join('')+(gw&&n.event&&n.event!==gw?' in Gameweek '+n.event:'');
 }
 function spDeadline(b,fixtures){
   const dl=boardDeadline(gwPhase(b,fixtures).target||b.upcoming||null,b.events,null);
@@ -8320,7 +8320,7 @@ function hmPitchHtml(){
     '<div class="hm-turf">'+rows.map(r=>'<div class="hm-row">'+r.map(pl).join('')+'</div>').join('')+'</div>'+
     '<div aria-live="polite">'+info+'</div>'+
     '<p class="hm-note">'+esc(H.deadline)+(H.better?H.tips?'. Lineup and captain tips are in':'. This is your team as picked':'')+'.'+
-      (H.mid?' Transfers since the last deadline don’t show yet.':'')+(H.double?' Clubs playing twice count one match.':'')+'</p>';
+      (H.mid?' Transfers since the last deadline don’t show yet.':'')+(H.double?' Both matches are counted for clubs playing twice.':'')+'</p>';
 }
 function hmPaint(focus){
   const el=document.getElementById('hm-pitch');if(!el||!window._hm)return;
@@ -8549,7 +8549,8 @@ async function hydrateMyWeek(host){
   const hz6=buildHorizon(b,fixtures,6);
   const gwSet={};Object.keys(hz6).forEach(t=>(hz6[t]||[]).forEach(f=>{gwSet[f.event]=1;}));
   const gwList=Object.keys(gwSet).map(Number).sort((a,c)=>a-c).slice(0,6);
-  const byGw=squadXpByGw(squad,gwList,(el,gw)=>(hz6[el.team]||[]).filter(f=>f.event===gw).reduce((t,f)=>t+xP(b,el,f),0));
+  const byGw=squadXpByGw(squad,gwList,(el,gw)=>{const l=(hz6[el.team]||[]).filter(f=>f.event===gw);
+    return l.length?xP(b,el,{...l[0],also:l.slice(1)}):0;});
   const maxGw=byGw.reduce((m,r)=>Math.max(m,r.xp),0)||1;
   const avgGw=byGw.length?byGw.reduce((t,r)=>t+r.xp,0)/byGw.length:0;
   const xpBars=byGw.length?'<div class="mw-bars" role="img" aria-label="'+esc('Squad expected points by gameweek: '+byGw.map(r=>'GW'+r.gw+' '+r.xp.toFixed(0)).join(', '))+'">'+
@@ -17056,6 +17057,18 @@ function dlTable(b,list,heads,metrics,tagFn){
    Each entry carries the team-strength model's view of that fixture:
    lam = expected goals scored, cs = clean-sheet probability, t3 =
    chance the team scores 3+, win = win probability. */
+/* How many matches FPL's ep_next covers for each club. It is a figure for the
+   whole of the gameweek FPL calls next: twice form for a club playing twice.
+   Used to turn it into a figure for one match. Null when FPL names no next
+   gameweek, and ep_next is then taken to cover the matches in hand. */
+function epCover(b,fixtures){
+  const nx=(b&&b.events||[]).find(e=>e&&e.is_next);if(!nx)return null;
+  const n={};
+  (fixtures||[]).forEach(f=>{if(f&&f.event===nx.id)[f.team_h,f.team_a].forEach(t=>{n[t]=(n[t]||0)+1;});});
+  return n;
+}
+/* Every match in the gameweek a next-fixture entry stands for. */
+function fixLegs(nf){return nf?(nf.also?[nf].concat(nf.also):[nf]):[];}
 function buildNextFix(b,fixtures,only){
   const map={},R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
   const played={};
@@ -17066,17 +17079,23 @@ function buildNextFix(b,fixtures,only){
      before the cup competitions start, and congestionLoad returns 0 for both
      — so this quietly does nothing rather than guessing. */
   const kick=f=>Date.parse(f.kickoff_time);
-  /* `only` narrows the matches considered, never the results the ratings read. */
+  /* `only` narrows the matches considered, never the results the ratings read.
+     A second match in the same gameweek goes on the first one's `also`, and
+     everything that turns a fixture into points reads both. */
+  const ep=epCover(b,fixtures);
+  const put=(team,fx)=>{fx.ep=ep?ep[team]||0:null;const first=map[team];
+    if(!first)map[team]=fx;
+    else if(first.event===fx.event)(first.also=first.also||[]).push(fx);};
   fixtures.filter(f=>fixtureToCome(f)&&(!only||only(f))).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);
-    if(!map[f.team_h])map[f.team_h]={opp:teamShort(b,f.team_a),home:true,event:f.event,
+    put(f.team_h,{opp:teamShort(b,f.team_a),home:true,event:f.event,
       diff:m?plsimDiff(m.pH):f.team_h_difficulty,gp:played[f.team_h]||0,
       lamAvg:m?BM*R.att[f.team_h]:null,kickoff:kick(f),congest:congestionLoad(b.euro,f.team_h,kick(f)),
-      lam:m?m.hx:null,cs:m?m.csH:null,t3:m?m.h3:null,win:m?m.pH:null};
-    if(!map[f.team_a])map[f.team_a]={opp:teamShort(b,f.team_h),home:false,event:f.event,
+      lam:m?m.hx:null,cs:m?m.csH:null,t3:m?m.h3:null,win:m?m.pH:null});
+    put(f.team_a,{opp:teamShort(b,f.team_h),home:false,event:f.event,
       diff:m?plsimDiff(m.pA):f.team_a_difficulty,gp:played[f.team_a]||0,
       lamAvg:m?BM*R.att[f.team_a]:null,kickoff:kick(f),congest:congestionLoad(b.euro,f.team_a,kick(f)),
-      lam:m?m.ax:null,cs:m?m.csA:null,t3:m?m.a3:null,win:m?m.pA:null};
+      lam:m?m.ax:null,cs:m?m.csA:null,t3:m?m.a3:null,win:m?m.pA:null});
   });
   return map;
 }
@@ -17735,7 +17754,7 @@ function benchValue(squad,xiIds,score){
 /* Per-team fixtures grouped by gameweek for the given `gws`, in the
    same shape fixtureXP/nativeXP expect (lam, cs, lamAvg, gp). */
 function buildGwFixtures(b,fixtures,gws){
-  const R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2;
+  const R=plsimRatings(b,fixtures),BM=(PLSIM.BASE_H+PLSIM.BASE_A)/2,ep=epCover(b,fixtures);
   const gwSet=new Set(gws);
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
@@ -17749,7 +17768,7 @@ function buildGwFixtures(b,fixtures,gws){
     const push=(team,lam,cs,opp,home)=>{
       const byGw=map[team]=map[team]||{};
       (byGw[f.event]=byGw[f.event]||[]).push({event:f.event,lam,cs,opp,home,
-        lamAvg:BM*R.att[team],gp:played[team]||0});
+        lamAvg:BM*R.att[team],gp:played[team]||0,ep:ep?ep[team]||0:null});
     };
     push(f.team_h,m.hx,m.csH,f.team_a,1);
     push(f.team_a,m.ax,m.csA,f.team_h,0);
@@ -21859,23 +21878,29 @@ async function hydrateRotation(host){
    team goals. Falls back to the official-FDR nudge if the model has
    no view of the fixture. */
 function xP(b,el,nf){
+  /* All the matches in the gameweek, one or two. FPL's figure is shared out
+     per match and added back up, so a double counts each match once. Counting
+     our rating for the first match only forecast 3.15 points where players
+     scored 4.29; this forecasts 4.23 (docs/MODELLING.md). */
+  const legs=fixLegs(nf),n=Math.max(1,legs.length);
   let base=parseFloat(el.ep_next||'0');
-  if(!base)base=parseFloat(el.form||'0')*0.6+parseFloat(el.points_per_game||'0')*0.4;
-  const chance=availScale(el)*100;
+  if(base)base*=n/((nf&&nf.ep)||n);
+  else base=n*(parseFloat(el.form||'0')*0.6+parseFloat(el.points_per_game||'0')*0.4);
+  const chance=availScale(el)*100,avg=f=>legs.reduce((t,x)=>t+f(x),0)/n;
   let p=base;
   if(nf&&nf.lam!=null){
-    const f=el.element_type<=2
-      ?0.72+1.0*nf.cs                      /* ≈1.0 at the ~28% league-average CS rate */
-      :Math.pow(nf.lam/1.47,0.8);          /* 1.47 = league-average goals per team per match */
-    p*=Math.max(0.6,Math.min(1.5,f));
+    p*=avg(x=>Math.max(0.6,Math.min(1.5,el.element_type<=2
+      ?0.72+1.0*x.cs                       /* ≈1.0 at the ~28% league-average CS rate */
+      :Math.pow(x.lam/1.47,0.8))));        /* 1.47 = league-average goals per team per match */
     p*=chance/100;                          /* availability on the ep_next base */
-    const nat=nativeXP(el,nf);              /* nat already carries availability (P2) */
+    /* nativeXP already carries availability (P2). */
+    const nat=legs.map(x=>nativeXP(el,x));
     /* Sample-adaptive blend: lean on the FPL ep_next early, then shift
        weight onto our own native model as games accumulate (0.475 at 5
        games, capped 0.70 by mid-season). */
-    if(nat!=null){const w=Math.min(0.7,0.35+0.025*(nf.gp||0));p=(1-w)*p+w*nat;}
+    if(nat.every(v=>v!=null)){const w=Math.min(0.7,0.35+0.025*(nf.gp||0));p=(1-w)*p+w*nat.reduce((t,v)=>t+v,0);}
     return Math.max(0,Math.round(p*10)/10);
-  }else if(nf&&nf.diff!=null)p*=(1+(3-nf.diff)*0.05);  /* easier fixture up to +10%, harder down to -10% */
+  }else if(nf&&nf.diff!=null)p*=avg(x=>1+(3-x.diff)*0.05);  /* easier fixture up to +10%, harder down to -10% */
   /* A partial fixture view (no lam, no diff — e.g. pre-season before a club
      fixture list resolves) falls through to the plain ep_next base rather
      than multiplying by NaN. */
@@ -21895,13 +21920,13 @@ function buildHorizon(b,fixtures,N,opts){
   const played={};
   fixtures.forEach(f=>{if(f.finished){played[f.team_h]=(played[f.team_h]||0)+1;
     played[f.team_a]=(played[f.team_a]||0)+1;}});
-  const map={};
+  const map={},ep=epCover(b,fixtures);
   fixtures.filter(f=>fixtureToCome(f)&&!shut[f.event]).sort((a,c)=>a.event-c.event).forEach(f=>{
     const m=plsimMatch(R,f.team_h,f.team_a);if(!m)return;
     const push=(team,opp,home,lam,cs,win)=>{
       const arr=map[team]=map[team]||[];
       if(arr.length<N)arr.push({event:f.event,opp:teamShort(b,opp),home,
-        lam,cs,win,diff:plsimDiff(win),lamAvg:BM*R.att[team],gp:played[team]||0});
+        lam,cs,win,diff:plsimDiff(win),lamAvg:BM*R.att[team],gp:played[team]||0,ep:ep?ep[team]||0:null});
     };
     push(f.team_h,f.team_a,true,m.hx,m.csH,m.pH);
     push(f.team_a,f.team_h,false,m.ax,m.csA,m.pA);
@@ -21919,7 +21944,7 @@ function buildHorizon(b,fixtures,N,opts){
 function fixtureXP(b,el,fx){
   const nat=nativeXP(el,fx);
   if(nat!=null)return nat;
-  let base=parseFloat(el.ep_next||'0');
+  let base=parseFloat(el.ep_next||'0')/(fx.ep||1);         /* ep_next for one match */
   if(!base)base=parseFloat(el.form||'0')*0.6+parseFloat(el.points_per_game||'0')*0.4;
   const f=el.element_type<=2?0.72+1.0*fx.cs:Math.pow(fx.lam/1.47,0.8);
   return base*Math.max(0.6,Math.min(1.5,f))*availScale(el);
@@ -22019,11 +22044,12 @@ function valueResiduals(list,yOf){
 /* The model's top drivers behind a player's xP — the "Explain this pick"
    bullets. Pure list; the string form joins them for legacy callers. */
 function xpExplainParts(b,el,nf){
-  const parts=['FPL estimate '+(el.ep_next||'n/a')+' points'];
+  const parts=['FPL estimate '+(el.ep_next||'n/a')+' points'],legs=fixLegs(nf);
+  if(legs.length>1)parts.push('Plays '+(legs.length===2?'twice':legs.length+' times')+' this gameweek, and every match is counted. The fixture figures here are for the first, '+(nf.home?'at home to ':'away to ')+nf.opp);
   if(nf&&nf.lam!=null){
     if(el.element_type<=2)parts.push('Clean-sheet odds '+Math.round(nf.cs*100)+'%: the defensive multiplier'+(nf.opp?' ('+(nf.home?'H':'A')+' v '+nf.opp+')':''));
     else parts.push('Team expected goals '+nf.lam.toFixed(2)+' vs 1.47 league average'+(nf.opp?' ('+(nf.home?'H':'A')+' v '+nf.opp+')':''));
-    const nat=nativeXP(el,nf);
+    const each=legs.map(x=>nativeXP(el,x)),nat=each.every(v=>v!=null)?each.reduce((t,v)=>t+v,0):null;
     if(nat!=null){
       const w=Math.min(0.7,0.35+0.025*(nf.gp||0));
       parts.push('Blended '+Math.round(w*100)+'/'+Math.round((1-w)*100)+' toward the native model '+nat.toFixed(1)+
@@ -29665,15 +29691,17 @@ function calibrateHaul(p){
 function pointsDist(el,nf,trials){
   trials=trials||2000;
   if(!nf||nf.lam==null)return {mean:0,p10:0,p50:0,p90:0,haul:0,blank:0};
-  const m=minutesModel(el,Math.max(1,nf.gp||6),nf.congest);
-  const type=el.element_type,fx=nf.lamAvg?nf.lam/nf.lamAvg:1;
+  const type=el.element_type;
   const xg=effGoalRate(el),xa=parseFloat(el.expected_assists_per_90||'0');   /* finishing-aware (P-fix 5) */
   const dcp=parseFloat(el.defensive_contribution_per_90||'0');
   const gPts=SCORING.goal[type],csPts=SCORING.cs[type],thr=SCORING.defconThreshold[type]||12;
   const mins=Math.max(el.minutes||0,1);
   const b90=(el.bonus||0)*90/Math.max(mins,90),sv90=(el.saves||0)*90/Math.max(mins,90);
+  /* One set of inputs per match, and each trial plays every match. */
+  const legs=fixLegs(nf).map(f=>{
+  const m=minutesModel(el,Math.max(1,f.gp||6),f.congest),fx=f.lamAvg?f.lam/f.lamAvg:1;
   const p60c=Math.min(1,m.p60/Math.max(m.pAppear,1e-6));
-  let lamC=type<=2?-Math.log(Math.max(0.03,Math.min(0.99,nf.cs))):0;   /* goals conceded (P-fix 1) */
+  let lamC=type<=2?-Math.log(Math.max(0.03,Math.min(0.99,f.cs))):0;   /* goals conceded (P-fix 1) */
   if(type<=2){const xgc=parseFloat(el.expected_goals_conceded_per_90);if(isFinite(xgc)&&xgc>0)lamC=0.5*lamC+0.5*Math.min(3.5,xgc);}  /* blend player xGC (API-fix 2) */
   const negExp=negRate90(el);                                            /* cards/OG/pen-miss (P-fix 4) */
   /* Expected minutes GIVEN the player appears. Everything below is drawn
@@ -29682,6 +29710,7 @@ function pointsDist(el,nf,trials){
      carries the weeks he does not play, which would charge the absence twice.
      The p60 draw below gets this right; the rate terms did not. */
   const mfC=m.pAppear>0?Math.min(1,m.minFrac/m.pAppear):m.minFrac;
+  return {m,fx,p60c,lamC,mfC,negExp,cs:f.cs};});
   let s=((el.id||1)>>>0)||1;
   const rnd=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296;};
   const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rnd();}while(p>L);return k-1;};
@@ -29691,12 +29720,14 @@ function pointsDist(el,nf,trials){
   const gam=k=>{if(k<1)return gam(k+1)*Math.pow(rnd(),1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u1=rnd(),u2=rnd();x=Math.sqrt(-2*Math.log(u1))*Math.cos(6.283185307179586*u2);v=1+c*x;}while(v<=0);v=v*v*v;const u=rnd();if(u<1-0.0331*x*x*x*x)return d*v;if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;}};
   const out=new Array(trials);
   for(let i=0;i<trials;i++){
+    let total=0;
+    for(const {m,fx,p60c,lamC,mfC,negExp,cs} of legs){
     const play=rnd()<m.pAppear,p60=play&&rnd()<p60c;
     const form=gam(2.4)/2.4;                          /* mean 1, right-skewed overdispersion */
     let pts=play?1:0;if(p60)pts+=1;
     if(play){
       pts+=pois(xg*mfC*fx*form)*gPts+pois(xa*mfC*fx*form)*3;
-      if(p60&&rnd()<nf.cs)pts+=csPts;
+      if(p60&&rnd()<cs)pts+=csPts;
       if(type<=2)pts-=Math.floor(pois(lamC*(p60?1:0.5))/2);    /* concede downside */
       pts+=Math.min(3,pois(b90*mfC));
       if(type>=2&&p60&&pois(dcp*mfC)>=thr)pts+=2;
@@ -29708,13 +29739,17 @@ function pointsDist(el,nf,trials){
          from the haul figure, however small the deduction. */
       pts-=pois(negExp*mfC);                                   /* expected deductions */
     }
-    out[i]=pts;
+    total+=pts;
+    }
+    out[i]=total;
   }
   out.sort((a,c)=>a-c);
   const q=f=>out[Math.min(trials-1,Math.floor(f*trials))];
   let sum=0,haul=0,blank=0;
   for(const v of out){sum+=v;if(v>=10)haul++;if(v<=2)blank++;}
-  return {mean:sum/trials,p10:q(0.10),p50:q(0.50),p90:q(0.90),haul:calibrateHaul(haul/trials),blank:blank/trials};
+  /* The haul correction was fitted on single matches. On past doubles the
+     uncorrected chance is closer, though still low: 12% said, 19% happened. */
+  return {mean:sum/trials,p10:q(0.10),p50:q(0.50),p90:q(0.90),haul:legs.length>1?haul/trials:calibrateHaul(haul/trials),blank:blank/trials};
 }
 /* Correlated squad simulation (P4): project a whole XI for the gameweek
    with the correlation a per-player point estimate misses — teammates
@@ -29733,8 +29768,9 @@ function squadSim(els,nfByTeam,capId,trials){
   for(let t=0;t<trials;t++){
     const cs={},shock={},conc={};let sum=0;
     for(const e of els){
-      const nf=nfByTeam[e.team];if(!nf||nf.lam==null)continue;
-      const team=e.team;
+      const first=nfByTeam[e.team];if(!first||first.lam==null)continue;
+      fixLegs(first).forEach((nf,k)=>{
+      const team=e.team+':'+k;                                     /* shared within one match, not across two */
       if(cs[team]===undefined)cs[team]=rnd()<nf.cs?1:0;          /* shared clean sheet */
       if(shock[team]===undefined)shock[team]=0.55+rnd()*0.9;      /* shared attack shock */
       if(conc[team]===undefined)conc[team]=cs[team]?0:pois(-Math.log(Math.max(0.03,Math.min(0.99,nf.cs)))); /* shared goals conceded (P-fix 1) */
@@ -29759,6 +29795,7 @@ function squadSim(els,nfByTeam,capId,trials){
         pts-=pois(negRate90(e)*mfC);                             /* expected deductions (P-fix 4) */
       }
       sum+=pts*(e.id===capId?2:1);
+      });
     }
     totals[t]=sum;
   }
