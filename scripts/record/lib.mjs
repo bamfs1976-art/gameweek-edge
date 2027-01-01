@@ -101,6 +101,12 @@ export async function readLedger() {
   return out.sort((a, b) => a.gw - b.gw);
 }
 
+/** Ownership and points for gameweeks recorded before the ledger saved ownership. */
+export async function readOwnedBackfill() {
+  try { return JSON.parse(await readFile(join(LEDGER_DIR, 'owned-backfill.json'), 'utf8')).gws || {}; }
+  catch (err) { if (err.code === 'ENOENT') return {}; throw err; }
+}
+
 export async function writeEntry(entry) {
   await mkdir(LEDGER_DIR, { recursive: true });
   await writeFile(entryPath(entry.gw), `${JSON.stringify(entry, null, 2)}\n`);

@@ -599,6 +599,28 @@ The guards in both backtests are "never worse beyond the noise", so the
 committed samples, with a fifth of the players and wider intervals, never
 fail CI on an interval that straddles zero.
 
+**Widely owned players, scored on their own (January 2027).** Another site
+publishes its average miss for players owned by 5% or more. We now grade the
+same group on `/record/`, from the frozen ledger (`scripts/record/owned.mjs`).
+Gameweeks 4 to 18, 939 player scores, 95% intervals resampling gameweeks:
+
+| Measure | Model | Recent form | Model minus form |
+|---|---|---|---|
+| Points from the top ten | 4.89 | 4.07 | +0.82 (+0.38 to +1.27), better |
+| Rank correlation | 0.23 | 0.17 | +0.06 (+0.01 to +0.10), better |
+| Average miss | 2.95 | 3.12 | −0.17 (−0.24 to −0.10), better |
+
+**What failed:** giving everyone 2 points misses by 2.63, and beats the model
+by 0.15 to 0.49. From gameweek 9, after the recalibration, the gap is 0.18
+(−0.01 to +0.38), unclear. Average miss favours forecasts near the median,
+which is 2, over forecasts near the mean, which is about 3.8. So it is never
+shown without the flat guess beside it, and it is not a reason to lower the
+projections. Over those gameweeks the forecasts ran 0.29 points too high
+(0.06 from gameweek 9).
+
+These figures leave out players with no saved projection, so they are not
+directly comparable with the other site's.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded

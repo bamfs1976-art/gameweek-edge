@@ -26,6 +26,7 @@
    ═══════════════════════════════════════════════════════════ */
 
 import { meanOfBlocks, verdict } from '../confidence.mjs';
+import { gradeOwned, recordedOwnership } from './owned.mjs';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
 
@@ -85,8 +86,9 @@ export function priceHits(calls, costNow) {
  * @param {Object} live         event/{gw}/live
  * @param {Object} bootNow      bootstrap-static now (average score, prices)
  * @param {string} gradedAt     ISO timestamp
+ * @param {Object} [ownBefore]  ownership before the deadline, when the entry has none
  */
-export function gradeEntry(entry, live, bootNow, gradedAt = new Date().toISOString()) {
+export function gradeEntry(entry, live, bootNow, gradedAt = new Date().toISOString(), ownBefore = null) {
   const { points, played } = livePoints(live);
   const ev = ((bootNow && bootNow.events) || []).find((e) => Number(e.id) === Number(entry.gw)) || null;
   const average = ev && num(ev.average_entry_score) > 0 ? Number(ev.average_entry_score) : null;
@@ -118,7 +120,8 @@ export function gradeEntry(entry, live, bootNow, gradedAt = new Date().toISOStri
       beatNaive: naive ? totw.total > naive.total : null
     },
     captain: capId == null ? null : captainRank(capId, points, played),
-    prices: priceHits(entry.picks.prices || [], costNow)
+    prices: priceHits(entry.picks.prices || [], costNow),
+    owned: gradeOwned(entry, recordedOwnership(entry) || ownBefore, points)
   };
 }
 

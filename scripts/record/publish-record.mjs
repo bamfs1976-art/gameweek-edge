@@ -9,14 +9,27 @@
 
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readLedger, ROOT } from './lib.mjs';
+import { readLedger, readOwnedBackfill, ROOT } from './lib.mjs';
 import { seasonSummary } from './metrics.mjs';
+import { gradeOwned, ownedSeason, OWNED_MIN, FLAT_POINTS, TOP_N } from './owned.mjs';
 
 const r1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 const margin = (m) => (m ? { mean: r1(m.mean), lo: r1(m.lo), hi: r1(m.hi), gws: m.gws, thin: m.thin, verdict: m.verdict } : null);
 const r3 = (v) => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
 
-export function buildPublicRecord(entries, generatedAt = new Date().toISOString()) {
+const r2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+const each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
+const owned2 = (o) => (o ? { players: o.players, error: each(o.error, r2), bias: r2(o.bias), rank: each(o.rank, r2), top: each(o.top, r2) } : null);
+
+export function buildPublicRecord(entries, generatedAt = new Date().toISOString(), backfill = {}) {
+  /* Graded with the gameweek once ownership was saved with the picks;
+     worked out from the backfill, in the same way, before that. */
+  const ownedOf = (e) => {
+    if (!e.result) return null;
+    const b = backfill[e.gw] || {};
+    return e.result.owned || gradeOwned(e, b.own, b.points);
+  };
+  const ownedGws = (entries || []).map((e) => ({ gw: e.gw, owned: ownedOf(e) })).filter((x) => x.owned);
   const gameweeks = (entries || []).map((e) => {
     const r = e.result;
     const pts = new Map(((r && r.totw && r.totw.players) || []).map((p) => [String(p.id), p.points]));
@@ -48,7 +61,8 @@ export function buildPublicRecord(entries, generatedAt = new Date().toISOString(
           highest: r.totw.highest, beatAverage: r.totw.beatAverage, naive: r.totw.naive,
           beatNaive: r.totw.beatNaive, unresolved: r.totw.unresolved },
         captain: r.captain ? { points: r.captain.points, rank: r.captain.rank, of: r.captain.of, played: r.captain.played } : null,
-        prices: { hits: r.prices.hits, graded: r.prices.graded, rate: r3(r.prices.rate) }
+        prices: { hits: r.prices.hits, graded: r.prices.graded, rate: r3(r.prices.rate) },
+        owned: owned2(ownedOf(e))
       } : null
     };
   });
@@ -63,6 +77,11 @@ export function buildPublicRecord(entries, generatedAt = new Date().toISOString(
     prices: { graded: s.prices.graded, hits: s.prices.hits, rate: r3(s.prices.rate) }
   };
 
+  const os = ownedSeason(ownedGws.map((x) => x.owned));
+  season.owned = os ? { gws: os.gws, fromGw: ownedGws[0].gw, minOwned: OWNED_MIN, flatPoints: FLAT_POINTS, topN: TOP_N, ...owned2(os),
+    gaps: each(os.gaps, (g) => ({ mean: r2(g.mean), lo: r2(g.lo), hi: r2(g.hi), verdict: g.verdict })),
+    afterwards: ownedGws.filter((x) => backfill[x.gw]).length } : null;
+
   const ledgerUpdatedAt = (entries || [])
     .flatMap((e) => [e.recordedAt, e.result && e.result.gradedAt])
     .filter((t) => t && isFinite(Date.parse(t))).sort().pop() || null;
@@ -75,6 +94,7 @@ export function buildPublicRecord(entries, generatedAt = new Date().toISOString(
       totw: 'the sum of the eleven players\' official gameweek points, no captain doubling, against the average manager score FPL publishes and against a form XI fixed at the same moment',
       margins: 'the XI\'s average margin per gameweek over each bar, with a 95% range from resampling whole gameweeks 2,000 times; a lead counts as real only when the whole range is above zero, and no range is published before eight graded gameweeks',
       captain: 'his rank by official points among every player who took the field that gameweek',
+      owned: 'players owned by 5% or more before the deadline and available when the gameweek was recorded; a player with no saved projection is left out, never counted as zero',
       prices: 'a hit is a price that moved the way the model said, between the record and the grade',
       notGraded: 'a null field means the official feed did not publish the input; nothing is estimated'
     },
@@ -85,7 +105,7 @@ export function buildPublicRecord(entries, generatedAt = new Date().toISOString(
 
 export async function publishRecord(outDir) {
   const entries = await readLedger();
-  const record = buildPublicRecord(entries);
+  const record = buildPublicRecord(entries, undefined, await readOwnedBackfill());
   const dir = outDir || join(ROOT, 'www', 'record');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'record.json'), `${JSON.stringify(record, null, 2)}\n`);

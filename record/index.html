@@ -135,6 +135,15 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
     <div id="rounds"></div>
   </section>
 
+  <section aria-labelledby="owned-title" id="owned-sec" hidden>
+    <h2 id="owned-title">The players most managers own</h2>
+    <p class="note" id="owned-intro"></p>
+    <div id="owned"></div>
+    <p class="note" id="owned-meta" style="margin-top:12px"></p>
+    <details style="margin-top:6px"><summary style="padding:11px 0;cursor:pointer;font-weight:700">See every gameweek</summary>
+      <div id="owned-rounds"></div></details>
+  </section>
+
   <section aria-labelledby="rivals-title" id="rivals-sec" hidden>
     <h2 id="rivals-title">Against other models</h2>
     <p class="note">Two other FPL models publish expected points for each gameweek. Their numbers are
@@ -164,6 +173,9 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
       who played that gameweek. Rank one means the model named the top scorer.</p>
     <p><b>A price call is a hit when the price moved the way the model said</b> between the record
       and the grade. A price that did not move is a miss, not a pending call.</p>
+    <p><b>Widely owned players are picked before the deadline, not after.</b> Ownership is saved with
+      the picks. Later figures would favour whoever had just scored, because managers buy them.
+      Players who were injured, doubtful or otherwise without a saved projection are left out.</p>
     <p><b>"Not graded" means the feed did not publish the input.</b> Nothing on this page is
       estimated to fill a gap.</p>
     <p><b>Other models are graded the same way, or not at all.</b> Their expected points are saved
@@ -274,6 +286,43 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
       '<tbody>'+rows+'</tbody></table></div>';
   }
 
+  /* Widely owned players. The sums are in scripts/record/owned.mjs. */
+  function ahead(g,good,bad,unit){
+    if(!g)return '';
+    if(g.lo==null)return ' Too few gameweeks to tell skill from luck.';
+    var a=Math.abs(g.lo).toFixed(2),b=Math.abs(g.hi).toFixed(2),lo=Math.min(a,b).toFixed(2),hi=Math.max(a,b).toFixed(2);
+    if(g.verdict==='better')return ' '+good+' by '+lo+' to '+hi+unit+', more than luck explains.';
+    if(g.verdict==='worse')return ' '+bad+' by '+lo+' to '+hi+unit+', more than luck explains.';
+    return ' Too close to call.';
+  }
+  function ownedCards(o){
+    var g=o.gaps||{};
+    return '<div class="grid">'+
+      card('Our top '+int(o.topN),n2(o.top.model)+' pts','a player each gameweek. The top '+int(o.topN)+' on recent form scored '+n2(o.top.form)+' and all these players scored '+n2(o.top.all)+'.'+ahead(g.topForm,'Ahead of form','Behind form',' points'))+
+      card('Right order',n2(o.rank.model),'where 1 is a perfect order and 0 is no better than chance. Recent form gets '+n2(o.rank.form)+'.'+ahead(g.rankForm,'Ahead of form','Behind form',''))+
+      card('Average miss',n2(o.error.model)+' pts','a player, so lower is better. Recent form misses by '+n2(o.error.form)+'.'+ahead(g.errorForm,'Ahead of form','Behind form',' points')+
+        ' Giving everyone '+int(o.flatPoints)+' points misses by '+n2(o.error.flat)+'.'+ahead(g.errorFlat,'We beat that','That beats us',' points'))+
+      card('Too high or too low',(o.bias>0?'+':o.bias<0?'\u2212':'')+Math.abs(o.bias).toFixed(2)+' pts',(Math.abs(o.bias)<0.05?'a player. About right on average.':'a player. Our forecasts ran a little too '+(o.bias>0?'high':'low')+' on average.'))+
+      '</div>';
+  }
+  function ownedTable(gws){
+    return '<div class="tscroll" tabindex="0" role="region" aria-label="Widely owned players, gameweek by gameweek"><table><caption class="sr-only">Widely owned players, gameweek by gameweek</caption>'+
+      '<thead><tr><th scope="col">GW</th><th scope="col" class="num">Players</th><th scope="col" class="num">Our top 10</th><th scope="col" class="num">Form top 10</th><th scope="col" class="num">Our order</th><th scope="col" class="num">Our miss</th><th scope="col" class="num">Form miss</th><th scope="col" class="num">Flat miss</th></tr></thead><tbody>'+
+      gws.slice().reverse().map(function(g){var w=g.result.owned;
+        return '<tr><th scope="row">GW'+int(g.gw)+'</th><td class="num">'+int(w.players)+'</td><td class="num">'+n2(w.top.model)+'</td><td class="num">'+n2(w.top.form)+'</td><td class="num">'+n2(w.rank.model)+'</td><td class="num">'+n2(w.error.model)+'</td><td class="num">'+n2(w.error.form)+'</td><td class="num">'+n2(w.error.flat)+'</td></tr>';}).join('')+
+      '</tbody></table></div>';
+  }
+  function showOwned(rec,gws){
+    var o=rec.season&&rec.season.owned;if(!o)return;
+    document.getElementById('owned-intro').textContent='Scores for players owned by '+int(o.minOwned)+'% or more of managers before the deadline. These are harder to call than the whole list, where hundreds of players score nothing.';
+    document.getElementById('owned').innerHTML=ownedCards(o);
+    document.getElementById('owned-meta').textContent='From gameweek '+int(o.fromGw)+': '+int(o.gws)+' gameweeks and '+int(o.players)+' player scores. '+
+      'The average miss favours low forecasts, because most players score 2 or less. That is why a flat guess can win it while telling you nothing about who to pick.'+
+      (o.afterwards?' For '+(o.afterwards>=o.gws?'all':int(o.afterwards))+' of these gameweeks, ownership and points were added later from FPL Core Insights. Our forecasts were saved before each deadline.':'');
+    document.getElementById('owned-rounds').innerHTML=ownedTable(gws.filter(function(g){return g.result&&g.result.owned;}));
+    document.getElementById('owned-sec').hidden=false;
+  }
+
   var RIVALS_URL='/data/rival-grades.json';
   function rivalsTable(f){
     var keys=Object.keys((f&&f.seasons)||{}).sort();
@@ -309,6 +358,7 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
       document.getElementById('season').innerHTML=seasonCards(rec.season);
       document.getElementById('latest').innerHTML=latest(gws);
       document.getElementById('rounds').innerHTML=roundsTable(gws);
+      showOwned(rec,gws);
     })
     .catch(function(err){
       document.getElementById('record-meta').textContent='The record could not be loaded ('+err.message+'). Nothing is shown rather than a guess.';

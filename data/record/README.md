@@ -21,11 +21,18 @@ flag for either.
 | `picks.captain` | recorder | The captain pick and the two alternatives it beat |
 | `picks.prices` | recorder | The five most likely price moves, direction and probability |
 | `picks.naiveXI` | recorder | The best legal XI by FPL's own form figure, fixed **before** the gameweek — a baseline chosen afterwards is not a baseline. Absent while nobody has form |
-| `universe` | recorder | Every available player's xP, cost and form at the moment of the pick, so a later, better grade needs no feed that no longer exists |
+| `universe` | recorder | Every available player's xP, cost, form and (from January 2027) ownership at the moment of the pick, so a later, better grade needs no feed that no longer exists |
 | `result` | grader | Everything measured afterwards. `null` until FPL has scored the gameweek |
 
 `result.totw.average` is FPL's published average manager score; `null` means it
 was not published and the page shows "not graded". Nothing is estimated.
+
+`result.owned` grades the players owned by 5% or more before the deadline
+(`scripts/record/owned.mjs`). Ownership must be from before the deadline:
+afterwards managers buy whoever just scored. `owned-backfill.json` holds
+ownership and points for gameweeks 4 to 19, recorded before the ledger saved
+ownership. It was added afterwards by `scripts/record/backfill-owned.mjs`,
+which checks its points against the ledger. No pick or projection was changed.
 
 `scripts/record/publish-record.mjs` builds `www/record/record.json` at build
 time; `/record/` and the scorecard under **The Model** in the app read that one

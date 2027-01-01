@@ -14,7 +14,7 @@
    the page says "not graded".
    ═══════════════════════════════════════════════════════════ */
 
-import { fetchJson, readLedger, writeEntry, gradable } from './lib.mjs';
+import { fetchJson, readLedger, readOwnedBackfill, writeEntry, gradable } from './lib.mjs';
 import { gradeEntry } from './metrics.mjs';
 
 let boot;
@@ -33,12 +33,13 @@ if (!ready.length) {
   process.exit(0);
 }
 
+const before = await readOwnedBackfill();
 let wrote = 0;
 for (const entry of ready) {
   let live;
   try { live = await fetchJson(`event/${entry.gw}/live/`); }
   catch (err) { console.error(`✗ Gameweek ${entry.gw}: live document did not answer (${err.message}); left ungraded.`); continue; }
-  const result = gradeEntry(entry, live, boot);
+  const result = gradeEntry(entry, live, boot, undefined, (before[entry.gw] || {}).own);
   if (result.totw.unresolved === result.totw.players.length) {
     console.error(`✗ Gameweek ${entry.gw}: the live document carried no points for any of the eleven; left ungraded.`);
     continue;
@@ -51,6 +52,7 @@ for (const entry of ready) {
     (t.average != null ? ` vs average ${t.average}` : ' (average not published)') +
     (t.naive != null ? ` vs form XI ${t.naive}` : '') +
     (c ? ` · captain ${c.points} pts, rank ${c.rank} of ${c.of}` : '') +
-    ` · prices ${p.hits}/${p.graded}`);
+    ` · prices ${p.hits}/${p.graded}` +
+    (result.owned ? ` · ${result.owned.players} owned players, error ${result.owned.error.model.toFixed(2)}` : ' · owned players not graded'));
 }
 console.log(wrote ? `· ${wrote} gameweek(s) graded.` : '· Nothing graded this run.');

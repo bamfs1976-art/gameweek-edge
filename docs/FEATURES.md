@@ -1501,6 +1501,11 @@ Free readers see both blurred behind the Pro strip. Tests:
 
 ### Graded against other models (record page)
 
+`/record/` has a "The players most managers own" section: top ten points,
+order, average miss and bias for players owned by 5% or more before the
+deadline, against recent form and a flat 2 points. It reads `season.owned` in
+`record.json` and stays hidden if that is missing.
+
 `/record/` has an "Against other models" section, hidden until
 `data/rival-grades.json` holds a graded gameweek. A scheduled Claude
 session (the only place the Scoutics and fplcopilot connectors work) saves

@@ -112,10 +112,13 @@ const entry = {
   },
   /* Every available player's expected points at the moment of the pick, so
      a later, better grade can be computed without a feed that no longer
-     exists. Compact: one row per player. */
+     exists. Compact: one row per player. `own` is the share of managers
+     who have him, saved now because after the deadline it follows the
+     points (scripts/record/owned.mjs). */
   universe: {
-    columns: ['id', 'teamId', 'position', 'xp', 'cost', 'form'],
-    rows: scored.map((s) => [String(s.el.id), String(s.el.team), s.el.element_type, Math.round(s.p * 10) / 10, s.el.now_cost, parseFloat(s.el.form) || 0])
+    columns: ['id', 'teamId', 'position', 'xp', 'cost', 'form', 'own'],
+    rows: scored.map((s) => [String(s.el.id), String(s.el.team), s.el.element_type, Math.round(s.p * 10) / 10, s.el.now_cost, parseFloat(s.el.form) || 0,
+      s.el.selected_by_percent == null ? null : parseFloat(s.el.selected_by_percent)])
   },
   result: null
 };

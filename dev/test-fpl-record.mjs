@@ -9,6 +9,8 @@
  *   2. THE GRADING — the eleven's points, the captain's rank, the price
  *      hits, and "not graded" where the feed has no input.
  *   3. THE PUBLISHED SHAPE — what /record and the app scorecard read.
+ *      And the widely owned players, where the trap is ownership taken
+ *      after the points were known.
  *   4. THE FILES ON DISK — every committed entry was recorded before its
  *      deadline, and a graded one was graded after it.
  *
@@ -173,6 +175,67 @@ ok('an unplayed gameweek publishes its picks with no result', () => {
   assert.equal(pub.gameweeks[0].graded, false);
   assert.equal(pub.gameweeks[0].result, null);
   assert.equal(pub.season.graded, 0);
+});
+
+/* ── 3b. The widely owned players ────────────────────── */
+const owned = await import(join(ROOT, 'scripts/record/owned.mjs'));
+const uni = (n, f) => ({ gw: 20, picks: entry.picks, result: null, universe: { columns: ['id', 'teamId', 'position', 'xp', 'cost', 'form', 'own'],
+  rows: Array.from({ length: n }, (_, i) => f(i + 1)) } });
+const field = uni(30, (i) => [String(i), '1', 3, i / 5, 50, 1, i <= 25 ? 10 : 1]);
+const pts30 = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(i + 1), i + 1]));
+
+ok('only players at 5% or more are graded, on ownership saved with the picks', () => {
+  const o = owned.gradeOwned(field, owned.recordedOwnership(field), pts30);
+  assert.equal(o.players, 25);
+  assert.ok(Math.abs(o.rank.model - 1) < 1e-9);                  /* perfect order */
+  assert.equal(o.top.model, (16 + 25) / 2);                      /* players 16 to 25 */
+  assert.equal(o.top.form, 13);                                  /* all tied: the average of everyone */
+  assert.equal(o.rank.form, null);                               /* no order to grade */
+  assert.ok(Math.abs(o.error.flat - (1 + 276) / 25) < 1e-9);     /* |2-1| + 0 + 1..23 */
+  assert.ok(Math.abs(o.bias - (13 / 5 - 13)) < 1e-9);
+});
+ok('a player with no saved projection is left out, never a zero', () => {
+  const own = { ...owned.recordedOwnership(field), 99: 60 };
+  assert.equal(owned.gradeOwned(field, own, { ...pts30, 99: 15 }).players, 25);
+});
+ok('no ownership from before the deadline means not graded', () => {
+  const old = { ...field, universe: { columns: ['id', 'teamId', 'position', 'xp', 'cost', 'form'], rows: field.universe.rows.map((r) => r.slice(0, 6)) } };
+  assert.equal(owned.recordedOwnership(old), null);
+  /* The bootstrap at grading time carries ownership too. It must not be used. */
+  const r = metrics.gradeEntry(old, live, { events: [], elements: field.universe.rows.map((x) => ({ id: x[0], selected_by_percent: '50' })) });
+  assert.equal(r.owned, null);
+  assert.ok(metrics.gradeEntry(field, { elements: Object.entries(pts30).map(([id, p]) => ({ id, stats: { total_points: p, minutes: 90 } })) }, { events: [] }).owned);
+  assert.equal(owned.gradeOwned(uni(10, (i) => [String(i), '1', 3, 2, 50, 1, 50]), { 1: 50 }, pts30), null);
+});
+ok('ties on the cut-off share the places, so file order cannot matter', () => {
+  const rows = [5, 4, 4, 4, 1].map((xp, i) => ({ xp, points: [10, 0, 3, 6, 99][i] }));
+  assert.equal(owned.topMean(rows, 'xp', 2), (10 + 3) / 2);
+  assert.equal(owned.topMean(rows.slice().reverse(), 'xp', 2), (10 + 3) / 2);
+});
+ok('a short run publishes no range and no verdict', () => {
+  const g = owned.gradeOwned(field, owned.recordedOwnership(field), pts30);
+  const s = owned.ownedSeason([g, g, g]);
+  assert.equal(s.gws, 3); assert.equal(s.gaps.errorFlat.lo, null); assert.equal(s.gaps.errorFlat.verdict, 'unclear');
+  assert.equal(owned.ownedSeason([]), null);
+});
+ok('the recorder saves ownership in the column the grader reads', () => {
+  const src = readFileSync(join(ROOT, 'scripts/record/record-picks.mjs'), 'utf8');
+  assert.match(src, /'form', 'own'\]/); assert.match(src, /selected_by_percent/);
+});
+const before = await lib.readOwnedBackfill();
+const ledgerNow = await lib.readLedger();
+ok('the backfill agrees with every official score in the ledger', () => {
+  for (const e of ledgerNow) {
+    const b = before[e.gw];
+    if (!b) continue;
+    assert.ok(Object.values(b.own).every((v) => v >= owned.OWNED_MIN));
+    for (const p of (e.result && b.points ? e.result.totw.players : [])) {
+      if (p.id in b.points) assert.equal(b.points[p.id], p.points, `GW${e.gw} player ${p.id}`);
+    }
+  }
+  const pub = publish.buildPublicRecord(ledgerNow, undefined, before);
+  assert.ok(pub.season.owned.gws >= 15);
+  assert.equal(publish.buildPublicRecord(ledgerNow).gameweeks[0].result.owned, null);
 });
 
 /* ── 4. The files on disk ────────────────────────────── */
