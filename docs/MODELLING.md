@@ -621,6 +621,117 @@ projections. Over those gameweeks the forecasts ran 0.29 points too high
 These figures leave out players with no saved projection, so they are not
 directly comparable with the other site's.
 
+**Captain picks against simple rivals (January 2027).** The rules below were
+written before the test was run (`dev/backtest-captain.mjs`).
+
+- **Question:** does captaining the model's pick score more than captaining
+  the best form player, or the most owned player, before the same deadline?
+- **Measure:** the captain's own points, one value per gameweek. All three
+  choose from the same midfielders and forwards who were not ruled out. Players
+  tied for a choice share it.
+- **Main test:** 2022-23 to 2025-26, from gameweek 6, with deadline injury
+  flags and deadline ownership. Fixtures are neutral here, so this tests the
+  player ratings, not the match forecasts.
+- **Check:** this season's picks as recorded, gameweeks 4 to 18. Too few to
+  settle anything alone.
+- **Pass mark:** the model beats a rival only if the whole 95% interval is
+  above zero. Below zero is worse. Anything else is unclear.
+- **2025-26 is also shown alone,** because the minutes model was fitted on the
+  three seasons before it.
+
+| Captain's points a gameweek | Model | Best form | Most owned |
+|---|---|---|---|
+| Four past seasons, 131 gameweeks | **7.71** | 6.04 | 6.38 |
+| 2025-26 alone, 33 gameweeks | 6.82 | 5.18 | 5.45 |
+| This season as recorded, 15 gameweeks | 4.40 | 4.63 | **7.13** |
+
+- **Past seasons: passed.** Model minus form +1.67 (+0.50 to +2.78). Model
+  minus most owned +1.33 (+0.61 to +2.10).
+- **2025-26 alone:** +1.36 over the most owned (+0.33 to +2.67), better. +1.64
+  over form (−0.14 to +3.39), unclear.
+- **This season: failed against the most owned,** −2.73 (−5.07 to −0.27).
+  Against form it is unclear. None of the 75 overlapping 15-gameweek runs in
+  the past seasons finished below zero against the most owned player.
+
+**The two tests are not the same model.** The past-season test grades our own
+rating (`nativeXP`) with neutral fixtures. The app blends that with FPL's
+`ep_next` and scales it for the fixture (`xP`). The past result does not prove
+the live blend works.
+
+**A correction made after the first run.** The first version only let regular
+starters be chosen, which the app does not. Taking that out moved the result
+from 7.79 to 7.71 and no verdict changed.
+
+**What looks different this season (found by looking, so not proven):**
+
+- Two captains had hardly played: Doku (125 minutes before gameweek 8) and
+  Emegha (111 before gameweek 13). `nativeXP` gives no rating below 20 minutes
+  a game, and `xP` then falls back to FPL's number times the fixture, with
+  nothing of ours to hold it down. Limiting the choice to players with half the
+  minutes gives 5.33 points, still 1.80 behind the most owned (unclear).
+- Our own rating without fixtures also trailed, at 4.92 over 13 gameweeks. So
+  the fallback is not the whole story.
+- Haaland was the most owned in 14 of the 15 gameweeks. This is close to a
+  comparison with one player's good season.
+
+`dev/backtest-captain.mjs` reads form leaders' points from the ledger's
+backfill, which has them for 12 of 15 gameweeks. The 4.63 here adds the other
+three from FPL Core Insights. Nothing in the model changed.
+
+**The live captain method on past seasons (January 2027).** Written before the
+test was run (`dev/backtest-captain-live.mjs`). The test above graded our own
+rating alone. This one runs the app's `captainModel` on the FPL feed as it
+stood before each deadline.
+
+- **Data:** the last fplcache snapshot before each deadline (FPL's `ep_next`,
+  flags, ownership and season totals), past fixtures with results hidden until
+  played, and club ratings fitted only on earlier seasons. Gameweek 4 onwards,
+  as in the ledger. 2022-23 starts when FPL first published expected goals.
+  Seasons 2022-23 to 2025-26 are the main test. This season is shown apart.
+- **Main question:** does the live pick beat best form (FPL's `form`) and the
+  most owned? Same pool, tie rule and pass mark as above.
+- **The new rule:** once a club has played five games, never captain a player
+  `nativeXP` can't rate. It passes only if it beats the live pick with the whole
+  interval above zero on the past seasons. If it is unclear, this test gives no
+  reason to change.
+- **Shown to explain the result, not to choose a winner:** FPL's `ep_next`
+  alone, and our rating with fixtures alone.
+
+| Captain's points a gameweek, 127 gameweeks | Points | 2 or fewer | 10 or more |
+|---|---|---|---|
+| Live method | 6.69 | 35% | 25% |
+| New rule | **7.08** | 32% | 28% |
+| Best form | 5.83 | 44% | 21% |
+| Most owned | 6.59 | 39% | 27% |
+| FPL's `ep_next` alone | 6.43 | 39% | 26% |
+| Our rating with fixtures alone (121) | 6.94 | 32% | 30% |
+
+- **The live method failed its pass mark.** Against form +0.80 (−0.15 to
+  +1.68), and against the most owned +0.09 (−0.93 to +1.10). Both unclear. The
+  clear wins in the test above belong to our rating with neutral fixtures and
+  must not be quoted for the app.
+- **The new rule passed.** +0.39 over the live pick (+0.04 to +0.80). It changed
+  18 of 127 picks: 13 scored more, 4 less and 1 the same.
+- **The pass is narrow.** Without its best week it is +0.29 (+0.01 to +0.62).
+  Without its best two it is +0.21 (−0.06 to +0.49), unclear. In 2025-26 it
+  made no difference overall.
+- **This season, replayed with today's code:** live 5.27, new rule 5.87, most
+  owned 7.13, over 15 gameweeks. The rule changes two picks, Doku to Neto and
+  Emegha to Wirtz. The replay names the recorded captain in 11 of 15 gameweeks.
+  The rest differ because the snapshot is later and the code has changed since.
+
+**Double gameweeks look like a second weakness, not yet tested.** Our side of
+the forecast counts only a club's first match of the week. Over 23 gameweeks
+with a double the live pick trailed `ep_next` by 2.65 (−5.22 to −0.30). In 7
+of them the captain's club played once. This was found by looking, so it needs
+its own test with its own pass mark.
+
+**Adopted on 1 January 2027.** `captainRated` in `index.html` applies the rule to
+the captain card, the captain planner, the recorded pick and the assistant
+connector's captain list. If none of a manager's players can be rated, they all
+stay in, so the card still answers. Expected points themselves did not change.
+In `dev/backtest-captain-live.mjs`, "as shipped" now includes the rule.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded

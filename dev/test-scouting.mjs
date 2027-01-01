@@ -43,9 +43,9 @@ console.log('• captainPlan: best armband per upcoming gameweek');
   /* Each fixture is worth the player's own `rate`, so a double doubles it. */
   const captainPlan = new Function(
     'function buildHorizon(){return ' + JSON.stringify(HZ) + ';}\n' +
-    'function fixtureXP(b,el,fx){return el.rate;}\n' +
+    'function fixtureXP(b,el,fx){return el.rate;}\nfunction captainRated(el){return !el.unrated;}\n' +
     grabFn('captainEligible') + '\n' +
-    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;'
+    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainField') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;'
   )();
 
   const el = (id, team, rate, extra) => Object.assign(
@@ -82,14 +82,23 @@ console.log('• captainPlan: best armband per upcoming gameweek');
   ok(!plan.some(r => r.picks.some(p => [5, 6, 7].includes(p.el.id))),
     'defenders, injured and doubtful players are all filtered out');
 
+  /* The planner follows the captain card: nobody our model can't rate. */
+  const planLate = new Function(
+    'function buildHorizon(){return ' + JSON.stringify(HZ) + ';}\n' +
+    'function fixtureXP(b,el,fx){return el.rate;}\nfunction captainRated(el){return !el.unrated;}\n' +
+    ['captainEligible', 'fixtureOver', 'closedGws', 'captainField', 'captainPlan'].map(grabFn).join('\n') + '\nreturn captainPlan;')();
+  const cameo = { elements: b.elements.concat(el(8, 2, 9.0, { unrated: true })) };
+  ok(planLate(cameo, [], 7)[0].picks[0].el.id === 2, 'a player the model cannot rate never tops the planner');
+
   /* N caps the number of gameweeks, not just the fixtures per club. */
   ok(captainPlan(b, [], 1).length === 1, 'N caps the gameweeks returned');
   /* No fixtures at all -> empty, so the card hides pre-season. */
   const empty = new Function(
     'function buildHorizon(){return {};}\n' +
     'function fixtureXP(){return 1;}\n' +
+    'function captainRated(){return true;}\n' +
     grabFn('captainEligible') + '\n' +
-    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;')();
+    grabFn('fixtureOver') + '\n' + grabFn('closedGws') + '\n' + grabFn('captainField') + '\n' + grabFn('captainPlan') + '\nreturn captainPlan;')();
   ok(empty(b, [], 7).length === 0, 'no fixtures published yields an empty plan');
 }
 

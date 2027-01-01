@@ -115,7 +115,9 @@ async function projections() {
       (oddsRes && oddsRes.matches) || null);
     const byId = new Map();
     for (const r of out.rows) byId.set(r.element, r);
-    return { gw: out.gw, deadline: out.deadline, season: out.season, byId };
+    const played = {};
+    for (const f of fixtures || []) if (f.finished) for (const t of [f.team_h, f.team_a]) played[t] = (played[t] || 0) + 1;
+    return { gw: out.gw, deadline: out.deadline, season: out.season, byId, played };
   });
 }
 
@@ -228,6 +230,19 @@ function playerRow(el, teams, proj) {
    but they rarely haul the way an attacker does. */
 function captainCandidate(el) {
   return !!el && el.status === 'a' && (el.element_type === 3 || el.element_type === 4);
+}
+
+/* The site's captain rule (captainRated in index.html): once a club has
+   played five games, a player under 20 minutes a game has no rating from our
+   own model, only FPL's number, and is not a captain. When nobody asked about
+   is rated, they all stay, so a question always gets an answer. */
+function captainRated(el, played) {
+  const gp = (played && played[el.team]) || 0;
+  return gp < 5 || (Number(el.minutes) || 0) / gp >= 20;
+}
+function captainField(pool, played) {
+  const rated = pool.filter((el) => captainRated(el, played));
+  return rated.length ? rated : pool;
 }
 
 /* Match on the name people actually type. FPL's web_name is the short one
@@ -408,8 +423,7 @@ const TOOLS = [
       /* A doubt is not a captain. The model already discounts his minutes,
          but an injured or suspended player should not appear on a captain
          list at all, whatever the arithmetic says. */
-      const rows = pool
-        .filter((el) => captainCandidate(el) && proj.byId.has(el.id))
+      const rows = captainField(pool.filter((el) => captainCandidate(el) && proj.byId.has(el.id)), proj.played)
         .map((el) => playerRow(el, teams, proj.byId.get(el.id)))
         .sort((a, b) => b.projected_points - a.projected_points)
         .slice(0, limit);
@@ -420,7 +434,7 @@ const TOOLS = [
       }
       return {
         gameweek: proj.gw, deadline: proj.deadline, captains: rows,
-        method: 'Ranked on projected points for the upcoming gameweek only. Only midfielders and forwards are ranked, as on the site. Haul probability is the '
+        method: 'Ranked on projected points for the upcoming gameweek only. Only midfielders and forwards are ranked, as on the site, and players with too few minutes for our own rating are left out. Haul probability is the '
           + 'chance of 10 or more points, blank probability the chance of 2 or fewer. On a double '
           + 'gameweek the projection covers both matches and the probabilities are omitted, because '
           + 'the model forecasts one match at a time.',
@@ -1048,6 +1062,7 @@ module.exports.priceChangeProb = priceChangeProb;
    read one snapshot rather than two. */
 module.exports.snapshot = snapshot;
 module.exports.captainCandidate = captainCandidate;
+module.exports.captainField = captainField;
 module.exports.isDifferential = isDifferential;
 /* Tests only: a stubbed feed must not be served a cached copy of the last one. */
 module.exports._clearCache = () => memo.clear();

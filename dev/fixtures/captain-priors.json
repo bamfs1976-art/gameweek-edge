@@ -1,0 +1,512 @@
+{
+ "2022-23": {
+  "AFC Bournemouth": [
+   0.657,
+   1.235,
+   0.986
+  ],
+  "Arsenal FC": [
+   1.056,
+   0.902,
+   1.03
+  ],
+  "Aston Villa FC": [
+   0.944,
+   0.98,
+   0.99
+  ],
+  "Brentford FC": [
+   0.846,
+   1.074,
+   0.882
+  ],
+  "Brighton & Hove Albion FC": [
+   0.795,
+   0.856,
+   0.949
+  ],
+  "Chelsea FC": [
+   1.262,
+   0.757,
+   0.893
+  ],
+  "Crystal Palace FC": [
+   0.849,
+   0.962,
+   0.981
+  ],
+  "Everton FC": [
+   0.756,
+   1.119,
+   1.089
+  ],
+  "Fulham FC": [
+   0.815,
+   1.208,
+   0.989
+  ],
+  "Leeds United FC": [
+   0.941,
+   1.292,
+   0.86
+  ],
+  "Leicester City FC": [
+   1.127,
+   1.058,
+   1.005
+  ],
+  "Liverpool FC": [
+   1.481,
+   0.638,
+   0.952
+  ],
+  "Manchester City FC": [
+   1.589,
+   0.649,
+   1.073
+  ],
+  "Manchester United FC": [
+   1.038,
+   1.03,
+   1.05
+  ],
+  "Newcastle United FC": [
+   0.815,
+   1.094,
+   1.063
+  ],
+  "Nottingham Forest FC": [
+   0.551,
+   1.161,
+   1.137
+  ],
+  "Southampton FC": [
+   0.807,
+   1.268,
+   1.025
+  ],
+  "Tottenham Hotspur FC": [
+   1.247,
+   0.816,
+   1.011
+  ],
+  "West Ham United FC": [
+   1.048,
+   0.978,
+   1.009
+  ],
+  "Wolverhampton Wanderers FC": [
+   0.695,
+   0.923,
+   1.027
+  ]
+ },
+ "2023-24": {
+  "AFC Bournemouth": [
+   0.717,
+   1.237,
+   0.963
+  ],
+  "Arsenal FC": [
+   1.333,
+   0.916,
+   1.054
+  ],
+  "Aston Villa FC": [
+   0.915,
+   0.899,
+   1.061
+  ],
+  "Brentford FC": [
+   0.96,
+   0.926,
+   0.973
+  ],
+  "Brighton & Hove Albion FC": [
+   1.165,
+   0.999,
+   0.923
+  ],
+  "Burnley FC": [
+   0.787,
+   1.002,
+   0.981
+  ],
+  "Chelsea FC": [
+   0.919,
+   0.873,
+   0.875
+  ],
+  "Crystal Palace FC": [
+   0.814,
+   0.955,
+   0.924
+  ],
+  "Everton FC": [
+   0.75,
+   1.115,
+   0.905
+  ],
+  "Fulham FC": [
+   0.958,
+   1.049,
+   0.971
+  ],
+  "Liverpool FC": [
+   1.376,
+   0.846,
+   0.991
+  ],
+  "Luton Town FC": [
+   0.571,
+   1.203,
+   0.991
+  ],
+  "Manchester City FC": [
+   1.503,
+   0.675,
+   1.108
+  ],
+  "Manchester United FC": [
+   0.992,
+   0.9,
+   1.082
+  ],
+  "Newcastle United FC": [
+   1.116,
+   0.858,
+   0.946
+  ],
+  "Nottingham Forest FC": [
+   0.662,
+   1.199,
+   1.139
+  ],
+  "Sheffield United FC": [
+   0.622,
+   1.142,
+   1.139
+  ],
+  "Tottenham Hotspur FC": [
+   1.303,
+   1.109,
+   0.917
+  ],
+  "West Ham United FC": [
+   0.891,
+   1.048,
+   1.021
+  ],
+  "Wolverhampton Wanderers FC": [
+   0.639,
+   1.048,
+   1.038
+  ]
+ },
+ "2024-25": {
+  "AFC Bournemouth": [
+   0.858,
+   1.095,
+   0.951
+  ],
+  "Arsenal FC": [
+   1.457,
+   0.646,
+   0.966
+  ],
+  "Aston Villa FC": [
+   1.057,
+   0.982,
+   1.114
+  ],
+  "Brentford FC": [
+   0.985,
+   0.998,
+   0.92
+  ],
+  "Brighton & Hove Albion FC": [
+   0.956,
+   0.982,
+   0.955
+  ],
+  "Chelsea FC": [
+   1.162,
+   0.986,
+   1.0
+  ],
+  "Crystal Palace FC": [
+   0.892,
+   0.923,
+   1.116
+  ],
+  "Everton FC": [
+   0.692,
+   0.909,
+   0.978
+  ],
+  "Fulham FC": [
+   0.951,
+   1.0,
+   0.991
+  ],
+  "Ipswich Town FC": [
+   0.803,
+   1.385,
+   1.118
+  ],
+  "Leicester City FC": [
+   0.866,
+   1.074,
+   0.94
+  ],
+  "Liverpool FC": [
+   1.361,
+   0.773,
+   1.005
+  ],
+  "Manchester City FC": [
+   1.566,
+   0.619,
+   0.984
+  ],
+  "Manchester United FC": [
+   0.985,
+   0.935,
+   1.006
+  ],
+  "Newcastle United FC": [
+   1.294,
+   0.972,
+   0.998
+  ],
+  "Nottingham Forest FC": [
+   0.793,
+   1.105,
+   1.043
+  ],
+  "Southampton FC": [
+   0.765,
+   1.385,
+   1.073
+  ],
+  "Tottenham Hotspur FC": [
+   1.238,
+   1.04,
+   0.931
+  ],
+  "West Ham United FC": [
+   0.978,
+   1.152,
+   0.955
+  ],
+  "Wolverhampton Wanderers FC": [
+   0.779,
+   1.04,
+   0.956
+  ]
+ },
+ "2025-26": {
+  "AFC Bournemouth": [
+   1.085,
+   0.974,
+   0.824
+  ],
+  "Arsenal FC": [
+   1.352,
+   0.693,
+   0.954
+  ],
+  "Aston Villa FC": [
+   1.037,
+   0.958,
+   1.126
+  ],
+  "Brentford FC": [
+   1.093,
+   1.04,
+   1.063
+  ],
+  "Brighton & Hove Albion FC": [
+   1.215,
+   1.09,
+   0.897
+  ],
+  "Burnley FC": [
+   0.698,
+   0.895,
+   0.935
+  ],
+  "Chelsea FC": [
+   1.097,
+   0.898,
+   1.064
+  ],
+  "Crystal Palace FC": [
+   0.99,
+   0.966,
+   1.001
+  ],
+  "Everton FC": [
+   0.745,
+   0.845,
+   1.075
+  ],
+  "Fulham FC": [
+   1.009,
+   1.028,
+   0.96
+  ],
+  "Leeds United FC": [
+   0.752,
+   1.112,
+   1.172
+  ],
+  "Liverpool FC": [
+   1.515,
+   0.857,
+   0.953
+  ],
+  "Manchester City FC": [
+   1.319,
+   0.772,
+   1.1
+  ],
+  "Manchester United FC": [
+   0.902,
+   0.998,
+   0.992
+  ],
+  "Newcastle United FC": [
+   1.241,
+   0.942,
+   1.097
+  ],
+  "Nottingham Forest FC": [
+   1.039,
+   0.995,
+   0.904
+  ],
+  "Sunderland AFC": [
+   0.501,
+   1.437,
+   1.002
+  ],
+  "Tottenham Hotspur FC": [
+   1.161,
+   1.2,
+   0.984
+  ],
+  "West Ham United FC": [
+   0.933,
+   1.143,
+   0.941
+  ],
+  "Wolverhampton Wanderers FC": [
+   0.946,
+   1.158,
+   0.958
+  ]
+ },
+ "2026-27": {
+  "AFC Bournemouth": [
+   1.107,
+   0.95,
+   0.893
+  ],
+  "Arsenal FC": [
+   1.262,
+   0.614,
+   0.992
+  ],
+  "Aston Villa FC": [
+   1.04,
+   0.957,
+   1.076
+  ],
+  "Brentford FC": [
+   1.01,
+   0.987,
+   1.075
+  ],
+  "Brighton & Hove Albion FC": [
+   1.014,
+   0.937,
+   0.987
+  ],
+  "Chelsea FC": [
+   1.119,
+   0.969,
+   0.919
+  ],
+  "Coventry City FC": [
+   0.826,
+   1.256,
+   1.002
+  ],
+  "Crystal Palace FC": [
+   0.883,
+   0.98,
+   0.93
+  ],
+  "Everton FC": [
+   0.842,
+   0.913,
+   1.041
+  ],
+  "Fulham FC": [
+   0.865,
+   0.955,
+   1.076
+  ],
+  "Hull City AFC": [
+   0.646,
+   1.537,
+   0.946
+  ],
+  "Ipswich Town FC": [
+   0.787,
+   1.313,
+   0.966
+  ],
+  "Leeds United FC": [
+   0.861,
+   0.966,
+   1.119
+  ],
+  "Liverpool FC": [
+   1.288,
+   0.949,
+   0.963
+  ],
+  "Manchester City FC": [
+   1.306,
+   0.732,
+   1.081
+  ],
+  "Manchester United FC": [
+   1.121,
+   0.951,
+   1.025
+  ],
+  "Newcastle United FC": [
+   1.004,
+   1.008,
+   1.192
+  ],
+  "Nottingham Forest FC": [
+   1.087,
+   0.933,
+   0.791
+  ],
+  "Sunderland AFC": [
+   0.68,
+   0.987,
+   0.996
+  ],
+  "Tottenham Hotspur FC": [
+   0.994,
+   1.108,
+   0.93
+  ]
+ }
+}
