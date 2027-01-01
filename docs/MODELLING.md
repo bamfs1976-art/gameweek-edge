@@ -763,6 +763,28 @@ It replaces the logged method only if it also passes mark 1 against that.
 These gameweeks are the ones that raised the question, so mark 2 is not fresh
 evidence. Mark 1 asks something not looked at before.
 
+| 1,566 two-match forecasts, 23 gameweeks | Squared error | Average miss | Forecast | Scored |
+|---|---|---|---|---|
+| Screens now | 18.32 | 2.93 | 3.15 | 4.29 |
+| Logged forecasts and connector now | 22.41 | 3.43 | 5.42 | 4.29 |
+| **The fix** | **15.90** | **2.84** | **4.23** | 4.29 |
+
+- **Mark 1: passed against both.** Minus the screens −2.41 (−3.28 to −1.49).
+  Minus the logged method −6.51 (−10.37 to −3.90). It had the lowest squared
+  error and average miss in each of the four seasons.
+- **Mark 2: passed, and not shown to be better.** Captain 8.57 to 11.04 points,
+  +2.48 (0.00 to +5.43), unclear. It changed 8 of 23 captains: 6 scored more
+  and 2 less. Two of the gains are 23 and 17 points, so most of it is two weeks.
+- **The captain plays twice** in 22 of the 23 gameweeks, against 15 now.
+- 6,672 forecasts for players with one match in those gameweeks came out
+  identical.
+
+**Not tested:** blanks, the haul and blank chances in a double, the chip planner
+and transfer plans over several weeks, and the squad planner that adds up `xP`
+for each match, which has the same double counting as the logged method.
+
+Nothing in the app changed.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded
