@@ -1,12 +1,12 @@
 {
- "built": "2027-01-01T17:27:11.539Z",
+ "built": "2027-01-01T23:40:15.219Z",
  "round": 22,
  "source": {
   "id": "efl-official",
   "live": true,
   "label": "Official Fantasy EFL data",
   "description": "Clubs, players and fixtures from the official game's public feed. All ratings and scores on this site are still modelled here, not official.",
-  "generatedAt": "2027-01-01T17:27:11.539Z",
+  "generatedAt": "2027-01-01T23:40:15.219Z",
   "coverage": {
    "playerMatchHistory": false,
    "playerDetailedStats": true,
@@ -4706,6 +4706,184 @@
    "cardRisk": []
   },
   {
+   "id": "90",
+   "name": "Burnley",
+   "short": "BUR",
+   "slug": "burnley",
+   "division": "championship",
+   "divisionName": "the Championship",
+   "position": 19,
+   "points": 0,
+   "played": 0,
+   "form": [
+    "W",
+    "W",
+    "L"
+   ],
+   "rating": 48.1,
+   "summary": "6 points from the last 3 — steady. 1 blank round in the next 3. 1 double round in the next 3.",
+   "factors": [
+    {
+     "label": "Recent form",
+     "value": 0.63
+    },
+    {
+     "label": "Goals scored",
+     "value": 0.5
+    },
+    {
+     "label": "Goals conceded",
+     "value": 0.5
+    },
+    {
+     "label": "Upcoming fixtures",
+     "value": 0.35
+    },
+    {
+     "label": "Home matches",
+     "value": 0.33
+    }
+   ],
+   "fixtures": [
+    {
+     "round": 22,
+     "blank": true,
+     "double": false,
+     "matches": []
+    },
+    {
+     "round": 23,
+     "blank": false,
+     "double": false,
+     "matches": [
+      {
+       "opponent": "Wolverhampton Wanderers",
+       "home": false,
+       "rating": 4
+      }
+     ]
+    },
+    {
+     "round": 24,
+     "blank": false,
+     "double": true,
+     "matches": [
+      {
+       "opponent": "Portsmouth",
+       "home": false,
+       "rating": 4
+      },
+      {
+       "opponent": "Queens Park Rangers",
+       "home": true,
+       "rating": 3
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "name": "L. Ramazani",
+     "position": "FWD",
+     "rating": 59.2,
+     "status": "available",
+     "minutesShare": 92,
+     "summary": "Started 22 of 24 (92%), 7 goals and 2 assists."
+    },
+    {
+     "name": "J. Laurent",
+     "position": "MID",
+     "rating": 57.4,
+     "status": "available",
+     "minutesShare": 96,
+     "summary": "Started 23 of 24 (96%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "L. Pires",
+     "position": "DEF",
+     "rating": 54.1,
+     "status": "available",
+     "minutesShare": 75,
+     "summary": "In and out of the side (18 starts in 24), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "M. Weiss",
+     "position": "GK",
+     "rating": 52.9,
+     "status": "available",
+     "minutesShare": 71,
+     "summary": "In and out of the side (17 starts in 24), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "M. Alleyne",
+     "position": "DEF",
+     "rating": 52.7,
+     "status": "available",
+     "minutesShare": 79,
+     "summary": "Started 19 of 24 (79%), tough fixture (rated 4 of 5)."
+    },
+    {
+     "name": "K. Walker",
+     "position": "DEF",
+     "rating": 52.4,
+     "status": "available",
+     "minutesShare": 79,
+     "summary": "Started 19 of 24 (79%), tough fixture (rated 4 of 5)."
+    }
+   ],
+   "unavailable": [
+    {
+     "name": "R. Hatate",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury"
+    },
+    {
+     "name": "J. Bruun Larsen",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Broken Foot injury, expected back 14 Feb"
+    },
+    {
+     "name": "H. Mejbri",
+     "position": "MID",
+     "status": "injured",
+     "news": "Hamstring injury, expected back 2 Jan"
+    },
+    {
+     "name": "B. Amos",
+     "position": "GK",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "J. Beyer",
+     "position": "DEF",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "M. Trésor",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    },
+    {
+     "name": "A. Barnes",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Muscle Injury"
+    },
+    {
+     "name": "M. Obafemi",
+     "position": "FWD",
+     "status": "injured",
+     "news": "Unknown injury"
+    }
+   ],
+   "cardRisk": []
+  },
+  {
    "id": "50",
    "name": "Port Vale",
    "short": "PVL",
@@ -6340,9 +6518,9 @@
    "points": 0,
    "played": 0,
    "form": [
+    "L",
     "D",
-    "W",
-    "L"
+    "W"
    ],
    "rating": 44.9,
    "summary": "Next 3 rated 3.4 of 5 on average. 1 blank round in the next 3. 1 double round in the next 3.",
@@ -6409,31 +6587,39 @@
     {
      "name": "J. Tanganga",
      "position": "DEF",
-     "rating": 74.4,
+     "rating": 76,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 24 of 24 (100%), even fixture (rated 3 of 5)."
+    },
+    {
+     "name": "S. Peck",
+     "position": "MID",
+     "rating": 74.2,
+     "status": "available",
+     "minutesShare": 100,
+     "summary": "Started 24 of 24 (100%), 6 goals and 4 assists."
+    },
+    {
+     "name": "B. Brereton",
+     "position": "FWD",
+     "rating": 73.4,
+     "status": "available",
+     "minutesShare": 96,
+     "summary": "Started 23 of 24 (96%), playing at home."
+    },
+    {
+     "name": "H. Choudhury",
+     "position": "MID",
+     "rating": 69.6,
      "status": "available",
      "minutesShare": 96,
      "summary": "Started 23 of 24 (96%), even fixture (rated 3 of 5)."
     },
     {
-     "name": "S. Peck",
+     "name": "O. Arblaster",
      "position": "MID",
-     "rating": 72.5,
-     "status": "available",
-     "minutesShare": 96,
-     "summary": "Started 23 of 24 (96%), 6 goals and 4 assists."
-    },
-    {
-     "name": "B. Brereton",
-     "position": "FWD",
-     "rating": 71.9,
-     "status": "available",
-     "minutesShare": 92,
-     "summary": "Started 22 of 24 (92%), playing at home."
-    },
-    {
-     "name": "H. Choudhury",
-     "position": "MID",
-     "rating": 68.1,
+     "rating": 67.1,
      "status": "available",
      "minutesShare": 92,
      "summary": "Started 22 of 24 (92%), even fixture (rated 3 of 5)."
@@ -6441,18 +6627,10 @@
     {
      "name": "P. Bamford",
      "position": "FWD",
-     "rating": 65.5,
+     "rating": 66.9,
      "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (18 starts in 24), playing at home."
-    },
-    {
-     "name": "O. Arblaster",
-     "position": "MID",
-     "rating": 65.5,
-     "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 21 of 24 (88%), even fixture (rated 3 of 5)."
+     "minutesShare": 79,
+     "summary": "Started 19 of 24 (79%), playing at home."
     }
    ],
    "unavailable": [
@@ -8457,184 +8635,6 @@
    "cardRisk": []
   },
   {
-   "id": "90",
-   "name": "Burnley",
-   "short": "BUR",
-   "slug": "burnley",
-   "division": "championship",
-   "divisionName": "the Championship",
-   "position": 22,
-   "points": 0,
-   "played": 0,
-   "form": [
-    "W",
-    "L",
-    "D"
-   ],
-   "rating": 41.1,
-   "summary": "Only 4 points from the last 3. 1 blank round in the next 3. 1 double round in the next 3.",
-   "factors": [
-    {
-     "label": "Recent form",
-     "value": 0.38
-    },
-    {
-     "label": "Goals scored",
-     "value": 0.5
-    },
-    {
-     "label": "Goals conceded",
-     "value": 0.5
-    },
-    {
-     "label": "Upcoming fixtures",
-     "value": 0.35
-    },
-    {
-     "label": "Home matches",
-     "value": 0.33
-    }
-   ],
-   "fixtures": [
-    {
-     "round": 22,
-     "blank": true,
-     "double": false,
-     "matches": []
-    },
-    {
-     "round": 23,
-     "blank": false,
-     "double": false,
-     "matches": [
-      {
-       "opponent": "Wolverhampton Wanderers",
-       "home": false,
-       "rating": 4
-      }
-     ]
-    },
-    {
-     "round": 24,
-     "blank": false,
-     "double": true,
-     "matches": [
-      {
-       "opponent": "Portsmouth",
-       "home": false,
-       "rating": 4
-      },
-      {
-       "opponent": "Queens Park Rangers",
-       "home": true,
-       "rating": 3
-      }
-     ]
-    }
-   ],
-   "players": [
-    {
-     "name": "L. Ramazani",
-     "position": "FWD",
-     "rating": 56.4,
-     "status": "available",
-     "minutesShare": 88,
-     "summary": "Started 21 of 24 (88%), 6 goals and 1 assist."
-    },
-    {
-     "name": "J. Laurent",
-     "position": "MID",
-     "rating": 55,
-     "status": "available",
-     "minutesShare": 92,
-     "summary": "Started 22 of 24 (92%), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "L. Pires",
-     "position": "DEF",
-     "rating": 54.1,
-     "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (18 starts in 24), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "M. Weiss",
-     "position": "GK",
-     "rating": 51.6,
-     "status": "available",
-     "minutesShare": 67,
-     "summary": "In and out of the side (16 starts in 24), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "K. Walker",
-     "position": "DEF",
-     "rating": 51.1,
-     "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (18 starts in 24), tough fixture (rated 4 of 5)."
-    },
-    {
-     "name": "M. Alleyne",
-     "position": "DEF",
-     "rating": 50.7,
-     "status": "available",
-     "minutesShare": 75,
-     "summary": "In and out of the side (18 starts in 24), tough fixture (rated 4 of 5)."
-    }
-   ],
-   "unavailable": [
-    {
-     "name": "R. Hatate",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury"
-    },
-    {
-     "name": "J. Bruun Larsen",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Broken Foot injury, expected back 14 Feb"
-    },
-    {
-     "name": "H. Mejbri",
-     "position": "MID",
-     "status": "injured",
-     "news": "Hamstring injury, expected back 2 Jan"
-    },
-    {
-     "name": "B. Amos",
-     "position": "GK",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "J. Beyer",
-     "position": "DEF",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "M. Trésor",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
-    },
-    {
-     "name": "A. Barnes",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Muscle Injury"
-    },
-    {
-     "name": "M. Obafemi",
-     "position": "FWD",
-     "status": "injured",
-     "news": "Unknown injury"
-    }
-   ],
-   "cardRisk": []
-  },
-  {
    "id": "108",
    "name": "Reading",
    "short": "REA",
@@ -9707,7 +9707,7 @@
    "slug": "derby-county",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 20,
+   "position": 21,
    "points": 0,
    "played": 0,
    "form": [
@@ -11094,7 +11094,7 @@
    "slug": "lincoln-city",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 21,
+   "position": 22,
    "points": 0,
    "played": 0,
    "form": [
@@ -11248,7 +11248,7 @@
    "slug": "watford",
    "division": "championship",
    "divisionName": "the Championship",
-   "position": 19,
+   "position": 20,
    "points": 0,
    "played": 0,
    "form": [
