@@ -697,6 +697,37 @@ stood before each deadline.
 - **Shown to explain the result, not to choose a winner:** FPL's `ep_next`
   alone, and our rating with fixtures alone.
 
+| Captain's points a gameweek, 127 gameweeks | Points | 2 or fewer | 10 or more |
+|---|---|---|---|
+| Live method | 6.69 | 35% | 25% |
+| New rule | **7.08** | 32% | 28% |
+| Best form | 5.83 | 44% | 21% |
+| Most owned | 6.59 | 39% | 27% |
+| FPL's `ep_next` alone | 6.43 | 39% | 26% |
+| Our rating with fixtures alone (121) | 6.94 | 32% | 30% |
+
+- **The live method failed its pass mark.** Against form +0.80 (−0.15 to
+  +1.68), and against the most owned +0.09 (−0.93 to +1.10). Both unclear. The
+  clear wins in the test above belong to our rating with neutral fixtures and
+  must not be quoted for the app.
+- **The new rule passed.** +0.39 over the live pick (+0.04 to +0.80). It changed
+  18 of 127 picks: 13 scored more, 4 less and 1 the same.
+- **The pass is narrow.** Without its best week it is +0.29 (+0.01 to +0.62).
+  Without its best two it is +0.21 (−0.06 to +0.49), unclear. In 2025-26 it
+  made no difference overall.
+- **This season, replayed with today's code:** live 5.27, new rule 5.87, most
+  owned 7.13, over 15 gameweeks. The rule changes two picks, Doku to Neto and
+  Emegha to Wirtz. The replay names the recorded captain in 11 of 15 gameweeks.
+  The rest differ because the snapshot is later and the code has changed since.
+
+**Double gameweeks look like a second weakness, not yet tested.** Our side of
+the forecast counts only a club's first match of the week. Over 23 gameweeks
+with a double the live pick trailed `ep_next` by 2.65 (−5.22 to −0.30). In 7
+of them the captain's club played once. This was found by looking, so it needs
+its own test with its own pass mark.
+
+Nothing in the model changed.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded

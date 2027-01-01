@@ -39,7 +39,7 @@ export function pick(pool, key) {
   return { pts: mean(tied.map((r) => r.y)), blank: mean(tied.map((r) => +(r.y <= 2))), haul: mean(tied.map((r) => +(r.y >= 10))), who: tied.map((r) => r.name).join('/') };
 }
 
-function csv(text) {
+export function csv(text) {
   const split = (l) => { const o = []; let f = '', q = false; for (const c of l) { if (c === '"') q = !q; else if (c === ',' && !q) { o.push(f); f = ''; } else f += c; } o.push(f); return o; };
   const [h, ...ls] = text.split(/\r?\n/).filter(Boolean);
   const cols = split(h);
