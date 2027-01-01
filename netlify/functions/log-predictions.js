@@ -70,7 +70,7 @@ function buildModel(html) {
     /* The shared "still to be played" rule both fixture builders filter
        through — a match at full time waiting on bonus is not upcoming. */
     grabFn(html, 'fixtureOver'), grabFn(html, 'fixtureToCome'), grabFn(html, 'gwAnchor'),
-    grabFn(html, 'buildNextFix'), grabFn(html, 'buildGwFixtures'),
+    grabFn(html, 'epCover'), grabFn(html, 'fixLegs'), grabFn(html, 'buildNextFix'), grabFn(html, 'buildGwFixtures'),
     /* The learned minutes model's weights, measured override rates, feature
        builder, fallback and override expiry. The logger never sees a
        manager's override, so minutesModel takes the learned path here. */
@@ -153,13 +153,10 @@ function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
   const season = seasonLabel(boot);
   if (!gw) return { gw: null, deadline: null, season, rows: [] };
   const nf = M.buildNextFix(b, fixtures);
-  /* buildNextFix keeps only a team's NEXT fixture, but the actual we grade
-     against is the whole gameweek. On a double that compares one match to
-     two and books a large phantom under-forecast. Take the extra legs from
-     buildGwFixtures — the same per-gameweek view the multi-week solver uses
-     — and add them on the same per-fixture basis. A single gameweek is
-     therefore byte-identical to before, so the logged series stays
-     continuous. */
+  /* On a double the fixture from buildNextFix carries both matches, and xP
+     counts each once. This used to add the second match on top of ep_next,
+     which already covers both, and forecast 5.42 points where players scored
+     4.29. buildGwFixtures is read only for how many matches there are. */
   const gwFx = M.buildGwFixtures(b, fixtures, [gw]);
   const rows = [];
   for (const el of b.elements) {
@@ -168,7 +165,6 @@ function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
     const legs = (gwFx[el.team] || {})[gw] || [];
     let xp = M.xP(b, el, f);
     if (!(xp > 0)) continue;
-    for (let i = 1; i < legs.length; i++) xp += M.fixtureXP(b, el, legs[i]);
     /* A haul probability is not additive across matches, and the model does
        not simulate a two-match gameweek — so on a double it is left null
        rather than logged as a single-match number the grader would then

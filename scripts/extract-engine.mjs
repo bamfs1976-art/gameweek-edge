@@ -170,7 +170,7 @@ export const ENGINE_FNS = [
 
   /* Distribution helpers used by the simulators. calibrateHaul corrects
      pointsDist's haul chance, so it travels with it. */
-  'normCdf', 'calibrateHaul', 'pointsDist', 'squadSim',
+  'normCdf', 'calibrateHaul', 'fixLegs', 'pointsDist', 'squadSim',
 
   /* Squad construction: best XI and the constrained optimiser. Both read
      their shape from a rules object rather than assuming 15/11/3. */

@@ -779,11 +779,25 @@ evidence. Mark 1 asks something not looked at before.
 - 6,672 forecasts for players with one match in those gameweeks came out
   identical.
 
-**Not tested:** blanks, the haul and blank chances in a double, the chip planner
-and transfer plans over several weeks, and the squad planner that adds up `xP`
-for each match, which has the same double counting as the logged method.
+**Adopted on 1 January 2027.** `xP` counts every match in the gameweek, so the
+screens, the captain pick, the saved forecasts and the connector now agree. It
+matches the tested formula exactly on all 8,238 forecasts. Single gameweeks are
+unchanged: 2,032 forecasts and 406 ranges from this season are identical to the
+version before. The saved accuracy series has a break at the next double.
 
-Nothing in the app changed.
+Three things went in with it that were not part of the test above:
+
+- **The squad page's six-week chart** joined `xP` match by match, which
+  counted a double more than twice over. It now uses the same sum.
+- **`fixtureXP`'s fallback** for players we can't rate gave FPL's doubled figure
+  to each match, and to single matches in later weeks. It is now per match.
+- **Range and chances** (`pointsDist`, `squadSim`) play both matches. On 1,070
+  past two-match forecasts the 80% range held 79% of results, against 61%
+  before. "2 or fewer" says 36% and happened 30%, against 68% before. "10 or
+  more" says 12% and happened 19%, against 4% before. That last one is still
+  too low. It skips the haul correction, which was fitted on single matches.
+
+**Still not tested:** blanks, and chip and transfer plans over several weeks.
 
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
