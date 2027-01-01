@@ -56,10 +56,14 @@ function deriveSeasonLabel(d) {
   const start = m >= 6 ? y : y - 1;
   return start + '-' + (start + 1);
 }
+/* THIS SEASON OR NOTHING. It used to fall back to last season's file, on the
+   grounds that a club's strength does not reset in August. Its FPL team id
+   does: id 3 was Burnley in 2025-26 and is Bournemouth in 2026-27. In January
+   2027 the new file's elo column was still blank, so the fallback was serving
+   old ratings under the wrong clubs. Nothing read them, because all 20 clubs
+   had a fitted prior, but the next promoted club without one would have. */
 function seasonCandidates(d) {
-  const cur = deriveSeasonLabel(d);
-  const s = parseInt(cur.split('-')[0], 10);
-  return [cur, (s - 1) + '-' + s];
+  return [deriveSeasonLabel(d)];
 }
 
 /* teams.csv rows → { fplTeamId: elo }. Ratings outside the plausible band are

@@ -171,3 +171,7 @@ jobs:
 
       - name: Browser suite
         run: node dev/test-ui.mjs
+
+      # Labels shared by the green pitch and plain cards, read in both themes.
+      - name: Rival squads are readable
+        run: node dev/test-rival-ink.mjs

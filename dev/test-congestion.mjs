@@ -238,12 +238,16 @@ console.log('• team-elo: club ratings keyed by the official FPL team id');
   ok(bad[2] === undefined && bad[3] === undefined, 'and are absent rather than clamped to a plausible-looking value');
   ok(Object.keys(TE.eloMap([])).length === 0 && Object.keys(TE.eloMap(null)).length === 0, 'no rows is safe');
 
-  /* Season choice: July belongs to the coming campaign, and unlike the cup
-     calendar last season IS a sane fallback here — a club's strength does not
-     reset in August, so a rating from the last completed season beats none. */
+  /* Season choice: July belongs to the coming campaign, and last season is
+     never a fallback. Strength carries over, but FPL team ids are dealt again
+     every August, so an old file puts ratings on the wrong clubs. */
   ok(TE.deriveSeasonLabel(new Date('2026-07-26T00:00:00Z')) === '2026-2027', 'July is the coming season');
-  ok(TE.seasonCandidates(new Date('2026-07-26T00:00:00Z')).join() === '2026-2027,2025-2026',
-    'and last season is a legitimate fallback for a strength rating');
+  ok(TE.seasonCandidates(new Date('2026-07-26T00:00:00Z')).join() === '2026-2027',
+    'and last season\u2019s ids are never read as this season\u2019s');
+  const realFetch = globalThis.fetch, asked = [];
+  globalThis.fetch = async (u) => { asked.push(String(u)); return { status: 200, text: async () => 'id,name,elo\n' + Array.from({ length: 20 }, (_, i) => `${i + 1},Club,${asked.length > 1 ? 1800 : ''}`).join('\n') }; };
+  const blank = JSON.parse((await TE.handler({})).body); globalThis.fetch = realFetch;
+  ok(asked.length === 1 && blank.season === null && !Object.keys(blank.elo).length, 'a blank column this season gives no ratings, not old ones');
 }
 
 console.log('• cached: a failed fetch is never pinned for the full TTL');

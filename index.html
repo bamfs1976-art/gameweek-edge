@@ -910,15 +910,15 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .lg-asof{font-style:normal;font-size:var(--fs-min);font-weight:700;color:var(--text-3);
   background:var(--surface-3);border-radius:4px;padding:0 4px;margin-left:4px}
 .lg-chip{font-style:normal;background:var(--surface-3);border-radius:4px;padding:0 4px;margin-left:3px}
-.lg-chip.on{background:var(--green);color:#fff}
+.lg-chip.on{background:var(--accent-cta);color:var(--accent-cta-ink)}
 .lg-sq{padding:6px 12px 12px;border-top:1px solid var(--border-2)}
 .lg-sub-t{font-size:var(--fs-min);font-weight:700;
   color:var(--text-3);margin:12px 0 6px}
 .lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.lg-grid.bench{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));opacity:.85}
+.lg-grid.bench{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
 /* A score that does not count for this manager: shown, but plainly not
    part of his total. */
-.pp-pt.lg-nc{opacity:.45;font-style:italic}
+.pp-pt.lg-nc{font-style:italic;font-weight:600}
 .lg-eo{display:block;font-size:var(--fs-min);font-weight:800;color:var(--text-2);
   background:var(--surface-3);border-radius:4px;padding:1px 0;margin-top:2px}
 .lg-prog{height:5px;border-radius:3px;background:var(--border-2);overflow:hidden;margin:8px 0 6px}
@@ -929,8 +929,9 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .lg-p{border-radius:var(--r-md);padding:4px 2px}
 .lg-done{background:var(--surface-2)}
 .lg-live{background:var(--green-soft);box-shadow:inset 0 0 0 1px var(--green)}
-.lg-toPlay{opacity:.62}
-.lg-blank{background:var(--red-soft,rgba(220,60,60,.12));opacity:.75}
+.lg-toPlay .pp-fig{opacity:.62}
+.lg-blank{background:var(--red-soft,rgba(220,60,60,.12))}
+.lg-blank .pp-fig{opacity:.75}
 .lg-legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;
   font-size:var(--fs-min);color:var(--text-2)}
 .lg-legend span{display:flex;align-items:center;gap:5px}
@@ -1041,7 +1042,7 @@ html.offline .upd-banner{top:calc(env(safe-area-inset-top) + 38px)}
 .dc-fill{height:100%;border-radius:4px;background:var(--green-bright);transition:width .3s var(--ease)}
 .dc-fill.hit{background:var(--green)}
 .solver-best{background:var(--green-soft);border-radius:var(--r-md)}
-.solver-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:var(--fs-min);margin-right:8px;flex:0 0 auto}
+.solver-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent-cta);color:var(--accent-cta-ink);font-weight:800;font-size:var(--fs-min);margin-right:8px;flex:0 0 auto}
 /* Player List table */
 .pl-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pl-scroll{overflow:auto;max-height:72vh;border:1px solid var(--border);border-radius:var(--r-md)}
@@ -3159,8 +3160,8 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .rv-shared .pp-fig{box-shadow:0 0 0 2px #fff}
 .rv-diff .pp-fig{box-shadow:0 0 0 2px var(--amber)}
 .rv-cap{position:absolute;top:-2px;right:-2px;min-width:14px;height:14px;line-height:14px;
-  border-radius:50%;background:var(--accent);color:#0c1014;font-size:var(--fs-min);text-align:center;font-weight:700}
-.rv-cap.rv-vc{background:rgba(255,255,255,.55);color:#0c1014}
+  border-radius:50%;background:#0b1f33;color:#fff;box-shadow:0 0 0 1.5px #fff;font-size:var(--fs-min);text-align:center;font-weight:700}
+.rv-cap.rv-vc{background:#dfe6ec;color:#0c1014}
 .qd-pitch .pp{position:relative;cursor:pointer}
 .rv-bench{display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px}
 .rv-bench .pp{flex-basis:54px;min-width:38px;position:relative;cursor:pointer}
@@ -3427,7 +3428,7 @@ body.gw-live .live-ping{display:block;animation:tkpulse 1.6s infinite}
 .ob-step{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--text-3)}
 .ob-step-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-3);color:var(--text-2);font-size:var(--fs-min)}
 .ob-step.on{color:var(--text)}
-.ob-step.on .ob-step-n{background:var(--green);color:#fff}
+.ob-step.on .ob-step-n{background:var(--accent-cta);color:var(--accent-cta-ink)}
 .ob-step.done .ob-step-n{background:var(--green-soft);color:var(--tab-on)}
 .ob-rating .stat-v small{font-size:var(--fs-min);font-weight:700;color:var(--text-3)}
 .ob-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
@@ -3532,15 +3533,21 @@ th{letter-spacing:0}
 .pp-fig.no-photo::after,.pp.is-cap .pp-fig::before{content:none}
 .pp-fig svg{width:42px;max-width:100%;height:auto}
 .pp-badge{background:#0b1f33;color:#fff;border:2px solid #fff;box-shadow:none;width:20px;height:20px;line-height:1;font-weight:800;left:auto;right:0}
-.pp-nm{background:none;font-size:12px;font-weight:600;margin-top:0;padding:1px 0}
-.pp-xp{background:none;color:#fff;font-size:12px;font-weight:600}
-.pp-xp.is-none{color:#d5e6dc}
+/* White ink belongs to the turf. The same labels are drawn on plain cards in
+   Mini-Leagues and on the Rival Scout bench, where they take the page's ink. */
+.pp-nm{background:none;color:var(--text);font-size:12px;font-weight:600;margin-top:0;padding:1px 0}
+.pp-xp,.pp-xp.is-none{background:none;color:var(--text-2);font-size:12px;font-weight:600}
+.pitch-preview :is(.pp-nm,.pp-xp){color:#fff}
+.pitch-preview .pp-xp.is-none{color:#d5e6dc}
 .pp-pt,.pp:not(:has(.pp-sub)) .pp-pt{width:auto;min-width:34px;padding:1px 7px;border-radius:11px;background:#fff;color:#10171e;font-size:14px;font-weight:800;line-height:1.35;margin-top:1px}
-.pp-sub{display:flex;flex-direction:row;justify-content:center;gap:5px;background:none;margin-top:3px}
+.pp-sub{display:flex;flex-direction:row;justify-content:center;gap:5px;background:none;color:var(--text-2);margin-top:3px}
+.pitch-preview .pp-sub{color:#fff}
 @media(max-width:560px){.pp-sub{flex-direction:column;align-items:center;gap:0}}
-.pp-sub span,.pp-sub .l,.pp-sub .r{flex:none;background:none;color:#fff;font-size:12px;font-weight:500;padding:0}
+.pp-sub span,.pp-sub .l,.pp-sub .r{flex:none;background:none;color:inherit;font-size:12px;font-weight:500;padding:0}
 .pp-mark{right:auto;left:-2px}
-.bench{background:rgba(0,0,0,.22);border-radius:var(--r-md)}
+.pitch-preview .bench{background:rgba(0,0,0,.22);border-radius:var(--r-md)}
+.lg-grid.bench{background:none;border:0;box-shadow:none;padding:0}
+.lg-grid .pp.lg-p .pp-pt,.rv-bench .pp:not(:has(.pp-sub)) .pp-pt{background:var(--surface-3);color:var(--text)}
 /* The two green panels that open Overview and My Squad. */
 .sb-team{background:#0b5a33}
 .sq-verdict{background:#0b5a33;border:0;border-radius:var(--r-lg);color:#fff}
