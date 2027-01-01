@@ -65,5 +65,5 @@ Share **`https://YOUR-SITE/welcome`** — that's the marketing page with the ins
 ---
 
 ### Optional, later
-- **App Store / Play Store:** the iOS project is ready (`README_MOBILE.md`); needs a Mac or a cloud build (Codemagic) and an Apple Developer account. Every feature is free, so there is nothing to wire up for in-app purchases.
+- **App Store:** the first iPhone wrapper was removed in January 2027. Its replacement is on the `expo-ios-v1` branch.
 - **Real screenshots** in the landing hero once you've got data showing.

@@ -1,7 +1,6 @@
-/* Assembles the Capacitor web directory (www/).
+/* Assembles the published web directory (www/).
    - copies the single-file app (index.html) — the one source of truth
-   - bundles the native bridge (src/native/index.js) → www/native.js
-   Run via: npm run build:web   (cap sync calls this through npm run sync) */
+   Run via: npm run build:web */
 
 import { build } from 'esbuild';
 import { mkdir, copyFile, rm, readdir, stat, writeFile, readFile } from 'node:fs/promises';
@@ -63,17 +62,6 @@ async function copyDir(src, dest) {
   }
 }
 
-async function bundleNative() {
-  await build({
-    entryPoints: [join(ROOT, 'src/native/index.js')],
-    bundle: true,
-    minify: true,
-    format: 'iife',
-    target: ['es2019'],
-    outfile: join(OUT, 'native.js')
-  });
-}
-
 /* Third-party runtime libraries — uPlot, Fuse.js and tinykeys.
 
    index.html is copied verbatim rather than bundled, so the inline script
@@ -133,7 +121,7 @@ async function buildEfl() {
    same commit must agree. Only the files that ARE the app are hashed —
    icons and data change on their own schedule and reloading for them
    would be noise. */
-const APP_FILES = ['index.html', 'native.js', 'vendor.js', 'vendor.css'];
+const APP_FILES = ['index.html', 'vendor.js', 'vendor.css'];
 
 async function writeVersion() {
   const h = createHash('sha256');
@@ -157,7 +145,6 @@ async function countFiles(dir) {
 
 await clean();
 await copyStatic();
-await bundleNative();
 await bundleVendor();
 const efl = await buildEfl();
 /* The FPL ledger's public projection, next to the page that reads it. */
@@ -200,7 +187,7 @@ console.log(`✓ SEO → www/sitemap.xml (${seo.urls} urls), www/robots.txt, ${s
   console.log(`✓ Minified the app shell and ${seo.shells.length} pre-rendered copies: ${Math.round(before / 1024)}KB → ${Math.round(after / 1024)}KB`);
 }
 const stamp = await writeVersion();
-console.log('✓ Built www/ (index.html + native.js + vendor.js/.css)');
+console.log('✓ Built www/ (index.html + vendor.js/.css)');
 console.log(`✓ Build stamp ${stamp} → www/version.json`);
 console.log(`✓ Built www/fantasy-efl/ (Fantasy EFL — ${efl.files} files, 12 routes, `
   + `${efl.record.rounds} recorded round(s), ${efl.record.graded} graded)`);

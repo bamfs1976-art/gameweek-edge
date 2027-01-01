@@ -1,9 +1,8 @@
 # Gameweek Edge
 
-The calm, clear companion that gives fantasy managers a measurable edge. A single-file web app (`index.html`, vanilla JS) that runs three ways from one codebase:
+The calm, clear companion that gives fantasy managers a measurable edge. A single-file web app (`index.html`, vanilla JS) that runs two ways from one codebase:
 
 - **Web app / PWA** — installable on phones from the browser (this is the no-Mac way onto an iPhone).
-- **iOS app** — the same app wrapped natively with Capacitor (see [`README_MOBILE.md`](README_MOBILE.md)).
 - **Live data** — pulled from the official game APIs through Netlify serverless proxies.
 
 ## Data-integration (enrichment) layer
@@ -134,7 +133,7 @@ The app is built into `www/` and deployed on **Netlify**:
 
 ```bash
 npm install
-npm run build:web      # assembles www/ (index.html, native.js, PWA manifest, sw, icons)
+npm run build:web      # assembles www/ (index.html, PWA manifest, sw, icons)
 npx netlify dev        # run locally with the FPL proxy working
 ```
 
@@ -152,7 +151,7 @@ Once deployed, the site is a full PWA: offline-capable app shell (service worker
 
 On Android, Chrome shows an **Install app** prompt for the same site.
 
-> PWA notes: works offline after first load; push notifications require iOS 16.4+ and are added in a later phase; it is not listed in the App Store. For a store-listed native build, see the cloud-build options in `README_MOBILE.md`.
+> PWA notes: works offline after first load; push notifications require iOS 16.4+ and are added in a later phase; it is not listed in the App Store.
 
 ## No accounts (since 22 December 2026)
 
@@ -288,11 +287,9 @@ efl/app/                Fantasy EFL — six pages, served at /fantasy-efl/
 efl/data/               the Fantasy EFL season ledger — picks, recorded weekly
 scripts/efl/            records those picks before each round and grades them after
 scripts/extract-engine.mjs  lifts the shared model out of index.html at build time
-src/native/index.js      native bridge (Capacitor) → bundled to www/native.js
 manifest.webmanifest     PWA manifest        sw.js  PWA service worker
 icons/                   PWA icons
 scripts/build-web.mjs    assembles www/
 netlify/functions/fpl.js FPL API proxy        netlify.toml  build + routing
-ios/                     native Xcode project (see README_MOBILE.md)
 www/                     build output (gitignored)
 ```

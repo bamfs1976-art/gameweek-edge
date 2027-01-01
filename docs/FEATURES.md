@@ -21,7 +21,7 @@ source, not from memory.
 
 ## 1. What Gameweek Edge is
 
-A single‑page web app (also packaged as an iOS app via Capacitor) that layers a
+A single‑page web app that layers a
 **fitted team‑strength model** and **validated player projections** on top of the
 official Fantasy Premier League data. Where most FPL tools are broad stat
 dashboards, Gameweek Edge is *opinionated*: it produces a model captain, a
@@ -1624,9 +1624,7 @@ dataset (used freely with attribution), aligned by the official FPL element id:
   Build command `npm run build:web`, publish dir `www`.
 - **Caching:** in‑memory + `localStorage` (`cached()` with per‑key TTLs) on the
   client; edge cache on the proxy (5 min for slow data, never for live).
-- **PWA / native:** `manifest.webmanifest`, service worker `sw.js`, Capacitor
-  iOS wrapper (`capacitor.config.json`, `ios/`) reusing the same functions via
-  an absolute base URL. Native bridge `native.js` (haptics etc.), no‑op on web.
+- **PWA:** `manifest.webmanifest`, service worker `sw.js`.
 - **Auth/sync:** optional Supabase accounts (`auth.js`) — Manager ID, tier,
   watchlist and rivals sync across devices via `gwedge_*` tables.
 
@@ -1745,7 +1743,7 @@ survives a reload.
 ```
 index.html                     the entire app (UI, model, panels)
 landing.html                   marketing page (/welcome)
-native.js / auth.js            native bridge / Supabase client
+auth.js                        Supabase client
 sw.js  manifest.webmanifest    PWA
 netlify.toml                   routing + build config
 netlify/functions/
@@ -1759,7 +1757,6 @@ netlify/lib/
   live-events.js  in-play reading: fixture scope, VAR hold, substitutions
   price-feed.js   hourly transfer samples   suspension.js  the card ladder
   mcp.js          the MCP wire protocol, without the SDK
-ios/  capacitor.config.json    iOS wrapper
 dev/
   mock_fpl.py                  offline mock FPL API + static server
   smoke.mjs                    headless all-panels smoke test

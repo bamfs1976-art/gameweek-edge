@@ -15,13 +15,13 @@ const html = readFileSync(join(root, 'index.html'), 'utf8');
 const REQUIRED_IDS = [
   'sb-nav', 'bottom-nav', 'pages', 'hamburger', 'overlay',
   'refresh-btn', 'export-btn', 'tb-updated', 'signin-btn', 'acct-btn',
-  'theme-toggle', 'gw-num', 'gw-deadline', 'net-banner', 'ptr-spinner'
+  'theme-toggle', 'gw-num', 'gw-deadline', 'net-banner'
 ];
 for (const id of REQUIRED_IDS) {
   assert.ok(new RegExp(`id=["']${id}["']`).test(html), `index.html is missing #${id}`);
 }
 
-/* Every file the service worker precaches must exist (native.js is
+/* Every file the service worker precaches must exist (vendor.js is
    emitted by the build on deploy — allow either on-disk or a known
    build artefact). */
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
@@ -36,7 +36,7 @@ for (const name of ['SHELL', 'EFL_SHELL', 'ROTATION']) {
 }
 const shellPaths = [...new Set(shell)].filter((p) => p !== '/');
 // Produced by scripts/build-web.mjs, so they exist in www/ but not in the repo.
-const BUILT = new Set(['/native.js', '/vendor.js', '/vendor.css']);
+const BUILT = new Set(['/vendor.js', '/vendor.css']);
 /* Fantasy EFL is copied verbatim from efl/app/ into www/fantasy-efl/, so
    every precached path DOES have a source file — it just lives at a
    different prefix. Check it there rather than exempting it: a renamed

@@ -1,5 +1,7 @@
 # Gameweek Edge — Mobile App Build Prompt (for Claude Code)
 
+> History. This brief is for the Capacitor app, which was removed in January 2027. The iPhone app now lives on the `expo-ios-v1` branch.
+
 This document is the master brief for turning the existing Gameweek Edge web app into native mobile apps for iOS and Android. Read it fully before starting any work. It builds directly on `CLAUDE_CODE_BRIEF.md` and assumes the web app described there exists and works. Do not start a later phase until the user confirms the current one is approved.
 
 Use this as the prompt: hand it to Claude Code, confirm the plan, then build Phase M1 only.

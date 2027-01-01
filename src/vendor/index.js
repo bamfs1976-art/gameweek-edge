@@ -4,8 +4,7 @@
  * index.html is copied VERBATIM into www/ — it is not run through esbuild —
  * so a library cannot be imported from the inline script. This entry point
  * is the seam: esbuild bundles the three dependencies here and publishes
- * them on `window`, and the inline script uses them like any other global,
- * exactly as it already does with native.js and auth.js.
+ * them on `window`, and the inline script uses them like any other global.
  *
  * No CDN tags. Everything ships from our own origin, is precached by the
  * service worker, and is pinned in package-lock.json.

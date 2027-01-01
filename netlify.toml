@@ -1,7 +1,6 @@
 # Gameweek Edge — Netlify configuration
 # The web app is the single-file index.html at the repo root; the FPL
-# proxy is a serverless function. (The iOS app reuses the same function
-# via an absolute URL — see GE_CONFIG in index.html.)
+# proxy is a serverless function.
 
 [build]
   command = "npm run build:web"

@@ -30,7 +30,7 @@ Deploys are automatic: **push to `main` → Netlify builds and publishes**
 The web app is **one self-contained file, `index.html`** — UI, styling, the
 team-strength/xP model, and every panel. There is no front-end framework and no
 build step for the app logic itself (`npm run build:web` just copies/prepares
-files into `www/` for Netlify and the iOS wrapper).
+files into `www/` for Netlify).
 
 Two structures drive everything:
 

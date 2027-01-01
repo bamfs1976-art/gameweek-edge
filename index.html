@@ -69,7 +69,7 @@ try{
   }catch(_){}
 
   function isNewcomer(){
-    /* An installed PWA or the native shell is by definition a return visit. */
+    /* An installed PWA is by definition a return visit. */
     try{
       if(navigator.standalone) return false;
       if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return false;
@@ -513,54 +513,6 @@ body[data-density="beginner"] .beginner-only{display:block}
 .flash-up{animation:flashUp 2s var(--ease,ease) forwards;border-radius:3px}
 .flash-down{animation:flashDown 2s var(--ease,ease) forwards;border-radius:3px}
 @media(prefers-reduced-motion:reduce){.flash-up,.flash-down{animation:none}}
-
-/* ── NATIVE SHELL (Capacitor iOS / Android) ────────────── */
-/* These rules only apply when running inside the native wrapper.
-   window.GENative adds .native (and .native-ios / .native-android)
-   to <html> on launch. The web build is untouched. */
-html.native, html.native body{
-  /* Stop the whole web page rubber-banding like a browser. */
-  overscroll-behavior:none;
-  -webkit-tap-highlight-color:transparent;
-}
-html.native{
-  /* App chrome should not feel like selectable text. */
-  -webkit-touch-callout:none;
-}
-html.native .topbar,
-html.native .sidebar,
-html.native .bottom-nav,
-html.native .btn,
-html.native .nav-area{
-  -webkit-user-select:none;user-select:none;
-}
-/* Top safe-area: the GameweekBar is the topmost bar, so it carries the
-   notch inset. */
-html.native .topbar{
-  height:calc(var(--topbar-h) + env(safe-area-inset-top));
-  padding-top:env(safe-area-inset-top);
-}
-/* Drawer header sits under the status bar too when opened. */
-html.native .sb-brand{
-  padding-top:calc(18px + env(safe-area-inset-top));
-}
-/* Body copy and data stay selectable — only chrome is locked. */
-html.native .page, html.native .card{-webkit-user-select:text;user-select:text}
-
-/* Pull-to-refresh affordance (native only). */
-.ptr-spinner{
-  position:fixed;left:50%;transform:translateX(-50%);
-  top:calc(env(safe-area-inset-top) + 8px);
-  width:30px;height:30px;border-radius:50%;
-  display:none;place-items:center;z-index:300;pointer-events:none;
-  background:var(--surface);border:1px solid var(--border-2);
-  box-shadow:0 4px 14px rgba(12,16,20,.14);
-  opacity:0;transition:opacity .18s var(--ease);
-}
-html.native .ptr-spinner.show{display:grid;opacity:1}
-.ptr-spinner svg{width:16px;height:16px;color:var(--green-bright)}
-.ptr-spinner.spin svg{animation:ptrspin .7s linear infinite}
-@keyframes ptrspin{to{transform:rotate(360deg)}}
 
 /* ── OFFLINE BANNER ────────────────────────────────────── */
 /* Toggled by the .offline class on <html> (set from connectivity
@@ -1531,9 +1483,7 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 }
 /* THE NAME AT THE TOP OF HOME. Up to 900px there is no sidebar, and the bar
    is full: beside the shirt the name cut the countdown short. So Home gets a
-   row of its own above the bar, and the shirt moves up into it. In the
-   native shell the bar carries the notch inset and must stay topmost. From
-   901px the name sits beside the shirt while the sidebar is a rail of icons;
+   row of its own above the bar, and the shirt moves up into it. From 901px the name sits beside the shirt while the sidebar is a rail of icons;
    once the sidebar shows its labels, it carries the name itself. */
 .masthead{display:none}
 .mast-mark{width:30px;height:30px;flex-shrink:0}
@@ -1541,14 +1491,14 @@ a.sb-game-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset
 .mast-name .light{font-weight:500;color:var(--text-2)}
 .mast-name .bold{font-weight:800;color:var(--text)}
 @media(max-width:900px){
-  html:not(.native) .is-home .masthead{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
-  html:not(.native) .is-home .tb-logo{display:none}
+  .is-home .masthead{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
+  .is-home .tb-logo{display:none}
 }
 @media(min-width:901px) and (max-width:1279px) and (hover:hover){
   .tb-logo-text{display:flex}
   .tb-logo-text .tb-tag{display:none}
 }
-@media(max-width:560px){html:not(.native) .is-home .masthead{padding-left:14px;padding-right:14px}}
+@media(max-width:560px){.is-home .masthead{padding-left:14px;padding-right:14px}}
 
 /* Search lives in the overflow menu (and ⌘K works everywhere). */
 
@@ -3813,10 +3763,6 @@ th{letter-spacing:0}
   </div>
 </div>
 
-<!-- Pull-to-refresh affordance (shown only in the native app) -->
-<div class="ptr-spinner" id="ptr-spinner" aria-hidden="true">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
-</div>
 
 <!-- Offline banner: announced politely; shown whenever connectivity drops -->
 <div class="net-banner" id="net-banner" role="status" aria-live="polite" hidden>
@@ -3864,8 +3810,6 @@ th{letter-spacing:0}
   <div class="modal-card modal-card-lg" id="rival-body"></div>
 </div>
 
-<!-- Native bridge: defines window.GENative. No-op on the web build. -->
-<script src="native.js"></script>
 <!-- Charting, fuzzy search and keybindings: defines window.uPlot, window.Fuse,
      window.tinykeys. Bundled from node_modules by scripts/build-web.mjs, never
      a CDN, so the shell still works offline and the versions are pinned. The
@@ -4015,9 +3959,8 @@ function capsMet(needs){
    Bootstrap + fixtures are cached; manager/live data never is.
    ═══════════════════════════════════════════════════════════ */
 const GE_CONFIG = {
-  /* Web (Netlify) uses a relative path. The native app can't use a
-     relative URL, so set its proxy base here (or override at runtime
-     via localStorage 'ge-api-base'). */
+  /* A relative path, because the site and its functions share an origin.
+     Override at runtime via localStorage 'ge-api-base'. */
   apiBase: ''
 };
 function apiBase(){
@@ -4169,7 +4112,7 @@ function clearLegacyData(){
    - Safari on iPhone and iPad has no install API at all. The bar says
      where the button is: Share, then Add to Home Screen.
    Anything else (desktop, in-app browsers that cannot install, an app
-   already installed, the native shell) gets no bar.
+   already installed) gets no bar.
 
    When it shows: a phone-sized screen, not installed, the first-run flow over, at least 20 seconds into the visit, and not
    dismissed in the last 30 days. Dismissing writes one timestamp, the
@@ -4181,7 +4124,6 @@ function installEnv(nav,win){
   nav=nav||{};win=win||{};
   const ua=String(nav.userAgent||'');
   const standalone=!!nav.standalone||!!(win.matchMedia&&win.matchMedia('(display-mode: standalone)').matches);
-  const native=!!(win.GENative&&win.GENative.isNative);
   /* iPadOS 13+ reports a Mac user agent; touch points tell them apart. */
   const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&(nav.maxTouchPoints||0)>1);
   /* Only Safari itself can add to the home screen on iOS 16.3 and below,
@@ -4189,7 +4131,7 @@ function installEnv(nav,win){
      can. Chrome and Firefox on iOS 16.4+ can, from their own share menu. */
   const inApp=/FBAN|FBAV|Instagram|Line\/|GSA\/|Twitter|LinkedInApp|Snapchat|TikTok/.test(ua);
   const iosBrowser=ios&&!inApp&&/Safari\//.test(ua);
-  return {standalone,native,ios:iosBrowser};
+  return {standalone,ios:iosBrowser};
 }
 function installSnoozed(now){
   try{const t=+localStorage.getItem('ge-install-dismissed');return t>0&&now-t<INSTALL_SNOOZE_MS&&t-now<5*60e3;}
@@ -4197,7 +4139,7 @@ function installSnoozed(now){
 }
 function installAvailable(){
   const env=installEnv(navigator,window);
-  if(env.standalone||env.native)return null;
+  if(env.standalone)return null;
   if(INSTALL_EVT)return 'prompt';
   if(env.ios)return 'ios';
   return null;
@@ -6218,7 +6160,6 @@ async function ltfSave(){
     refreshIdentity(entry);
     track('team_linked',{via,where:'flow'});
     toast('Linked to '+(nm||'your team'));
-    window.GENative&&GENative.hapticSuccess();
     /* A newcomer who links on Home goes on to the short rating walk-through. */
     setTimeout(()=>{try{if(currentPanel==='myweek'&&onboardActive())openPanel('onboard');else renderPage(currentPanel);}catch(_){}},450);
   }catch(e){
@@ -6227,7 +6168,6 @@ async function ltfSave(){
     msg.textContent=(e&&e.status===404)
       ?'No manager found with that ID. Check the number and try again.'
       :'Could not reach the FPL API. Try again in a moment.';
-    window.GENative&&GENative.hapticWarning();
   }finally{if(btn){btn.disabled=false;btn.textContent='Link team';}}
 }
 /* \u2500\u2500 PreviewEmptyState \u2014 a blurred preview of the real component
@@ -7489,20 +7429,6 @@ document.addEventListener('visibilitychange',()=>{
   const h=document.getElementById('ge-data');
   if(h&&WIRED[currentPanel])Promise.resolve().then(()=>WIRED[currentPanel](h)).catch(()=>{});
 });
-/* Push a live snapshot to the iOS widget + Live Activity via the GWLive
-   Capacitor plugin. No-ops on web and older iOS. Starts the Live Activity
-   the first time a gameweek is in play, updates it thereafter, and ends it
-   when the gameweek is done. */
-function gwLiveBridge(){return (window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GWLive)||null;}
-let _laStarted=false;
-function updateLiveActivity(snap){
-  const p=gwLiveBridge();if(!p)return;
-  try{
-    p.update(snap);
-    if(snap.playing>0&&!_laStarted){_laStarted=true;p.start(snap);}
-    else if(snap.playing===0&&snap.toPlay===0&&_laStarted){_laStarted=false;p.end();}
-  }catch(_){/* native bridge unavailable */}
-}
 /* The time shown is when the data on screen was fetched from FPL, not when
    the screen was drawn. A live screen redrawn from cache would otherwise
    claim a freshness it does not have. */
@@ -15452,7 +15378,6 @@ function exportPlayersCSV(){
     const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
     const gw=S.b.cur?S.b.cur.id:'';
     saveBlob(blob,'gameweek-edge-players'+(gw?'-gw'+gw:'')+'.csv','text/csv',list.length+' players exported');
-    window.GENative&&GENative.hapticSuccess&&GENative.hapticSuccess();
   }catch(_){toast('Export failed on this device');}
 }
 /* A photo card for the Player List "Cards" view. */
@@ -20793,9 +20718,6 @@ async function hydrateLiveRank(host){
     return s*y;};
   const pctile=avg?Math.round(100*(1-0.5*(1+erf(diff/(18*Math.SQRT2))))):null;
   const capEl=b.els[(picks.picks.find(p=>p.is_captain)||{}).element]||{};
-  updateLiveActivity({gw:b.cur.id,points,
-    rankText:pctile!=null?('~top '+Math.max(1,Math.min(99,pctile))+'%'):((diff>=0?'+':'')+diff+' vs avg'),
-    toPlay,playing,captain:capEl.web_name||''});
   /* Live what-if: what a captain haul does to your rank, right now. */
   const capMult=(picks.picks.find(p=>p.is_captain)||{}).multiplier||2;
   const haulExtra=capEl.id?(simPts(capEl,'g')+simPts(capEl,'a'))*capMult:0;
@@ -31585,12 +31507,10 @@ function applyTheme(theme,persist){
   document.getElementById('theme-icon').innerHTML=
     svg(isDark?ICON.sun:ICON.moon,'width="14" height="14"');
   document.getElementById('theme-label').textContent=isDark?'Light':'Dark';
-  /* Persist and let the native shell colour the status bar to match. */
   if(persist!==false){try{localStorage.setItem('ge-theme',theme);}catch(_){}}
   /* Keep the browser chrome in step with the canvas. */
   try{const tc=document.querySelector('meta[name="theme-color"]');
     if(tc)tc.setAttribute('content',isDark?'#0a0c0f':'#f4f6f8');}catch(_){}
-  window.GENative&&GENative.setTheme(theme);
 }
 function storedTheme(){
   try{const t=localStorage.getItem('ge-theme');return t==='light'||t==='dark'?t:null;}catch(_){return null;}
@@ -32031,7 +31951,6 @@ function exportViewCSV(){
   try{
     const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
     saveBlob(blob,'gameweek-edge-'+currentPanel+'.csv','text/csv',(lines.length-1)+' rows exported');
-    window.GENative&&GENative.hapticSuccess&&GENative.hapticSuccess();
   }catch(_){toast('Export failed on this device');}
 }
 
@@ -32045,7 +31964,6 @@ function doRefresh(){
     ic.style.transform='rotate(360deg)';
     setTimeout(()=>{ic.style.transform='rotate(0)';ic.style.transition='none';},520);
   }
-  window.GENative&&GENative.hapticLight();
   refreshData();
 }
 function refreshData(){
@@ -32091,11 +32009,9 @@ async function saveMid(){
     toast('Team linked');
     closeMidModal();
     renderPage(currentPanel);
-    window.GENative&&GENative.hapticSuccess();
   }catch(e){
     linkFailed(e&&e.status===404?'not_found':'network',via,'modal');
     err.textContent=(e&&e.status===404)?'No manager found with that ID.':'Could not reach the FPL API. Try again.';
-    window.GENative&&GENative.hapticWarning();
   }finally{saveBtn.disabled=false;saveBtn.textContent='Link team';}
 }
 /* Reflect the linked team on the topbar button. */
@@ -32180,42 +32096,13 @@ async function hydrateGwStrip(){
   }
 }
 
-/* ── NATIVE SHELL INTEGRATION ──────────────────────────── */
-function initNative(){
-  const N=window.GENative;
-  if(!N||!N.isNative)return;
-
-  /* First meaningful paint is done — drop the splash. */
-  requestAnimationFrame(()=>setTimeout(()=>N.hideSplash(),60));
-
-  /* Light haptic when changing area or panel, so taps feel native. */
-  document.addEventListener('click',e=>{
-    if(e.target.closest('.area-tab,.bn-item,.nav-area'))N.hapticSelection();
-    else if(e.target.closest('.btn,.theme-toggle,.hamburger'))N.hapticLight();
-  },true);
-
-  /* Android hardware back closes the drawer first. */
-  window.addEventListener('ge:back',closeSidebar);
-
-  /* Returning to the foreground re-pulls live data. */
-  window.addEventListener('ge:resume',refreshData);
-
-  /* Native connectivity events feed the shared handler. */
-  window.addEventListener('ge:network',e=>{
-    updateNetwork(!!(e.detail&&e.detail.connected));
-  });
-
-  initPullToRefresh();
-}
-
-/* ── CONNECTIVITY (web + native) ───────────────────────── */
+/* ── CONNECTIVITY ───────────────────────── */
 function updateNetwork(connected){
   document.documentElement.classList.toggle('offline',!connected);
   const banner=document.getElementById('net-banner');
   if(banner)banner.hidden=connected;
 }
 function initNetwork(){
-  /* Browser events cover the web build and complement the native plugin. */
   window.addEventListener('online',()=>updateNetwork(true));
   window.addEventListener('offline',()=>updateNetwork(false));
   updateNetwork(navigator.onLine!==false);
@@ -32223,7 +32110,6 @@ function initNetwork(){
 
 /* ── PWA SERVICE WORKER (web only) ─────────────────────── */
 function registerSW(){
-  if(window.GENative&&window.GENative.isNative)return;     // native shell bundles its own assets
   if(!('serviceWorker' in navigator))return;
   if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
   window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});
@@ -32264,7 +32150,6 @@ async function geFetchBuild(){
   }catch(_){return null;}
 }
 async function checkForUpdate(force){
-  if(window.GENative&&window.GENative.isNative)return;  // its assets ship in the binary
   const now=Date.now();
   if(!force&&now-GE_VER_AT<GE_VER_EVERY)return;
   GE_VER_AT=now;
@@ -32276,55 +32161,11 @@ async function checkForUpdate(force){
   if(b)b.hidden=false;
 }
 function initVersionWatch(){
-  if(window.GENative&&window.GENative.isNative)return;
   checkForUpdate(true);
   /* Foregrounding is the moment that matters: it is exactly the resume
      that does NOT reload the page. */
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate(false);});
   window.addEventListener('focus',()=>checkForUpdate(false));
-}
-
-/* Lightweight pull-to-refresh on the window scroll (native only).
-   The page scrolls at document level, so we gate on scroll position
-   being at the very top. */
-function initPullToRefresh(){
-  const spinner=document.getElementById('ptr-spinner');
-  const scrollTop=()=>window.scrollY||document.documentElement.scrollTop||0;
-  const THRESHOLD=72;
-  let startY=0,pulling=false,dist=0;
-
-  document.addEventListener('touchstart',e=>{
-    if(scrollTop()>0||e.touches.length!==1){pulling=false;return;}
-    startY=e.touches[0].clientY;pulling=true;dist=0;
-  },{passive:true});
-
-  document.addEventListener('touchmove',e=>{
-    if(!pulling)return;
-    dist=e.touches[0].clientY-startY;
-    if(dist>0&&scrollTop()<=0){
-      spinner.classList.add('show');
-      spinner.style.transform='translateX(-50%) translateY('+Math.min(dist*0.4,46)+'px)';
-      if(dist>THRESHOLD&&!spinner.dataset.armed){
-        spinner.dataset.armed='1';window.GENative&&GENative.hapticLight();
-      }
-    }
-  },{passive:true});
-
-  document.addEventListener('touchend',()=>{
-    if(!pulling)return;
-    pulling=false;
-    if(dist>THRESHOLD){
-      spinner.classList.add('spin');
-      doRefresh();
-      setTimeout(()=>{
-        spinner.classList.remove('show','spin');
-        spinner.style.transform='';delete spinner.dataset.armed;
-      },650);
-    }else{
-      spinner.classList.remove('show');
-      spinner.style.transform='';delete spinner.dataset.armed;
-    }
-  });
 }
 
 /* ── INIT ──────────────────────────────────────────────── */
@@ -32397,12 +32238,11 @@ function init(){
     if(m&&!m.hidden&&!e.target.closest('#tb-menu')&&!e.target.closest('#menu-btn'))closeTbMenu();
   });
 
-  /* Connectivity banner (web + native), PWA worker, native shell wiring. */
+  /* Connectivity banner and PWA worker. */
   initNetwork();
   registerSW();
   initInstall();
   initVersionWatch();
-  initNative();
 
   /* Manager ID linking. */
   document.getElementById('signin-btn').addEventListener('click',openMidModal);

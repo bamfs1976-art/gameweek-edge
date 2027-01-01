@@ -8,7 +8,7 @@ so the shell still works offline and the versions are pinned by
 `index.html` is copied verbatim by the build rather than bundled, so the
 inline script cannot `import`. `src/vendor/index.js` is the seam: esbuild
 bundles the three packages and publishes them on `window`, exactly as
-`native.js` and `auth.js` already do.
+`auth.js` already did.
 
 ---
 

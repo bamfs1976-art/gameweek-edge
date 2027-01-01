@@ -22,7 +22,7 @@
    removed; its shell is deliberately NOT listed below, and bumping VERSION
    is what evicts it from the caches of everyone who already had it. */
 
-const VERSION = 'ge-v21';
+const VERSION = 'ge-v22';
 const EFL = '/fantasy-efl/';
 /* Fantasy EFL's six routes and the modules behind them. Listed here rather
    than derived, because addAll() rejects the whole install if a single URL
@@ -91,7 +91,6 @@ const ROTATION = [
 const SHELL = [
   '/',
   '/index.html',
-  '/native.js',
   '/vendor.js',
   '/vendor.css',
   ...ROTATION,
@@ -113,7 +112,7 @@ const SHELL = [
    code, never cache-first, or a committed team news update would never
    reach an installed app. Not precached: the pages work without it. */
 const EFL_DATA = ['/fantasy-efl/data/availability.json'];
-const CODE = new Set(['/', '/index.html', '/native.js', '/manifest.webmanifest',
+const CODE = new Set(['/', '/index.html', '/manifest.webmanifest',
   ...ROTATION, ...EFL_SHELL, ...EFL_DATA]);
 
 self.addEventListener('install', (e) => {

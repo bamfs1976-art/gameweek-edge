@@ -74,11 +74,10 @@ console.log('\n• pwa: who gets which install prompt');
   ok(installEnv({ userAgent: UA.android }, win()).ios === false, 'Android is left to beforeinstallprompt');
   ok(installEnv({ userAgent: UA.iphoneSafari, standalone: true }, win()).standalone === true, 'an app opened from the home screen reads as installed (navigator.standalone)');
   ok(installEnv({ userAgent: UA.android }, win(true)).standalone === true, 'and so does display-mode: standalone');
-  ok(installEnv({ userAgent: UA.iphoneSafari }, win(false, { GENative: { isNative: true } })).native === true, 'the native shell is recognised');
   ok(installEnv(undefined, undefined).ios === false, 'no navigator at all is handled');
 
   const avail = extractFn(html, 'installAvailable');
-  ok(/if\(env\.standalone\|\|env\.native\)return null/.test(avail), 'installed apps and the native shell never get a prompt');
+  ok(/if\(env\.standalone\)return null/.test(avail), 'installed apps never get a prompt');
 }
 
 console.log('\n• pwa: a dismissal snoozes for 30 days');
