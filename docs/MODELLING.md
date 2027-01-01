@@ -639,6 +639,45 @@ written before the test was run (`dev/backtest-captain.mjs`).
 - **2025-26 is also shown alone,** because the minutes model was fitted on the
   three seasons before it.
 
+| Captain's points a gameweek | Model | Best form | Most owned |
+|---|---|---|---|
+| Four past seasons, 131 gameweeks | **7.71** | 6.04 | 6.38 |
+| 2025-26 alone, 33 gameweeks | 6.82 | 5.18 | 5.45 |
+| This season as recorded, 15 gameweeks | 4.40 | 4.63 | **7.13** |
+
+- **Past seasons: passed.** Model minus form +1.67 (+0.50 to +2.78). Model
+  minus most owned +1.33 (+0.61 to +2.10).
+- **2025-26 alone:** +1.36 over the most owned (+0.33 to +2.67), better. +1.64
+  over form (−0.14 to +3.39), unclear.
+- **This season: failed against the most owned,** −2.73 (−5.07 to −0.27).
+  Against form it is unclear. None of the 75 overlapping 15-gameweek runs in
+  the past seasons finished below zero against the most owned player.
+
+**The two tests are not the same model.** The past-season test grades our own
+rating (`nativeXP`) with neutral fixtures. The app blends that with FPL's
+`ep_next` and scales it for the fixture (`xP`). The past result does not prove
+the live blend works.
+
+**A correction made after the first run.** The first version only let regular
+starters be chosen, which the app does not. Taking that out moved the result
+from 7.79 to 7.71 and no verdict changed.
+
+**What looks different this season (found by looking, so not proven):**
+
+- Two captains had hardly played: Doku (125 minutes before gameweek 8) and
+  Emegha (111 before gameweek 13). `nativeXP` gives no rating below 20 minutes
+  a game, and `xP` then falls back to FPL's number times the fixture, with
+  nothing of ours to hold it down. Limiting the choice to players with half the
+  minutes gives 5.33 points, still 1.80 behind the most owned (unclear).
+- Our own rating without fixtures also trailed, at 4.92 over 13 gameweeks. So
+  the fallback is not the whole story.
+- Haaland was the most owned in 14 of the 15 gameweeks. This is close to a
+  comparison with one player's good season.
+
+`dev/backtest-captain.mjs` reads form leaders' points from the ledger's
+backfill, which has them for 12 of 15 gameweeks. The 4.63 here adds the other
+three from FPL Core Insights. Nothing in the model changed.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded

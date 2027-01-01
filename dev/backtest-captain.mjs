@@ -46,7 +46,9 @@ function csv(text) {
   return ls.map((l) => { const c = split(l); return Object.fromEntries(cols.map((k, i) => [k, c[i]])); });
 }
 
-export function pastSeason(season) {
+/* `regulars` limits the choice to players with five games and 20 minutes a
+   game. The app has no such limit, so it is off unless asked for. */
+export function pastSeason(season, { regulars = false } = {}) {
   const file = join(ROOT, 'dev/fixtures/vaastav', season, 'merged_gw.csv');
   const flagFile = join(ROOT, 'dev/fixtures/flags', season + '.json');
   if (!existsSync(file) || !existsSync(flagFile)) return null;
@@ -68,14 +70,14 @@ export function pastSeason(season) {
     const pool = [];
     for (const p of weeks.get(gw).values()) {
       const a = agg.get(p.id);
-      if (!a || a.g < 5 || a.min / a.g < 20) continue;
+      if (!a || !a.min || (regulars && (a.g < 5 || a.min / a.g < 20))) continue;
       const f = flags[gw] && flags[gw].flags[p.id], per = 90 / a.min;
       const el = { element_type: p.type, status: f ? f[0] : 'a', chance_of_playing_next_round: f ? f[1] : null,
         minutes: a.min, starts: a.st, expected_goals_per_90: String(a.xg * per), expected_assists_per_90: String(a.xa * per),
         expected_goals_conceded_per_90: String(a.xgc * per), defensive_contribution_per_90: '0',
         goals_scored: a.gl, bonus: a.bon, saves: a.sv, yellow_cards: a.yc, red_cards: a.rc, own_goals: a.og, penalties_missed: a.pm };
       if (!M.captainEligible(el)) continue;
-      const xp = M.nativeXP(el, { gp: a.g, lam: 1, lamAvg: 1, cs: 0.28 });
+      const xp = M.nativeXP(el, { gp: regulars ? a.g : gw - 1, lam: 1, lamAvg: 1, cs: 0.28 });
       if (xp == null) continue;
       pool.push({ name: p.name, xp: xp * p.legs.length, form: mean(a.last), own: p.own, y: p.legs.reduce((s, l) => s + l.y, 0) });
     }
@@ -124,6 +126,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const past = [];
   for (const s of seasons) { const r = pastSeason(s); if (r) { past.push(...r); report(s, r); } else console.log(`\n${s}: no full file, skipped. Run node dev/fetch-vaastav.mjs ${s}`); }
   if (past.length) report('ALL PAST SEASONS (main test)', past);
+  const reg = seasons.flatMap((s) => pastSeason(s, { regulars: true }) || []);
+  if (reg.length) report('ALL PAST SEASONS, regular starters only', reg);
+  if (past.length) {
+    /* How unusual is a run like this season's? Every 15-gameweek stretch. */
+    for (const [label, ws] of [['all', past], ['regulars', reg]]) {
+      const runs = [];
+      for (const s of seasons) { const d = ws.filter((w) => w.season === s).map((w) => w.model.pts - w.owned.pts); for (let i = 0; i + 15 <= d.length; i++) runs.push(mean(d.slice(i, i + 15))); }
+      runs.sort((a, b) => a - b);
+      console.log(`  15-gameweek runs against the most owned (${label}): worst ${runs[0].toFixed(2)}, below zero in ${runs.filter((v) => v < 0).length} of ${runs.length}`);
+    }
+  }
   const live = await thisSeason();
   report('THIS SEASON, as recorded', live);
   if (process.env.VERBOSE) for (const w of live) console.log(w.gw, 'model', w.model.who, w.model.pts, '| form', w.form && w.form.who, w.form && w.form.pts, '| owned', w.owned.who, w.owned.pts);
