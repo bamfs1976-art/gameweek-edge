@@ -621,6 +621,24 @@ projections. Over those gameweeks the forecasts ran 0.29 points too high
 These figures leave out players with no saved projection, so they are not
 directly comparable with the other site's.
 
+**Captain picks against simple rivals (January 2027).** The rules below were
+written before the test was run (`dev/backtest-captain.mjs`).
+
+- **Question:** does captaining the model's pick score more than captaining
+  the best form player, or the most owned player, before the same deadline?
+- **Measure:** the captain's own points, one value per gameweek. All three
+  choose from the same midfielders and forwards who were not ruled out. Players
+  tied for a choice share it.
+- **Main test:** 2022-23 to 2025-26, from gameweek 6, with deadline injury
+  flags and deadline ownership. Fixtures are neutral here, so this tests the
+  player ratings, not the match forecasts.
+- **Check:** this season's picks as recorded, gameweeks 4 to 18. Too few to
+  settle anything alone.
+- **Pass mark:** the model beats a rival only if the whole 95% interval is
+  above zero. Below zero is worse. Anything else is unclear.
+- **2025-26 is also shown alone,** because the minutes model was fitted on the
+  three seasons before it.
+
 **The public record** (`/record/`) now publishes the Team of the Week's
 average margin per gameweek over the average manager and over the form XI,
 with the same interval. No range is published before eight graded
