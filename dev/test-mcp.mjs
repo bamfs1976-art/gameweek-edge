@@ -215,6 +215,38 @@ section('fpl_start_chance answers from the learned minutes model');
   } finally { globalThis.fetch = realFetch; }
 }
 
+section('once a deadline passes, every gameweek tool moves to the next one');
+{
+  const fn = require(join(ROOT, 'netlify', 'functions', 'mcp.js'));
+  const boot = JSON.parse(readFileSync(join(ROOT, 'dev', 'fixtures', 'fpl-mock-bootstrap.json'), 'utf8'));
+  const fixtures = JSON.parse(readFileSync(join(ROOT, 'dev', 'fixtures', 'fpl-mock-fixtures.json'), 'utf8'));
+  /* The first gameweek with a match to come locked an hour ago; the rest are ahead. */
+  const now = Date.now(), day = 864e5;
+  const inPlay = boot.events.find((e) => !e.finished && fixtures.some((f) => f.event === e.id && !f.finished && !f.finished_provisional));
+  for (const e of boot.events) e.deadline_time = new Date(now - 36e5 + (e.id - inPlay.id) * 7 * day).toISOString();
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const body = u.endsWith('bootstrap-static/') ? boot : u.endsWith('fixtures/') ? fixtures
+      : /element-summary/.test(u) ? { history: [] } : null;
+    if (!body) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  fn._clearCache();
+  try {
+    for (const [name, args] of [['fpl_captain_options', {}], ['fpl_best_players', {}], ['fpl_differentials', {}],
+      ['fpl_player_projection', { players: [boot.elements[0].web_name] }],
+      ['fpl_start_chance', { players: [boot.elements[0].web_name] }], ['fpl_suspension_watch', {}]]) {
+      const res = await fn.handler({ httpMethod: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1,
+        method: 'tools/call', params: { name, arguments: args } }) });
+      const r = JSON.parse(res.body).result, sc = r.structuredContent || {};
+      ok(!r.isError && sc.gameweek === inPlay.id + 1,
+        name + ' answers for GW' + (inPlay.id + 1) + ', got ' + (r.isError ? r.content[0].text : 'GW' + sc.gameweek));
+      if ('deadline' in sc) ok(Date.parse(sc.deadline) > now, name + ' gives a deadline that is still ahead');
+    }
+  } finally { globalThis.fetch = realFetch; fn._clearCache(); }
+}
+
 section('fpl_differentials, fpl_best_players and fpl_set_piece_takers');
 {
   const fn = require(join(ROOT, 'netlify', 'functions', 'mcp.js'));

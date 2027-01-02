@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { computePredictions, seasonLabel, upcomingEvent } = require(join(ROOT, 'netlify', 'functions', 'log-predictions.js'));
+const { computePredictions, computeStartChances, seasonLabel, upcomingEvent } = require(join(ROOT, 'netlify', 'functions', 'log-predictions.js'));
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 let failures = 0, passes = 0;
@@ -153,6 +153,29 @@ ok(resGap.deadline === '2999-01-01T11:00:00Z', 'and carries GW3\'s deadline');
 ok(upcomingEvent(html, { ...boot, events: eventsGap }, fixturesGap).id === 3, 'upcomingEvent (used by the suspension tool) gives GW3 in the same gap');
 /* While GW2 still has a match to come, it stays the anchor, as in the app. */
 ok(computePredictions(html, boot, fixtures).gw === 2, 'a gameweek with a match still to come keeps the anchor');
+
+/* Mid-gameweek, for the connector. GW2's deadline has gone and one of its two
+   matches is still to come. The app and the logger stay on GW2. The connector
+   passes the time as openAt and gets GW3, the next deadline anyone can use,
+   for every player, including those whose GW2 match is not played yet. */
+const fixturesMid = fixturesGap.map((f) => (f.event === 2 && f.team_h === 3
+  ? { event: 2, team_h: 3, team_a: 4, finished: false, team_h_difficulty: 3, team_a_difficulty: 3 } : f));
+const bootMid = { ...boot, events: eventsGap };
+const lock = Date.parse(eventsGap[1].deadline_time);
+const resMid = computePredictions(html, bootMid, fixturesMid, null, null, null, lock + 1);
+ok(computePredictions(html, bootMid, fixturesMid).gw === 2, 'mid-gameweek without openAt (the logger): still GW2');
+ok(resMid.gw === 3 && resMid.deadline === '2999-01-01T11:00:00Z', 'mid-gameweek with openAt (the connector): GW3 and its deadline');
+ok(resMid.rows.length === elements.length, 'players with a GW2 match still to come are projected for GW3 too, got ' + resMid.rows.length);
+ok(resMid.rows.every((r) => r.fixtures === 1), 'and the GW2 match left over is not counted as a second GW3 match');
+ok(computePredictions(html, bootMid, fixturesMid, null, null, null, lock - 1).gw === 2, 'a moment before the deadline: GW2');
+ok(computePredictions(html, bootMid, fixturesMid, null, null, null, lock).gw === 3, 'at the deadline itself: GW3');
+ok(upcomingEvent(html, bootMid, fixturesMid, lock + 1).id === 3, 'upcomingEvent follows the same rule');
+const scMid = computeStartChances(html, bootMid, fixturesMid, null, null, [{ el: elements[8] }], lock + 1);
+ok(scMid.gw === 3 && scMid.rows[0].event === 3, 'start chances are for the GW3 match, not the GW2 one');
+/* After the season's last deadline there is no open gameweek left. */
+const lastOnly = { ...boot, events: eventsGap.slice(0, 2) };
+ok(computePredictions(html, lastOnly, fixturesMid.filter((f) => f.event < 3), null, null, null, lock + 1).gw === 2,
+  'no deadline left: falls back to the gameweek being played');
 
 /* No upcoming gameweek → no rows, no throw. */
 const bootDone = { ...boot, events: [{ id: 38, deadline_time: '2026-05-20T14:00:00Z', finished: true, is_current: true }] };

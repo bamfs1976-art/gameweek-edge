@@ -135,11 +135,30 @@ function seasonLabel(boot) {
   return y + '/' + String((y + 1) % 100).padStart(2, '0');
 }
 
+/* The gameweek to answer for, and the fixtures to read for it.
+
+   Without `openAt` this is the app's own gwAnchor: the first gameweek with a
+   match still to come. The logger uses that, so the record is unchanged.
+
+   The connector passes the time now as `openAt`. Its tools are asked who to
+   captain or buy, so a gameweek whose deadline has gone is no use to them
+   even while its matches are being played. They get the first gameweek with
+   its deadline ahead, and matches left over from earlier gameweeks are
+   skipped, or half the clubs would have no fixture in it. After the season's
+   last deadline nothing is open, and the app's rule applies again. */
+function planFor(M, b, fixtures, openAt) {
+  const open = openAt == null ? []
+    : (b.events || []).filter((e) => Date.parse(e.deadline_time) > openAt);
+  const next = open.length ? M.gwAnchor(open, fixtures) : null;
+  if (!next) return { event: M.gwAnchor(b.events, fixtures), only: undefined };
+  return { event: next, only: (f) => f.event >= next.id };
+}
+
 /* Pure core: given the app source + live data, produce the prediction
    rows for the upcoming gameweek. No network, no database — unit-tested.
    `elo`, `euroFeed` and `odds` (the /api/match-odds rows) are optional and
-   mirror the client. */
-function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
+   mirror the client. `openAt` is for the connector only; see planFor. */
+function computePredictions(html, boot, fixtures, elo, euroFeed, odds, openAt) {
   const M = buildModel(html);
   const euro = euroFeed && euroFeed.rows && euroFeed.rows.length ? M.euroIndex(euroFeed) : null;
   const b = indexBoot(boot, elo, euro, odds);
@@ -147,12 +166,13 @@ function computePredictions(html, boot, fixtures, elo, euroFeed, odds) {
      to come (gwAnchor). FPL's finished flag lags the football by a day or
      more, and reading it here left every tool projecting the week just
      played while the next deadline approached. */
-  b.upcoming = M.gwAnchor(b.events, fixtures);
+  const plan = planFor(M, b, fixtures, openAt);
+  b.upcoming = plan.event;
   const gw = b.upcoming ? b.upcoming.id : null;
   const deadline = b.upcoming ? b.upcoming.deadline_time : null;
   const season = seasonLabel(boot);
   if (!gw) return { gw: null, deadline: null, season, rows: [] };
-  const nf = M.buildNextFix(b, fixtures);
+  const nf = M.buildNextFix(b, fixtures, plan.only);
   /* On a double the fixture from buildNextFix carries both matches, and xP
      counts each once. This used to add the second match on top of ep_next,
      which already covers both, and forecast 5.42 points where players scored
@@ -307,13 +327,14 @@ exports.handler = async () => {
    the caller) exactly as the app feeds it for a squad. Pure, like the above.
    `players` is [{ el, history }]; a player with no fixture this gameweek, or
    whose club has not played yet, comes back with `available: false`. */
-function computeStartChances(html, boot, fixtures, elo, euroFeed, players) {
+function computeStartChances(html, boot, fixtures, elo, euroFeed, players, openAt) {
   const M = buildModel(html);
   const euro = euroFeed && euroFeed.rows && euroFeed.rows.length ? M.euroIndex(euroFeed) : null;
   const b = indexBoot(boot, elo, euro);
-  b.upcoming = M.gwAnchor(b.events, fixtures);   /* the app's rule; see computePredictions */
+  const plan = planFor(M, b, fixtures, openAt);
+  b.upcoming = plan.event;
   const gw = b.upcoming ? b.upcoming.id : null;
-  const nf = M.buildNextFix(b, fixtures);
+  const nf = M.buildNextFix(b, fixtures, plan.only);
   return { gw, rows: (players || []).map(({ el, history }) => {
     const f = nf[el.team];
     if (!f || !f.gp) return { el, available: false };
@@ -325,11 +346,9 @@ function computeStartChances(html, boot, fixtures, elo, euroFeed, players) {
   }) };
 }
 
-/* The gameweek every connector tool should answer for: the app's gwAnchor
-   (the first gameweek with a match still to come), not FPL's slower
-   finished flag. */
-function upcomingEvent(html, boot, fixtures) {
-  return buildModel(html).gwAnchor((boot && boot.events) || [], fixtures);
+/* The gameweek every connector tool should answer for; see planFor. */
+function upcomingEvent(html, boot, fixtures, openAt) {
+  return planFor(buildModel(html), { events: (boot && boot.events) || [] }, fixtures, openAt).event;
 }
 
 module.exports.computePredictions = computePredictions;
