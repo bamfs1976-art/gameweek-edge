@@ -83,6 +83,13 @@ async function snapshot() {
   });
 }
 
+/* The first gameweek whose deadline is still ahead, to centre the European
+   calendar on the gameweek the tools answer for. */
+function openGwId(boot) {
+  const left = (boot.events || []).filter((e) => !e.finished);
+  return (left.find((e) => Date.parse(e.deadline_time) > Date.now()) || left[0] || {}).id || 1;
+}
+
 /* The model's projections for the upcoming gameweek, keyed by player id.
    Best-effort on the two side inputs, exactly as the logger is: without
    them the model still runs, it just runs without the Elo prior for
@@ -101,7 +108,7 @@ async function projections() {
         return r && r.statusCode === 200 ? JSON.parse(r.body) : null;
       } catch (_) { return null; }
     };
-    const upcomingId = ((boot.events || []).find((e) => !e.finished) || {}).id || 1;
+    const upcomingId = openGwId(boot);
     /* Static require strings: esbuild traces the bundle statically, so a
        computed path would pass every local test and throw in production. */
     const [eloRes, euroRes, oddsRes] = await Promise.all([
@@ -112,7 +119,7 @@ async function projections() {
     ]);
     const { computePredictions } = require('./log-predictions.js');
     const out = computePredictions(html, boot, fixtures, (eloRes && eloRes.elo) || null, euroRes,
-      (oddsRes && oddsRes.matches) || null);
+      (oddsRes && oddsRes.matches) || null, Date.now());
     const byId = new Map();
     for (const r of out.rows) byId.set(r.element, r);
     const played = {};
@@ -546,7 +553,7 @@ const TOOLS = [
         try { const r = await handler(event || {}); return r && r.statusCode === 200 ? JSON.parse(r.body) : null; }
         catch (_) { return null; }
       };
-      const upcomingId = ((boot.events || []).find((e) => !e.finished) || {}).id || 1;
+      const upcomingId = openGwId(boot);
       const [eloRes, euroRes] = await Promise.all([
         sideInput(require('./team-elo.js').handler),
         sideInput(require('./euro-fixtures.js').handler,
@@ -554,7 +561,7 @@ const TOOLS = [
       ]);
       const { computeStartChances } = require('./log-predictions.js');
       const res = computeStartChances(html, boot, fixtures, (eloRes && eloRes.elo) || null, euroRes,
-        picked.map((p, i) => ({ el: p.el, history: histories[i] })));
+        picked.map((p, i) => ({ el: p.el, history: histories[i] })), Date.now());
       const pct = (v) => Math.round(v * 1000) / 10;
       const players = res.rows.map((r, i) => {
         const el = r.el;
@@ -609,13 +616,13 @@ const TOOLS = [
           + 'Suspension Watch panel.');
       }
       const { boot, fixtures, teams } = await snapshot();
-      /* The same gameweek the projection tools answer for (the app's
-         gwAnchor); FPL's finished flag lags the football by a day or more.
-         Falls back to the flag if the model cannot be loaded. */
+      /* The same gameweek the projection tools answer for: the first with its
+         deadline ahead. Falls back to the events list if the model cannot be
+         loaded. */
       let anchor = null;
       const html = readIndexHtml();
-      if (html) { try { anchor = require('./log-predictions.js').upcomingEvent(html, boot, fixtures); } catch (_) { /* fall back */ } }
-      const gw = (anchor || (boot.events || []).find((e) => !e.finished) || {}).id || 1;
+      if (html) { try { anchor = require('./log-predictions.js').upcomingEvent(html, boot, fixtures, Date.now()); } catch (_) { /* fall back */ } }
+      const gw = anchor ? anchor.id : openGwId(boot);
       const limit = Math.min(Math.max(1, Number(args.limit) || 10), 50);
       const minOwn = Number(args.min_ownership) || 0;
 
