@@ -77,7 +77,7 @@ function buildModel(html) {
     ...['MINUTES_W', 'MINUTES_BENCHED', 'MINUTES_SUB60', 'MINUTES_FLAG']
       .map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
     grabFn(html, 'minutesFeatures'), grabFn(html, 'minutesProbs'), grabFn(html, 'minutesLegacy'), grabFn(html, 'overrideLive'), grabFn(html, 'availScale'), grabFn(html, 'flagKey'),
-    grabFn(html, 'recentMinutes'), grabFn(html, 'minutesModel'), grabFn(html, 'concedePts'), grabFn(html, 'savePts'),
+    grabFn(html, 'playedHistory'), grabFn(html, 'recentMinutes'), grabFn(html, 'minutesModel'), grabFn(html, 'concedePts'), grabFn(html, 'savePts'),
     grabFn(html, 'dcHitProb'), grabFn(html, 'effGoalRate'), grabFn(html, 'negRate90'),
     /* pointsDist reports a calibrated haul chance, so the logger needs the
        calibration beside it or it throws on the first projection. */
@@ -96,7 +96,7 @@ function buildModel(html) {
     + [...['SCORING_FALLBACK'].map((n) => { const i = html.indexOf('const ' + n + '='); return html.slice(i, html.indexOf('\n', i)); }),
        'let SCORING = SCORING_FALLBACK;'].join('\n') + '\n'
     + pieces.join('\n')
-    + '\nreturn {buildNextFix,buildGwFixtures,gwAnchor,euroIndex,xP,fixtureXP,pointsDist,minutesModel,recentMinutes};')();
+    + '\nreturn {buildNextFix,buildGwFixtures,gwAnchor,euroIndex,xP,fixtureXP,pointsDist,minutesModel,playedHistory,recentMinutes};')();
 }
 
 /* Index the bootstrap the way boot() does, minimally. `elo` and `euroFeed`
@@ -339,7 +339,9 @@ function computeStartChances(html, boot, fixtures, elo, euroFeed, players, openA
     const f = nf[el.team];
     if (!f || !f.gp) return { el, available: false };
     const e = Object.assign({}, el);
-    if (Array.isArray(history) && history.length) e._recent = M.recentMinutes(history, 5);
+    /* Only matches that are over: see playedHistory in index.html. */
+    const done = M.playedHistory(Array.isArray(history) ? history : [], fixtures);
+    if (done.length) e._recent = M.recentMinutes(done, 5);
     const m = M.minutesModel(e, f.gp, f.congest);
     return { el, available: true, gp: f.gp, event: f.event, recent: e._recent || null, congest: f.congest || null,
       p_start: m.pStart, p_60: m.p60, p_appear: m.pAppear, basis: m.src };

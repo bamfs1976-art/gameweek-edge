@@ -112,6 +112,62 @@ those who did start, 93.6% reached an hour. Hence `MINUTES_BENCHED` =
 start 0.10, appear 0.594, 60+ 0.10. (An earlier cut of the same proxy said
 22.9%; it counted injured players as "dropped".)
 
+### Unplayed matches read as benchings (P14, pass mark set before the run)
+
+Written 2 January 2027, before any result was seen.
+
+**The fault.** After a deadline, FPL adds the new gameweek to a player's match
+history straight away, with 0 minutes and 0 starts, before his match is played.
+`recentMinutes` read that row as "did not start his last game", the strongest
+sign the minutes model has. On 2 January 2027 Haaland had started 18 of 18 and
+was given a 56.5% chance of starting. His Gameweek 19 match was a day away.
+
+**The change.** Leave a history row out until its match is over. The weights,
+features and `recentMinutes` itself do not change.
+
+**The test.** `dev/backtest-unplayed.mjs`, on 2025-26, which the weights were
+not fitted on, using the committed one-in-five sample and deadline flags. Every
+player-fixture with recent history is forecast twice: with an unplayed row on
+the end of the history (live) and with that row left out (fixed). Recent form,
+the plain share of his last five played matches, is the third forecast.
+
+**Pass mark.** All three must hold:
+
+1. Fixed beats live on Brier score for P(start), P(appear) and P(60+), with the
+   whole 95% paired gameweek interval below zero each time.
+2. Fixed is not worse than recent form on any of the three.
+3. With no unplayed row in the history, every forecast is exactly the same as now.
+
+**Result (2 January 2027): passed.** 5,774 player-fixtures over 37 gameweeks.
+Brier score, lower is better:
+
+| | Live | Recent form | Fixed | Fixed against live, 95% interval |
+|---|---|---|---|---|
+| P(start) | 0.1547 | 0.1023 | **0.0749** | -0.0799 (-0.0854 to -0.0746), better |
+| P(appear) | 0.1543 | 0.1019 | **0.0786** | -0.0758 (-0.0800 to -0.0715), better |
+| P(60+) | 0.1501 | 0.1028 | **0.0784** | -0.0717 (-0.0764 to -0.0669), better |
+
+Fixed also beats recent form on all three, and forecasts without an unplayed row
+are unchanged. Mid-gameweek, the fault left the model worse than recent form.
+
+The live column puts an unplayed row on every player, so it is the cost for a
+player still waiting to play, not an average over the week. The test forecasts
+the very next match. Live, the locked match sits in between.
+
+P(start) for Gameweek 20, from the 2 January figures. "Before" matches what the
+live tool returned for all five:
+
+| | Before | After |
+|---|---|---|
+| Haaland | 56.5% | 96.3% |
+| B.Fernandes | 50.8% | 95.4% |
+| Ødegaard | 52.6% | 95.4% |
+| Wirtz | 42.2% | 87.7% |
+| Rogers | 56.9% | 96.4% |
+
+Wirtz stays lower because he was benched in Gameweek 17. The prediction log and
+the graded record never read match history, so neither changes.
+
 ### Hauls: no correction earns its place (P11, studied and not shipped)
 
 The haul band is the model's largest error, so the obvious fix was tried:

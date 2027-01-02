@@ -172,6 +172,14 @@ ok(computePredictions(html, bootMid, fixturesMid, null, null, null, lock).gw ===
 ok(upcomingEvent(html, bootMid, fixturesMid, lock + 1).id === 3, 'upcomingEvent follows the same rule');
 const scMid = computeStartChances(html, bootMid, fixturesMid, null, null, [{ el: elements[8] }], lock + 1);
 ok(scMid.gw === 3 && scMid.rows[0].event === 3, 'start chances are for the GW3 match, not the GW2 one');
+/* His GW2 match is on his history with 0 minutes before it is played. */
+const fxIds = fixturesMid.map((f, i) => ({ ...f, id: i + 1 }));
+const waiting = fxIds.find((f) => f.event === 2 && !f.finished).id;
+const gw1 = fxIds.find((f) => f.event === 1 && (f.team_h === elements[8].team || f.team_a === elements[8].team)).id;
+const hist1 = [{ round: 1, fixture: gw1, starts: 1, minutes: 90 }];
+const sc = (history) => computeStartChances(html, bootMid, fxIds, null, null, [{ el: elements[8], history }], lock + 1).rows[0];
+ok(sc(hist1.concat({ round: 2, fixture: waiting, starts: 0, minutes: 0 })).p_start === sc(hist1).p_start,
+  'a match still to come does not lower his start chance');
 /* After the season's last deadline there is no open gameweek left. */
 const lastOnly = { ...boot, events: eventsGap.slice(0, 2) };
 ok(computePredictions(html, lastOnly, fixturesMid.filter((f) => f.event < 3), null, null, null, lock + 1).gw === 2,
