@@ -112,6 +112,32 @@ those who did start, 93.6% reached an hour. Hence `MINUTES_BENCHED` =
 start 0.10, appear 0.594, 60+ 0.10. (An earlier cut of the same proxy said
 22.9%; it counted injured players as "dropped".)
 
+### Unplayed matches read as benchings (P14, pass mark set before the run)
+
+Written 2 January 2027, before any result was seen.
+
+**The fault.** After a deadline, FPL adds the new gameweek to a player's match
+history straight away, with 0 minutes and 0 starts, before his match is played.
+`recentMinutes` read that row as "did not start his last game", the strongest
+sign the minutes model has. On 2 January 2027 Haaland had started 18 of 18 and
+was given a 56.5% chance of starting. His Gameweek 19 match was a day away.
+
+**The change.** Leave a history row out until its match is over. The weights,
+features and `recentMinutes` itself do not change.
+
+**The test.** `dev/backtest-unplayed.mjs`, on 2025-26, which the weights were
+not fitted on, using the committed one-in-five sample and deadline flags. Every
+player-fixture with recent history is forecast twice: with an unplayed row on
+the end of the history (live) and with that row left out (fixed). Recent form,
+the plain share of his last five played matches, is the third forecast.
+
+**Pass mark.** All three must hold:
+
+1. Fixed beats live on Brier score for P(start), P(appear) and P(60+), with the
+   whole 95% paired gameweek interval below zero each time.
+2. Fixed is not worse than recent form on any of the three.
+3. With no unplayed row in the history, every forecast is exactly the same as now.
+
 ### Hauls: no correction earns its place (P11, studied and not shipped)
 
 The haul band is the model's largest error, so the obvious fix was tried:
