@@ -17146,7 +17146,7 @@ function openPlayer(id){
     body.innerHTML=playerDetailHTML(b,fixtures,id);
     pdStartRefresh(id);
     loadSummary(id).then(sum=>{const slot=document.getElementById('pd-summary');
-      if(sum&&sum.history&&!b.els[id]._recent)b.els[id]._recent=recentMinutes(sum.history,5);
+      if(sum&&sum.history&&!b.els[id]._recent)b.els[id]._recent=recentMinutes(playedHistory(sum.history,fixtures),5);
       pdStartRefresh(id);
       if(slot)slot.innerHTML=summarySections(b,sum,id);})
       .catch(()=>{const slot=document.getElementById('pd-summary');if(slot)slot.innerHTML='';});
@@ -22045,6 +22045,18 @@ async function mxiWhy(id){
    the season start-share and minutes-share with live availability from
    the news feed (status flags + chance-of-playing) so a doubt reshapes
    the minutes, not just a flat scale. See docs/MODELLING.md. Pure. */
+/* The matches in an element-summary history that are over.
+
+   FPL adds a gameweek to the history at its deadline, with 0 minutes, before
+   the match is played. Read as it stands, that row says every player still to
+   play was left out of his last game, the strongest sign the minutes model
+   has. A match in progress is left out too, because its minutes are not final.
+   A row whose match is not in the fixture list is judged on its own score:
+   FPL sends null until kick-off. */
+function playedHistory(history,fixtures){
+  const fx={};(fixtures||[]).forEach(f=>{if(f&&f.id!=null)fx[f.id]=f;});
+  return (history||[]).filter(r=>r&&(fx[r.fixture]?fixtureOver(fx[r.fixture]):r.team_h_score!==null));
+}
 /* Recency-weighted start / minute share over the last few gameweeks, from an
    element-summary history array (each entry has round, starts, minutes). Newer
    gameweeks weigh more (0.85 per step back). Feeds minutesModel via el._recent
@@ -22074,8 +22086,10 @@ function recentMinutes(history,window){
    pool — because element-summary is one request per player. Best-effort. */
 async function attachRecent(b,ids){
   const uniq=[...new Set(ids)].filter(id=>b.els[id]&&!b.els[id]._recent);
+  if(!uniq.length)return;
+  const fixtures=await loadFixtures().catch(()=>[]);
   await Promise.all(uniq.map(id=>loadSummary(id)
-    .then(s=>{if(s&&s.history)b.els[id]._recent=recentMinutes(s.history,5);})
+    .then(s=>{if(s&&s.history)b.els[id]._recent=recentMinutes(playedHistory(s.history,fixtures),5);})
     .catch(()=>{})));
 }
 /* ── Fixture congestion ─────────────────────────────────────
